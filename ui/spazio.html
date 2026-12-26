@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Spazio video</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea spazio-pag">
+	<header class="testata">
+		<a class="logo" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">🎬</a>
+		<div><h1>Spazio video</h1><p>Il convertitore dei video vecchi e le copie già convertite</p></div>
+		<a class="pulsante" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">⚙️ Impostazioni</a>
+		<a class="pulsante" href="index.html" title="Torna al menu principale">🏠 Menu</a>
+	</header>
+
+	<section class="riquadro-record spiega-spazio">
+		<p>Alcune canzoni hanno video in formati vecchi (<b>AVI</b>, <b>DivX</b>, <b>MPG</b>…) che il programma non sa mostrare. La prima volta che le canti, StarVoice li converte in <b>MP4</b> con un piccolo programma gratuito, <b>ffmpeg</b>.</p>
+		<p>🌐 Per risparmiare spazio una canzone può usare anche un video online da YouTube (riga #VIDEOURL nel file .txt): non occupa spazio sul PC, ma serve internet. Si sceglie in Impostazioni › Opzioni di gioco e si aggiunge nell'editor o in Crea canzone.</p>
+		<p>Qui vedi quanto spazio occupano il convertitore e le copie. Cancellarle non rovina niente: se servono di nuovo, il video si riconverte da solo la prossima volta (ci vuole solo un po' di tempo).</p>
+	</section>
+
+	<div class="schede-spazio">
+		<section class="scheda-spazio">
+			<span class="ss-ico">🎞️</span>
+			<h2>Video convertiti</h2>
+			<p class="ss-num" id="copieNum">…</p>
+			<p class="ss-sotto" id="copieSotto"></p>
+			<p class="ss-dove"><span id="copieDove" data-no-traduci></span></p>
+			<div class="ss-azioni">
+				<button id="apriCopie" title="Apri la cartella con le copie convertite">📁 Apri la cartella</button>
+				<button id="pulisciCopie" class="pericolo" title="Cancella tutte le copie MP4 convertite. I video originali non vengono toccati.">🧹 Elimina i video convertiti</button>
+			</div>
+		</section>
+		<section class="scheda-spazio">
+			<span class="ss-ico">🔧</span>
+			<h2>Convertitore (ffmpeg)</h2>
+			<p class="ss-num" id="convNum">…</p>
+			<p class="ss-sotto" id="convSotto"></p>
+			<p class="ss-dove"><span id="convDove" data-no-traduci></span></p>
+			<div class="ss-azioni">
+				<button id="apriConv" title="Apri la cartella del convertitore">📁 Apri la cartella</button>
+				<button id="pulisciConv" class="pericolo" title="Cancella il convertitore. Verrà riscaricato (chiedendoti il permesso) solo se servirà di nuovo.">🗑️ Elimina il convertitore</button>
+			</div>
+		</section>
+		<section class="scheda-spazio">
+			<span class="ss-ico">📂</span>
+			<h2>Video nelle cartelle delle canzoni</h2>
+			<p class="ss-sotto">Se hai scelto di salvare il video convertito <b>nella cartella della canzone</b>, quella copia fa parte della canzone (funziona anche in UltraStar) e qui non viene cancellata. Il vecchio video è finito nel <b>Cestino</b>.</p>
+			<div class="ss-azioni">
+				<button id="dimenticaScelta" title="La prossima volta che serve convertire un video, StarVoice ti chiederà di nuovo dove salvarlo">↩️ Chiedi di nuovo dove salvare</button>
+			</div>
+			<p class="ss-sotto" id="sceltaStato"></p>
+		</section>
+	</div>
+	<p class="totale-spazio" id="totale"></p>
+</main>
+
+<dialog id="conferma" class="finestra piccola">
+	<h2 id="confTitolo">Confermi?</h2>
+	<p class="aiuto" id="confTesto"></p>
+	<div class="azioni-sx"><button id="confNo">Annulla</button><button id="confSi" class="primario pericolo">Elimina</button></div>
+</dialog>
+
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script>
+(function () {
+	'use strict';
+	var $ = function (id) { return document.getElementById(id); };
+	var T = window.SV_T || function (s) { return s; };
+	var invoke = window.__TAURI__ ? window.__TAURI__.core.invoke : function () { return Promise.reject('solo nel programma'); };
+	var LOC = window.SV_LOCALE || 'it-IT';
+	var bip = function (t) { if (window.SV) SV.bip(t); };
+	function peso(kb) {
+		if (!kb) return '0 MB';
+		if (kb < 1024) return Math.max(1, Math.round(kb)) + ' KB';
+		var mb = kb / 1024;
+		return mb >= 1024 ? (mb / 1024).toLocaleString(LOC, { maximumFractionDigits: 1 }) + ' GB' : Math.round(mb).toLocaleString(LOC) + ' MB';
+	}
+	var S = null;
+	function carica() {
+		invoke('video_stato', { peso: false }).then(function (s) {
+			S = s;
+			var n = s.nCopie || 0;
+			$('copieNum').textContent = peso(s.kbCopie !== undefined ? s.kbCopie : s.mbCopie * 1024);
+			$('copieSotto').textContent = n === 0 ? T('Nessun video convertito per ora.') : n === 1 ? T('1 video convertito') : n + ' ' + T('video convertiti');
+			$('copieDove').textContent = s.cartellaCopie || '';
+			$('pulisciCopie').disabled = !n && !s.mbCopie;
+			$('apriCopie').disabled = !n;
+			var kbc = s.kbConvertitore !== undefined ? s.kbConvertitore : s.mbConvertitore * 1024;
+			$('convNum').textContent = kbc ? peso(kbc) : s.presente ? '—' : T('Non scaricato');
+			$('convSotto').textContent = !s.presente ? T('Viene scaricato solo quando serve, chiedendoti il permesso.')
+				: s.daMotore ? T('Uso quello già incluso nel motore di "Crea canzone": non occupa spazio in più.')
+				: s.convertitoreSistema ? T('Uso quello già installato sul computer: non occupa spazio in più.')
+				: T('Scaricato da StarVoice, serve per convertire i video vecchi.');
+			$('convDove').textContent = kbc ? (s.cartella || '') : '';
+			$('pulisciConv').disabled = !kbc;
+			$('apriConv').disabled = !kbc;
+			var tot = (s.kbCopie || 0) + (kbc || 0);
+			$('totale').textContent = tot ? T('Spazio totale che puoi liberare:') + ' ' + peso(tot) : T('Niente da cancellare');
+		}, function (e) { $('totale').textContent = String(e); });
+		var scelta = ''; try { scelta = localStorage.getItem('svVideoScelta') || ''; } catch (e) {}
+		$('sceltaStato').textContent = scelta ? (scelta.indexOf('cartella') >= 0 ? T('Scelta ricordata: nella cartella della canzone.') : T('Scelta ricordata: in una cartella di StarVoice.')) : T('Nessuna scelta ricordata: StarVoice te lo chiederà.');
+		$('dimenticaScelta').disabled = !scelta;
+	}
+	var azione = null;
+	function chiedi(titolo, testo, fai) {
+		$('confTitolo').textContent = T(titolo); $('confTesto').textContent = T(testo);
+		azione = fai; bip('indietro'); $('conferma').showModal(); $('confNo').focus();
+	}
+	$('confNo').onclick = function () { $('conferma').close(); };
+	$('confSi').onclick = function () { $('conferma').close(); if (azione) azione(); };
+	$('pulisciCopie').onclick = function () {
+		chiedi('Eliminare i video convertiti?', 'Cancello tutte le copie MP4 nella cartella di StarVoice. I video originali delle canzoni non vengono toccati: se servono, si riconvertono da soli.', function () {
+			invoke('video_pulisci', { convertitore: false, copie: true }).then(function () { bip('scegli'); carica(); }, function (e) { $('totale').textContent = String(e); });
+		});
+	};
+	$('pulisciConv').onclick = function () {
+		chiedi('Eliminare il convertitore?', 'Cancello ffmpeg scaricato da StarVoice. Se un giorno servirà di nuovo, ti chiederò il permesso prima di riscaricarlo.', function () {
+			invoke('video_pulisci', { convertitore: true, copie: false }).then(function () { bip('scegli'); carica(); }, function (e) { $('totale').textContent = String(e); });
+		});
+	};
+	$('apriCopie').onclick = function () { if (S) invoke('apri_cartella', { percorso: S.cartellaCopie }); };
+	$('apriConv').onclick = function () { if (S) invoke('apri_cartella', { percorso: S.cartella }); };
+	$('dimenticaScelta').onclick = function () { try { localStorage.removeItem('svVideoScelta'); } catch (e) {} bip('scegli'); carica(); };
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented && !$('conferma').open) location.href = 'index.html?impostazioni=1'; });
+	carica();
+})();
+</script>
+</body>
+</html>

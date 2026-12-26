@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pag-canto">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="canta" id="app">
+	<header class="barra">
+		<a class="indietro" href="libreria.html" title="Torna alla libreria (Esc)">←</a>
+		<div class="nome"><b id="titolo"></b><small id="sottotitolo"></small></div>
+	</header>
+	<div id="errore" class="errore" hidden></div>
+	<section id="palco" class="palco">
+		<div class="colvideo">
+			<div class="video"><div id="yt"></div></div>
+			<div class="barravideo">
+				<button id="pausa" title="Pausa (barra spaziatrice)" disabled>⏸</button>
+				<button id="indietro5" title="Indietro di 5 secondi (←)">« 5s</button>
+				<button id="ripeti" title="Ripeti la riga (R)">↺ Riga</button>
+				<label class="vol" title="Volume della musica">🔊 <input type="range" id="volume" min="0" max="100" value="80"></label>
+				<label class="vol" id="voceCantante" title="Volume della voce del cantante (la canzone ha la voce separata)" hidden>🎙️ Voce <input type="range" id="voceVol" min="0" max="100" value="100"></label>
+				<select id="vel" title="Velocità: rallenta per imparare"><option value="1">Velocità 1×</option><option value="0.75">0,75×</option><option value="0.5">0,5×</option></select>
+				<span class="sep"></span>
+				<button data-dim="s" title="Video piccolo">S</button><button data-dim="m" title="Video medio">M</button><button data-dim="l" title="Video grande">2×</button>
+				<select id="formato" title="Forma dell'area di gioco. Tutto: riempie la finestra. 16:9, 21:9, 32:9: un riquadro di quella forma al centro (utile sugli schermi molto larghi)">
+					<option value="auto">🖥️ Schermo: tutto</option>
+					<option value="169">📺 16:9</option>
+					<option value="219">🎬 21:9</option>
+					<option value="329">↔️ 32:9</option>
+				</select>
+				<button id="intero" title="Schermo intero (F)">⛶</button>
+			</div>
+			<div id="timeline" class="timeline" title="Le parti da cantare: clicca per saltare in quel punto"><i id="tlpos" class="tlpos"></i></div>
+		</div>
+		<div class="pannello">
+			<div class="hud">
+				<div id="punteggi" class="punteggi"></div>
+				<div id="giudizio" class="giudizio"></div>
+				<video id="cam" class="cam" muted playsinline hidden></video>
+				<div class="record">🏆 <span id="record">0</span></div>
+			</div>
+			<div class="tela"><canvas id="note"></canvas><div id="avviso" class="avviso"></div></div>
+			<div class="testi">
+				<i id="arrivo" class="arrivo"></i><i id="arrivo2" class="arrivo due"></i><div id="riga" class="riga"></div><i id="pallina" class="pallina"></i>
+				<div id="riga2" class="riga riga2" hidden></div>
+				<div id="prossima" class="prossima"></div>
+			</div>
+		</div>
+		<div id="preparaVideo" class="prepara-video" hidden><b>Preparo il video…</b><span><i></i></span></div>
+		<div id="partenza" class="partenza">
+			<div class="scheda-partenza">
+				<img id="pCopertina" class="p-copertina" alt="">
+				<div class="p-testi">
+					<p class="p-artista" id="pArtista"></p>
+					<h2 id="pTitolo"></h2>
+					<p class="p-info" id="pInfo"></p>
+					<div class="p-azioni">
+						<button id="pVia" class="primario grande" title="Fa partire la canzone (Invio)">▶ Inizia a cantare</button>
+						<button id="pMic" title="Accende i microfoni scelti per ogni giocatore">🎙️ Attiva microfono</button>
+					</div>
+					<p class="p-nota" id="pNota">Prima di iniziare puoi scegliere giocatori, microfoni e opzioni qui sotto.</p>
+				</div>
+			</div>
+		</div>
+		<div id="fine" class="fine" hidden>
+			<div class="scheda">
+				<p class="titolo-fine">Canzone finita!</p>
+				<div id="riascolto" class="riascolto" hidden></div>
+				<div id="resoconto" class="resoconto"></div>
+				<p id="recordFine" class="recfine"></p>
+				<div id="prossimaCoda" class="prossimacoda" hidden></div>
+				<div class="azioni"><button id="ancora" class="primario">↺ Ricanta</button><a href="libreria.html?caso=1" class="secondario">🎲 Un'altra a caso</a><a href="libreria.html" class="secondario">Libreria</a><a href="index.html" class="secondario">Menu</a></div>
+			</div>
+		</div>
+	</section>
+	<div class="comandi">
+		<div class="gruppo principale">
+			<button id="via" class="primario" title="Fa partire la canzone dall'inizio (Invio)">🎤 Inizia a cantare</button>
+			<button id="micBtn" title="Accende i microfoni scelti per ogni giocatore">🎙️ Attiva microfono</button>
+			<button id="calibra" title="La musica suona 8 secondi mentre stai zitto: la pagina impara a ignorarla">🎚️ Calibra</button>
+		</div>
+		<div id="giocatori" class="giocatori"></div>
+		<div class="gruppo">
+			<span class="etich">Sincronia</span>
+			<button data-d="-100" title="Testo e note arrivano 100 millisecondi prima">−100</button><button data-d="-10" title="Testo e note 10 millisecondi prima (−)">−10</button>
+			<b id="offset" class="valore" title="Quanto sono spostati testo e note rispetto alla musica">0 ms</b>
+			<button data-d="10" title="Testo e note 10 millisecondi dopo (+)">+10</button><button data-d="100" title="Testo e note arrivano 100 millisecondi dopo">+100</button>
+			<button id="scaricaTxt" title="Scrive la sincronia trovata nel file .txt (tiene una copia .bak)">💾 Salva nel .txt</button>
+		</div>
+		<details class="opzioni" id="opzioni">
+			<summary>⚙️ Opzioni</summary>
+			<div class="griglia-opz">
+				<div class="opz"><span>Video</span><div class="seg" data-opz="layout"><button data-v="dietro" title="Il video riempie lo schermo e le note scorrono sopra, come in UltraStar">Dietro le note</button><button data-v="sopra" title="Il video sta in alto, le note sotto">Sopra le note</button></div>
+					<label class="cursore" title="Scurisce il video per leggere meglio note e testo">Luce del video <input type="range" id="luce" min="20" max="100" value="70"></label></div>
+				<div class="opz"><span>Giocatori</span><div class="seg" data-opz="giocatori"><button data-v="1" title="Un solo cantante">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+				<div class="opz"><span>Difficoltà (tutti)</span><div class="seg" data-opz="diff"><button data-v="2" title="Va bene anche se sbagli di 2 semitoni">Facile</button><button data-v="1" title="Va bene anche se sbagli di 1 semitono">Media</button><button data-v="0" title="Devi prendere la nota giusta">Difficile</button></div></div>
+				<div class="opz"><span>Modalità</span><div class="seg" data-opz="modo"><button data-v="punti" title="Note che scorrono e punti">Con punteggio</button><button data-v="karaoke" title="Solo il testo grande, senza note né punti">Solo karaoke</button></div></div>
+				<div class="opz"><span>Durata</span><div class="seg" data-opz="durata"><button data-v="intera" title="Tutta la canzone">Intera</button><button data-v="corta" title="Solo il ritornello, circa un minuto e mezzo">Corta (ritornello)</button></div></div>
+				<div class="opz"><span>Pallina</span><div class="seg" data-opz="pallina" title="Una pallina salta da una sillaba all'altra"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
+				<div class="opz"><span>Webcam</span><div class="seg" data-opz="webcam" title="Ti vedi in un riquadro mentre canti"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
+				<div class="opz"><span>Sentirti in cuffia</span><div class="seg" data-opz="monitor"><button data-v="1">Sì</button><button data-v="0">No</button></div>
+					<label class="cursore">Volume <input type="range" id="monVol" min="0" max="100" value="60"></label>
+					<label class="cursore">Eco <input type="range" id="monEco" min="0" max="100" value="35"></label>
+					<small class="aiuto">La tua voce passa nelle cuffie con un po' di eco, come al karaoke. Con le casse meglio di no (fischia).</small></div>
+				<div class="opz"><span>Soglia del microfono</span>
+					<label class="cursore"><input type="range" id="soglia" min="1" max="80" value="4"></label>
+					<small class="aiuto">Sotto questo volume i suoni vengono ignorati. Stando zitti, la barra del volume deve restare sotto la tacca bianca.</small></div>
+				<div class="opz"><span>Ritardo del microfono</span>
+					<label class="cursore"><input type="range" id="ritardo" min="0" max="400" step="10" value="120"> <b id="ritardoV" class="valore">120 ms</b></label>
+					<small class="aiuto">Compensa il tempo tra la tua voce e quando il programma la sente. Microfoni senza fili o mixer: prova 150–250.</small></div>
+				<div class="opz"><span>Playlist</span><div class="seg" data-opz="continua"><button data-v="1" title="Finita una canzone parte la successiva della playlist dopo 10 secondi">Passa alla prossima</button><button data-v="0" title="Finita la canzone si ferma">Fermati</button></div></div>
+			</div>
+		</details>
+		<div id="coda" class="coda" hidden></div>
+		<ul class="consigli">
+			<li>🎤 <b>Microfoni</b>: per ogni giocatore scegli microfono e canale. Con un mixer o un'interfaccia a più canali ogni microfono può essere un canale diverso.</li>
+			<li>🎚️ <b>Senza cuffie</b>: premi "Calibra" e stai zitto 8 secondi, la musica da sola non farà punti.</li>
+			<li>⏱️ <b>Sincronia</b>: testo in anticipo → <b>+</b>, in ritardo → <b>−</b>. Poi "Salva nel .txt" la scrive nel file.</li>
+			<li>⌨️ <b>Tasti</b><span class="tasti-gruppi"><span><kbd>Spazio</kbd> pausa</span><span><kbd>R</kbd> ripeti riga</span><span><kbd>←</kbd> indietro 5 s</span><span><kbd>F</kbd> / <kbd>Alt</kbd>+<kbd>Invio</kbd> schermo intero</span><span><kbd>+</kbd> <kbd>−</kbd> sincronia</span></span></li>
+		</ul>
+	</div>
+</main>
+<dialog id="chiediConvertitore" class="finestra">
+	<h2>🎬 Questo video va convertito</h2>
+	<p>Il video è in formato <b id="ccFormato">AVI</b>, che il programma non sa mostrare. Lo converto in MP4 una volta sola.</p>
+	<p class="dett"><b>Dove metto il video convertito?</b></p>
+	<label class="scelta"><input type="radio" name="ccDove" value="cartella" checked>
+		<span><b>Nella cartella della canzone</b> <em>consigliato</em><br><small>Diventa <code id="ccNomeMp4">video.mp4</code>, accanto all'originale, e il .txt viene aggiornato (resta una copia .bak). Funziona anche in UltraStar e negli altri programmi.</small></span></label>
+	<label class="spunta sotto" id="ccRigaCestino"><input type="checkbox" id="ccCestino" checked> 🗑️ Sposta il vecchio video <b id="ccVecchio">.avi</b> nel Cestino (si può sempre recuperare da lì)</label>
+	<label class="scelta"><input type="radio" name="ccDove" value="copia">
+		<span><b>In una cartella di StarVoice</b><br><small>Non tocca i file della canzone. Le copie stanno in <code id="ccCopie"></code> e si cancellano da Impostazioni › Spazio video.</small></span></label>
+	<div id="ccScarico" class="riquadro-scarico" hidden>
+		<p class="dett"><b>Prima serve il convertitore (solo la prima volta)</b></p>
+		<ul class="punti-elenco">
+			<li>⬇️ <b>Cosa scarico:</b> ffmpeg, programma libero e gratuito (licenza GPL), da <span id="ccFonte"></span></li>
+			<li>📦 <b>Quanto pesa:</b> <span id="ccPeso">lo sto controllando…</span></li>
+			<li>📁 <b>Dove lo metto:</b> <code id="ccCartella"></code><br><small>Solo lì: non installa niente nel sistema. Si cancella da Impostazioni › Spazio video.</small></li>
+		</ul>
+	</div>
+	<label class="spunta sotto"><input type="checkbox" id="ccRicorda"> Ricorda la scelta e non chiederlo più</label>
+	<div class="azioni-sx"><button id="ccSi" class="primario">✅ Converti</button><button id="ccNo">No, canta senza video</button></div>
+</dialog>
+<div id="toast" class="toast" hidden></div>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script src="js/trofei.js"></script>
+<script src="js/canto.js"></script>
+</body>
+</html>

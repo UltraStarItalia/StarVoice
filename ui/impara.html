@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Impara a cantare</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea impara-pag">
+	<header class="testata">
+		<a class="logo" href="index.html" title="Torna al menu (Esc)">🎓</a>
+		<div><h1>Impara a cantare</h1><p>Un percorso passo passo, con il microfono che ti corregge</p></div>
+		<button type="button" id="riscalda" title="5 minuti di esercizi per scaldare la voce prima di cantare">🔥 Riscaldamento</button>
+		<a class="pulsante" href="guida.html?solo=microfoni" title="Scegli e prova il microfono">🎤 Microfono</a>
+		<a class="pulsante" href="index.html" title="Torna al menu (Esc)">🏠 Menu</a>
+	</header>
+
+	<!-- elenco delle lezioni -->
+	<section id="percorso">
+		<div class="imp-cima">
+			<div class="imp-card imp-voce">
+				<span class="imp-ico">🎙️</span>
+				<div><small>La tua voce</small><b id="voceTesto" data-no-traduci>Non ancora misurata</b><span id="voceTipo" data-no-traduci class="imp-muto"></span></div>
+				<button type="button" id="voceTest" data-no-traduci>📏 Fai il test</button>
+			</div>
+			<div class="imp-card imp-prog">
+				<span class="imp-ico">⭐</span>
+				<div><small>Il tuo percorso</small><b id="progTesto" data-no-traduci></b><span id="progStelle" data-no-traduci class="imp-muto"></span></div>
+				<canvas id="progGrafico" width="200" height="48" title="La tua intonazione negli ultimi giorni"></canvas>
+			</div>
+			<div class="imp-card imp-opz">
+				<label class="imp-spunta" title="Con le cuffie senti il pianoforte mentre canti, senza che il microfono lo senta"><input type="checkbox" id="cuffie"> 🎧 Ho le cuffie</label>
+				<small class="imp-muto">Con le cuffie il pianoforte suona insieme a te. Senza cuffie prima ascolti, poi canti.</small>
+				<button type="button" class="link" id="sbloccaTutto">🔓 Sono già pratico: sblocca tutto</button>
+			</div>
+		</div>
+		<div id="livelli" data-no-traduci></div>
+		<p class="nota">Questi esercizi seguono il metodo dei maestri di canto per principianti. Non sostituiscono un insegnante: se senti dolore o fastidio alla gola, fermati e riposa la voce.</p>
+	</section>
+
+	<!-- una lezione -->
+	<section id="lezione" hidden>
+		<div class="imp-lez-testa">
+			<button type="button" id="lezEsci" title="Torna alle lezioni (Esc)">◀ Lezioni</button>
+			<div class="imp-lez-titolo"><span id="lezIco"></span><b id="lezTitolo" data-no-traduci></b></div>
+			<div class="imp-puntini" id="lezPuntini" data-no-traduci></div>
+		</div>
+		<div class="imp-passo" id="passo" data-no-traduci></div>
+		<div class="imp-lez-piede">
+			<button type="button" id="passoIndietro">◀ Indietro</button>
+			<span class="imp-mic" id="micStato" title="Quanto ti sente il microfono"><i><b></b></i></span>
+			<button type="button" id="passoSalta" title="Vai al passo dopo senza fare l'esercizio">Salta ▶▶</button>
+			<button type="button" class="primario" id="passoAvanti" data-no-traduci>Avanti ▶</button>
+		</div>
+	</section>
+</main>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script src="js/lezioni.js"></script>
+<script src="js/impara.js"></script>
+</body>
+</html>

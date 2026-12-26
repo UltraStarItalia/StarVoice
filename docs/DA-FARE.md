@@ -1,0 +1,109 @@
+# StarVoice (programma per PC) — cose da fare
+
+Versione attuale: **0.6.0** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+
+## Da fare subito (Gabriele)
+- [ ] Creare il repository su GitHub con GitHub Desktop: *File › Add local repository* → cartella `G:\APP Ultrastar\StarVoice` → *Publish repository*.
+- [ ] Scheda **Actions** → **Costruisci StarVoice** → **Run workflow** e scaricare il programma per Windows.
+- [ ] Provare: scegliere la cartella delle canzoni, aprire una canzone, attivare il microfono, cantare.
+- [ ] Mandare il programma a chi lo prova con mixer e 4 microfoni.
+- [ ] Decidere la licenza del programma (per ora: tutti i diritti riservati).
+
+## Da provare (Gabriele)
+- [ ] Menu › **Crea canzone** › Installa il motore (10–30 minuti, circa 4 GB). Con scheda NVIDIA prova anche la spunta "scheda video".
+- [ ] Creare 3 canzoni diverse: una lenta e chiara, una veloce, un rap. Una con il testo incollato (o "Cerca il testo online") e una senza.
+- [ ] Aprirle nell'**editor** (✏️ sulla copertina nella libreria) e provare a sistemarle; dirmi cosa è scomodo.
+- [ ] Segnarmi gli errori tipici (parole sbagliate, note spostate, righe troppo lunghe) per migliorare il motore.
+
+## Da provare nella 0.6.0 (Gabriele)
+- [ ] Telefono: in Impostazioni › Microfoni inquadra il QR, prova le schede 🎵 Canzoni (cerca, +, chi canta) e 🎮 Telecomando (frecce, OK, Indietro, Pausa).
+- [ ] Coda: aggiungi 3 canzoni, scegli chi canta, salvale come playlist e ricaricala.
+- [ ] Preferiti e «Cantate di recente» nella libreria.
+- [ ] Copia una canzone nuova nella cartella con StarVoice aperto: deve comparire da sola in pochi secondi.
+- [ ] Canta una canzone in 2: controlla colori, combo e la pagina dei risultati con i livelli.
+- [ ] Impostazioni › Assistenza: «Salva il file sul desktop» e apri StarVoice-log.txt.
+- [ ] TV LG: Impostazioni › Gioca sulla TV sul PC, poi sulla TV apri «Browser web», scrivi l'indirizzo e il codice. Prova una canzone con i telefoni come microfono e con un microfono del PC; se le note sembrano in ritardo, sulla TV fai «Misura il ritardo».
+- [ ] Canzoni dal forum (G:\APP Ultrastar\Canzoni dal forum): aggiungi la cartella in libreria, canta 2-3 canzoni con «Audio da YouTube» e controlla che le note siano a tempo (tasti + e −).
+- [ ] Profili: crea un secondo profilo con PIN, riavvia StarVoice, scegli il profilo, fai un record e controlla che l'altro profilo non lo veda.
+- [ ] Riascolta: attivalo in Opzioni di gioco › «Riascolta l'esibizione», canta una canzone intera, a fine canzone premi «Riascolta» (la voce deve essere a tempo con la musica; se è in ritardo o in anticipo dimmelo), poi «Salva» e apri il file da Musica › StarVoice. Prova anche con un telefono come microfono.
+- [ ] La tua voce: dopo 2-3 canzoni apri avatar in alto a destra › «La tua voce»: controlla estensione, grafico e canzoni adatte; prova il filtro «🎤 Per la tua voce» in libreria.
+- [ ] Video online: metti un link YouTube in una canzone dall'editor e cantala.
+
+## Fatto nella 0.5.0
+- [x] **Lingue**: italiano, inglese, francese, spagnolo, tedesco (Impostazioni › Lingua). Titoli e testi delle canzoni non vengono tradotti. Nomi delle note per lingua (Do Re Mi / C D E).
+- [x] **Modalità TV**: schermo intero e tutto più grande; F11 sempre attivo.
+- [x] **Joypad**: frecce/levetta per muoversi, A conferma, B indietro, Start pausa.
+- [x] **Libreria veloce**: libreria salvata su file, ricerca rapida anche con 12.000 canzoni, frecce della tastiera tra le copertine.
+- [x] **Editor**: linea della voce vera e onda del volume sotto le note.
+- [x] **Controllo canzoni** (libreria › 🩺 Controlla): file mancanti, BPM/GAP sbagliati, lettere rovinate, note sovrapposte, doppioni.
+- [x] **Trofei** (23) con pagina Trofei e record e avviso quando ne sblocchi uno.
+- [x] **Jukebox**: canzoni a caso una dopo l'altra con testo, senza punti (menu e libreria).
+- [x] **Microfoni PlayStation**: riconosciuti da soli con "Configura per me" (blu = giocatore 1, rosso = giocatore 2) e guida per Windows.
+- [x] Lingua scelta da una finestra con le bandiere; Prova la voce sempre aperta.
+- [x] Menu: sopra le modalità di canto, sotto Impostazioni, Crea canzone e Come si gioca. Difficoltà anche in Impostazioni.
+- [x] Pagine nuove: **Record** e **Spazio video** (con spiegazioni e pulizia).
+- [x] Party a squadre: da 2 a 4 squadre, una colonna per squadra; lingue a scelta multipla (anche in libreria).
+- [x] Pagina Opzioni di gioco (Impostazioni); Controllo canzoni con filtro a scelta multipla; formato schermo che funziona col video dietro alle note.
+- [x] Tendine nello stile del programma con bandiere vere; pulsanti in alto tutti uguali; tooltip al posto giusto anche scorrendo.
+- [x] **Party**: sfida a turni, squadre con 2 microfoni, eliminazione; classifica, podio e coriandoli.
+
+## Da provare nella 0.5.0 (Gabriele)
+- [ ] Cambiare lingua in Impostazioni › Lingua e girare un po' le pagine: segnarmi frasi rimaste in italiano o tradotte male.
+- [ ] Un Party con 2–3 amici. Un joypad collegato al PC. La Modalità TV sul televisore.
+- [ ] Libreria › 🩺 Controlla sulle tue cartelle vere.
+- [ ] Collegare i microfoni per PlayStation e provare "✨ Configura per me" in Impostazioni › Microfoni.
+- [ ] Provare il Jukebox durante una festa.
+- [ ] **Video online**: in una canzone di prova incolla un link YouTube nell'editor (campo «🌐 Video YouTube»), salva e canta. Provare le tre scelte in Impostazioni › Opzioni di gioco › Video da internet, e anche con internet staccato. Controllare che il video resti a tempo e cosa succede con un video che ha la pubblicità.
+- [ ] **Impara a cantare** (menu › riquadro «Impara a cantare»): 29 lezioni in 7 livelli più il riscaldamento di 5 minuti. Fare prima «Il test della tua voce». Provare con e senza «Ho le cuffie». Segnare esercizi troppo difficili, frasi poco chiare e punteggi strani.
+- [ ] **Telefono come microfono**: Impostazioni › Microfoni › «Collega un telefono». Inquadrare il codice col telefono (stesso Wi-Fi), accettare l'avviso «connessione non privata», toccare «Tocca per iniziare». Se Windows chiede il permesso di rete: Consenti. Provare con 2 telefoni e regolare «Ritardo in più dei telefoni».
+
+## Fatto (dopo la prima prova)
+- [x] Riconoscimento della voce più veloce (suono ridotto a 16 kHz prima dell'analisi) e senza "buchi": se la voce c'è, una nota la dà sempre (come UltraStar).
+- [x] Punteggio a battute come UltraStar: una battuta è presa se in quella battuta hai cantato la nota giusta. Difficoltà predefinita Facile (±2 semitoni), e difficoltà diversa per ogni giocatore.
+- [x] Impostazioni › Microfoni: solo cantanti e microfoni (non riparte tutta la guida).
+- [x] Musica di sottofondo nel menu (creata dal programma, niente diritti), accendibile/spegnibile in Impostazioni.
+- [x] Suoni anche nella guida e in tutte le pagine quando ti muovi con la tastiera o confermi.
+- [x] Indietro con Esc, Backspace o Maiusc premuto da solo; nel canto il primo Esc mette in pausa.
+- [x] Pulsante ⏻ Esci nel menu (Esc nel menu chiede se uscire).
+- [x] Video AVI/DivX/Xvid/WMV/MPEG: convertiti una volta sola in MP4 (ffmpeg scaricato da solo la prima volta).
+- [x] Le canzoni nuove si trovano da sole a ogni avvio; pulsante ↻ Aggiorna nella libreria.
+
+## Fatto nella 0.4.0
+- [x] **Crea canzone**: da mp3 o video a .txt già a tempo. Voce e base separate (Demucs), parole con i tempi (Whisper turbo), note misurate dalla voce, sillabe divise per lingua, BPM e GAP calcolati, note d'oro automatiche, ritornello per Medley e anteprima, copertina e video.
+- [x] Motore installato da StarVoice in una sua cartella (uv + Python 3.11), senza installazioni a mano; si disinstalla con un pulsante. Opzione scheda video NVIDIA.
+- [x] Testo giusto facoltativo: incollato o cercato su LRCLIB; StarVoice prende i tempi dalla voce e le parole e gli a capo dal testo.
+- [x] **Editor** delle canzoni: rullo delle note con mouse e tastiera, sillabe modificabili, note oro/libere/rap, dividi/unisci/aggiungi, a capo e unione righe, GAP, ascolto della riga con nota guida e solo voce, annulla/rifai, duetti (Tutti/Voce 1/Voce 2), salvataggio con copia .bak.
+
+## Fatto nella 0.3.0
+- [x] Nuovo nome: **StarVoice** (prima "Canta"), nuova icona con stella e microfono.
+- [x] Menu principale a riquadri con effetti, spiegazione in basso, tasti freccia/Invio/Esc e suoni del menu.
+- [x] Spiegazioni a fumetto su tutti i pulsanti, con il tasto rapido quando c'è.
+- [x] Video **dietro le note** come in UltraStar (si può tornare a "sopra le note"), luce del video regolabile, comandi che spariscono mentre canti.
+- [x] Schermata di partenza con copertina, titolo e pulsante grande; lampo dorato sui "Perfetto!".
+- [x] Caratteri Outfit e Inter (licenza OFL), sfondo ad aurora, pannelli in vetro.
+
+## Fatto nella 0.2.0
+- [x] Prima apertura guidata: cartella, cantanti con nomi e microfoni, misura del silenzio (soglia), misura del ritardo con 6 bip.
+- [x] Sentirsi in cuffia con eco, gestito dal programma.
+- [x] Filtro karaoke per abbassare la voce del cantante anche senza tracce separate.
+- [x] Anteprima della canzone passando sopra con il mouse (#PREVIEWSTART o circa a un terzo).
+- [x] Ricerca automatica del ritornello (versione corta) e Medley di 5 canzoni con punteggio totale.
+- [x] Record per canzone (classifica dei primi 10) e statistiche per cantante.
+
+## Prossime versioni
+- [ ] Crea canzone: duetti proposti in automatico (riconoscere due voci diverse), allineamento più fine delle sillabe, BPM con cambi di tempo.
+- [ ] Editor: forma d'onda della voce sotto le note, intonazione cantata disegnata sopra (per correggere a colpo d'occhio), cambio BPM.
+- [ ] Aggiornamenti automatici di StarVoice (firma + file della versione): da fare **quando il progetto è su GitHub**, prima di renderlo pubblico.
+- [ ] Idee da valutare: pubblicare sul forum la canzone creata con un clic; classifica online; caricamento delle canzoni create dalla community.
+- [ ] Party mode (squadre, turni, sfide) e torneo.
+- [ ] Collegamento al forum: cercare e scaricare canzoni, classifiche.
+- [ ] Firma digitale dei programmi (Windows/Mac) per evitare gli avvisi di sicurezza.
+- [ ] Aggiornamenti automatici del programma.
+
+## Prossime idee (quelle che nessuno ha) — in ordine
+- [ ] **Il pubblico col telefono**: chi non canta inquadra il codice e diventa pubblico. Applausi ed emoji che volano sullo schermo, voto finale dell'esibizione migliore.
+- [ ] **La canzone nella tua voce**: misurare fin dove arriva la voce di chi canta e alzare o abbassare la base apposta per lui.
+- [ ] **Sfida il tuo fantasma**: durante il canto si vede la linea della propria esibizione migliore su quella canzone.
+- [ ] **L'allenatore dopo la canzone**: consigli semplici ("sulle note alte cali un po'") e ripetizione rallentata della riga difficile.
+- [ ] **Il video ricordo**: dalla webcam, un video breve dei momenti migliori con testo, punti e giudizi, pronto per WhatsApp.
+- [ ] **La seconda voce**: melodia in armonia creata da sola, per cantare a due voci.

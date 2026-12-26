@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · La tua voce</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea assistenza-pag voce-pag">
+	<header class="testata">
+		<a class="logo" href="index.html" title="Torna al menu (Esc)">🎤</a>
+		<div><h1>La tua voce</h1><p id="chi" data-no-traduci></p></div>
+		<a class="pulsante" href="profili.html" title="Profili di chi canta">👤 Profili</a>
+		<a class="pulsante" href="index.html" title="Torna al menu (Esc)">🏠 Menu</a>
+	</header>
+
+	<section class="riquadro-record vc-sez">
+		<h2>📏 La tua estensione</h2>
+		<div id="estensione" data-no-traduci></div>
+	</section>
+
+	<section class="riquadro-record vc-sez">
+		<h2>📈 Come stai andando</h2>
+		<div id="progressi" data-no-traduci></div>
+	</section>
+
+	<section class="riquadro-record vc-sez">
+		<h2>🎯 Canzoni adatte alla tua voce</h2>
+		<div id="adatte" data-no-traduci></div>
+	</section>
+	<p class="pr-nota">I dati della voce arrivano dalle canzoni cantate con il microfono del giocatore 1 (il profilo in uso) e dal test della voce di «Impara a cantare». Restano solo su questo PC.</p>
+</main>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script>
+(function () {
+	'use strict';
+	var $ = function (id) { return document.getElementById(id); };
+	var T = function (s) { return window.SV_T ? SV_T(s) : s; };
+	var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+	var NOMI = window.SV_NOTE || ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+	function nota(m) { return NOMI[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+	function tipoVoce(c) { return c < 54 ? 'basso' : c < 58 ? 'baritono' : c < 62 ? 'tenore' : c < 66 ? 'contralto' : c < 70 ? 'mezzosoprano' : 'soprano'; }
+	var p = window.SVprofili ? SVprofili.attivo() : null;
+	$('chi').textContent = p ? T('Estensione, progressi e canzoni adatte per') + ' ' + p.nome : T('Estensione, progressi e canzoni adatte');
+
+	var V = SVvoce.leggi(), E = SVvoce.estensione();
+
+	/* ---------- estensione: una tastiera dal Do2 al Do6 ---------- */
+	(function () {
+		var box = $('estensione');
+		if (!E) {
+			box.innerHTML = '<p class="vc-vuoto">' + esc(T('Non conosco ancora la tua voce. Canta qualche canzone intera con il microfono (serve almeno un minuto di canto), oppure fai il test della voce: in pochi minuti scopri le tue note.')) + '</p>' +
+				'<p><a class="pulsante primario" href="impara.html">📏 ' + esc(T('Fai il test della voce')) + '</a></p>';
+			return;
+		}
+		var DA = 36, A = 84, bianche = [], nere = [];
+		for (var m = DA; m <= A; m++) { if ([1, 3, 6, 8, 10].indexOf(m % 12) >= 0) nere.push(m); else bianche.push(m); }
+		var W = 10, svg = '<svg class="vc-tastiera" viewBox="0 0 ' + bianche.length * W + ' 52" aria-hidden="true">';
+		function x(m) { var i = 0; for (var k = DA; k < m; k++) if ([1, 3, 6, 8, 10].indexOf(k % 12) < 0) i++; return i * W; }
+		function classe(m) { return m >= E.cLo && m <= E.cHi ? ' comoda' : (m >= E.fLo && m <= E.fHi ? ' piena' : ''); }
+		bianche.forEach(function (m) { svg += '<rect class="b' + classe(m) + '" x="' + x(m) + '" y="0" width="' + W + '" height="52"><title>' + nota(m) + '</title></rect>'; });
+		nere.forEach(function (m) { svg += '<rect class="n' + classe(m) + '" x="' + (x(m) - W * 0.32) + '" y="0" width="' + W * 0.64 + '" height="32"><title>' + nota(m) + '</title></rect>'; });
+		bianche.forEach(function (m) { if (m % 12 === 0) svg += '<text x="' + (x(m) + W / 2) + '" y="48" text-anchor="middle">' + nota(m) + '</text>'; });
+		svg += '</svg>';
+		var centro = Math.round((E.cLo + E.cHi) / 2);
+		box.innerHTML = svg +
+			'<div class="vc-legenda"><span><i class="comoda"></i>' + esc(T('Dove canti meglio')) + '</span><span><i class="piena"></i>' + esc(T('Fin dove arrivi')) + '</span></div>' +
+			'<p class="vc-grande">' + esc(T('Canti bene da')) + ' <b>' + nota(E.cLo) + '</b> ' + esc(T('a')) + ' <b>' + nota(E.cHi) + '</b>, ' + esc(T('e arrivi da')) + ' <b>' + nota(E.fLo) + '</b> ' + esc(T('a')) + ' <b>' + nota(E.fHi) + '</b> (' + (E.fHi - E.fLo + 1) + ' ' + esc(T('note')) + ').</p>' +
+			'<p>' + esc(T('Voce probabile:')) + ' <b>' + esc(T(tipoVoce(centro))) + '</b> (' + esc(T('indicativo')) + ')</p>' +
+			'<p class="vc-piccolo">' + (E.daCanzoni ? esc(T('Misurata su')) + ' ' + Math.round(E.sec / 60) + ' ' + esc(T('minuti di canto')) + (E.test ? ' ' + esc(T('e sul test della voce')) : '') + '.' : esc(T('Per ora è misurata solo con il test della voce: cantando le canzoni diventa più precisa.'))) +
+			' <a href="impara.html">' + esc(T(E.test ? 'Rifai il test' : 'Fai il test della voce')) + '</a></p>';
+	})();
+
+	/* ---------- progressi: precisione settimana per settimana ---------- */
+	(function () {
+		var box = $('progressi'), s = V.s, imp = {}; try { imp = JSON.parse(localStorage.getItem('svImpara') || '{}'); } catch (e) {}
+		var storiaImp = (imp && imp.storia) || [];
+		if (!s.length && !storiaImp.length) { box.innerHTML = '<p class="vc-vuoto">' + esc(T('Qui vedrai come migliori: canta una canzone intera con il microfono e torna a vedere.')) + '</p>'; return; }
+		var ora = Date.now(), G = 86400000, conPr = s.filter(function (x) { return x.pr != null; });
+		var media = function (l) { return l.length ? Math.round(l.reduce(function (a, x) { return a + x.pr; }, 0) / l.length) : null; };
+		var ultimi = media(conPr.filter(function (x) { return ora - x.d < 30 * G; })), prima = media(conPr.filter(function (x) { return ora - x.d >= 30 * G && ora - x.d < 60 * G; }));
+		var minuti = Math.round(s.reduce(function (a, x) { return a + (x.sec || 0); }, 0) / 60);
+		var diff = ultimi != null && prima != null ? ultimi - prima : null;
+		var h = '<div class="vc-tessere">' +
+			'<div><b>' + s.length + '</b><small>' + esc(T('canzoni cantate')) + '</small></div>' +
+			'<div><b>' + minuti + '</b><small>' + esc(T('minuti di canto')) + '</small></div>' +
+			'<div><b>' + (ultimi != null ? ultimi + '%' : '—') + '</b><small>' + esc(T('precisione negli ultimi 30 giorni')) + '</small></div>' +
+			'<div><b class="' + (diff > 0 ? 'su' : diff < 0 ? 'giu' : '') + '">' + (diff != null ? (diff > 0 ? '+' : '') + diff + '%' : '—') + '</b><small>' + esc(T('rispetto ai 30 giorni prima')) + '</small></div></div>';
+		/* 12 settimane, dalla più vecchia */
+		var lun = new Date(); lun.setHours(0, 0, 0, 0); lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7));
+		var sett = [];
+		for (var i = 11; i >= 0; i--) {
+			var da = lun.getTime() - i * 7 * G, a = da + 7 * G, l = conPr.filter(function (x) { return x.d >= da && x.d < a; });
+			sett.push({ da: da, pr: media(l), n: s.filter(function (x) { return x.d >= da && x.d < a; }).length });
+		}
+		var loc = window.SV_LOCALE || 'it-IT';
+		h += '<div class="vc-grafico" role="img" aria-label="' + esc(T('Precisione settimana per settimana')) + '">' + sett.map(function (w) {
+			var d = new Date(w.da).toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+			return '<div class="vc-col" title="' + esc(d) + ': ' + (w.pr != null ? w.pr + '% · ' : '') + w.n + ' ' + esc(T('canzoni')) + '"><span class="vc-val">' + (w.pr != null ? w.pr + '%' : '') + '</span><i style="height:' + (w.pr != null ? Math.max(4, w.pr) : 0) + '%"></i><small>' + esc(d) + '</small></div>';
+		}).join('') + '</div><p class="vc-piccolo">' + esc(T('Ogni colonna è una settimana: quanto delle note hai preso, in media.')) + '</p>';
+		if (storiaImp.length) {
+			var impMedia = Math.round(storiaImp.slice(-14).reduce(function (a, x) { return a + x.p; }, 0) / Math.min(14, storiaImp.length));
+			h += '<p>🎓 ' + esc(T('Esercizi di «Impara a cantare»: precisione media')) + ' <b>' + impMedia + '%</b> (' + esc(T('ultimi giorni di allenamento')) + ')</p>';
+		}
+		var recenti = s.slice(-5).reverse();
+		if (recenti.length) h += '<p class="vc-sotto">' + esc(T('Le ultime canzoni')) + '</p><ul class="vc-lista">' + recenti.map(function (x) {
+			return '<li><a href="canto.html?p=' + encodeURIComponent(x.p) + '"><b>' + esc(x.t) + '</b> <span>' + esc(x.a) + '</span></a><em>' + (x.pr != null ? x.pr + '%' : '🎤') + '</em><small>' + new Date(x.d).toLocaleDateString(loc) + '</small></li>';
+		}).join('') + '</ul>';
+		box.innerHTML = h;
+	})();
+
+	/* ---------- canzoni adatte ---------- */
+	(function () {
+		var box = $('adatte');
+		if (!E) { box.innerHTML = '<p class="vc-vuoto">' + esc(T('Quando conoscerò la tua voce ti dirò quali canzoni della tua libreria ti stanno meglio.')) + '</p>'; return; }
+		var leggiLib = window.SV && SV.leggiLibreria ? SV.leggiLibreria() : Promise.resolve([]);
+		leggiLib.then(function (lib) {
+			lib = lib || [];
+			var conNote = lib.filter(function (c) { return c.basso != null && c.alto != null; });
+			if (!conNote.length) { box.innerHTML = '<p class="vc-vuoto">' + esc(T('Apri la libreria una volta: StarVoice misura le note di ogni canzone e poi qui trovi quelle adatte a te.')) + '</p><p><a class="pulsante" href="libreria.html">🎵 ' + esc(T('Apri la libreria')) + '</a></p>'; return; }
+			var cantate = {}; V.s.forEach(function (x) { cantate[x.p] = 1; });
+			var l = conNote.map(function (c) { return { c: c, a: SVvoce.adatta(c, E) }; }).filter(function (x) { return x.a && x.a.fuori <= 1; });
+			/* prima le perfette che non hai ancora cantato, un po' mescolate per non vedere sempre le stesse */
+			l.forEach(function (x) { x.ord = x.a.punti + (cantate[x.c.percorso] ? 1.5 : 0) + Math.random() * 0.8; });
+			l.sort(function (a, b) { return a.ord - b.ord; });
+			if (!l.length) { box.innerHTML = '<p class="vc-vuoto">' + esc(T('Nella tua libreria non ho trovato canzoni che stanno tutte nella tua voce. Con l\'allenamento l\'estensione cresce!')) + '</p>'; return; }
+			box.innerHTML = '<p class="vc-piccolo">' + l.length + ' ' + esc(T('canzoni della tua libreria stanno nella tua voce.')) + ' <a href="libreria.html?raccolta=voce">' + esc(T('Vedile tutte nella libreria')) + ' →</a></p>' +
+				'<div class="vc-carte">' + l.slice(0, 12).map(function (x) {
+					var c = x.c, img = c.copertina ? '<img loading="lazy" src="' + window.__TAURI__.core.convertFileSrc(c.copertina) + '" alt="">' : '<span class="noimg">🎵</span>';
+					return '<a class="vc-carta" href="canto.html?p=' + encodeURIComponent(c.percorso) + '">' + img + '<span><b>' + esc(c.titolo) + '</b><small>' + esc(c.artista) + '</small><em class="' + (x.a.fuori ? 'vc-ok' : 'vc-top') + '">' + (x.a.fuori ? '👍 ' + esc(T('Adatta')) : '🎯 ' + esc(T('Perfetta'))) + '</em></span></a>';
+				}).join('') + '</div>';
+		});
+	})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Controllo canzoni</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea controllo">
+	<header class="testata">
+		<a class="logo" href="libreria.html" title="Torna alla libreria (Esc)">🩺</a>
+		<div><h1>Controllo canzoni</h1><p>Trova i problemi nei file .txt delle tue cartelle</p></div>
+		<a class="pulsante menu-btn" href="libreria.html" title="Torna alla libreria (Esc)">← Libreria</a>
+	</header>
+	<section class="passo">
+		<p>Controllo: <b>file audio e video mancanti</b>, copertine, <b>note sovrapposte</b> o di lunghezza zero, righe troppo lunghe, BPM e GAP sbagliati, lettere accentate rovinate e <b>canzoni doppie</b>. Non cambio niente nei file: ti dico solo cosa sistemare.</p>
+		<div class="azioni-sx"><button id="vai" class="primario">🩺 Controlla le canzoni</button><span id="stato" class="aiuto"></span></div>
+	</section>
+	<section id="risultati" hidden>
+		<div class="riassunto-controllo" id="riassunto"></div>
+		<div class="filtri-controllo">
+			<div class="filtro-gravita" id="filtro" title="Tocca uno o più tipi di problema. Nessuno acceso = tutti.">
+				<button type="button" data-g="errore" title="Le canzoni che non si possono cantare bene">🔴 Errori <span class="n"></span></button>
+				<button type="button" data-g="avviso" title="Cose da sistemare, ma la canzone si canta">🟠 Avvisi <span class="n"></span></button>
+				<button type="button" data-g="info" title="Piccoli consigli, per esempio la copertina mancante">🔵 Consigli <span class="n"></span></button>
+			</div>
+			<input type="search" id="cerca" placeholder="Cerca una canzone…" title="Filtra per titolo o artista">
+		</div>
+		<div id="elenco" class="elenco-controllo"></div>
+		<p id="vuoto" class="vuoto" hidden>🎉 Nessun problema con questo filtro.</p>
+	</section>
+</main>
+<div id="toast" class="toast" hidden></div>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script src="js/controllo.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>StarVoice usa il microfono per riconoscere la tua voce e darti il punteggio. La voce non viene registrata.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>StarVoice può mostrare la webcam mentre canti. Le immagini restano sul tuo computer.</string>
+</dict>
+</plist>

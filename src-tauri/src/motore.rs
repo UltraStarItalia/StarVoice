@@ -1,0 +1,265 @@
+//! Motore di "Crea canzone": installa (una volta sola, in una cartella di StarVoice) Python,
+//! Demucs e Whisper con `uv`, poi lancia `crea.py` e passa all'interfaccia l'avanzamento.
+//! Niente installazioni nel sistema: per togliere tutto basta cancellare la cartella del motore.
+
+use serde_json::{json, Value};
+use std::io::{BufRead, BufReader, Read};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
+use tauri::{AppHandle, Emitter, Manager};
+
+const CREA_PY: &str = include_str!("../../motore/crea.py");
+const VERSIONE_MOTORE: u32 = 1;
+const MODELLO_PREDEFINITO: &str = "large-v3-turbo";
+
+static IN_CORSO: Mutex<Option<u32>> = Mutex::new(None);
+
+pub fn cartella(app: &AppHandle) -> PathBuf {
+    app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("StarVoice")).join("motore")
+}
+
+fn python(dir: &Path) -> PathBuf {
+    if cfg!(windows) { dir.join("venv").join("Scripts").join("python.exe") } else { dir.join("venv").join("bin").join("python") }
+}
+
+fn uv(dir: &Path) -> Option<PathBuf> {
+    let nome = if cfg!(windows) { "uv.exe" } else { "uv" };
+    [dir.join("uv").join(nome), dir.join("uv").join("bin").join(nome)].into_iter().find(|p| p.exists())
+}
+
+fn ambiente(cmd: &mut Command, dir: &Path) {
+    cmd.env("UV_INSTALL_DIR", dir.join("uv"))
+        .env("UV_NO_MODIFY_PATH", "1")
+        .env("INSTALLER_NO_MODIFY_PATH", "1")
+        .env("UV_PYTHON_INSTALL_DIR", dir.join("python"))
+        .env("UV_CACHE_DIR", dir.join("cache"))
+        .env("UV_LINK_MODE", "copy")
+        .env("TORCH_HOME", dir.join("torch"))
+        .env("HF_HOME", dir.join("hf"))
+        .env("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+        .env("PYTHONUNBUFFERED", "1")
+        .env("PYTHONIOENCODING", "utf-8")
+        .env("PYTHONUTF8", "1");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // niente finestra nera
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0); // così "Annulla" ferma anche i processi figli
+    }
+}
+
+/// Lo stato del motore: installato o no, dove, quanto occupa.
+pub fn stato(app: &AppHandle) -> Value {
+    let dir = cartella(app);
+    let pronto: Option<Value> = std::fs::read_to_string(dir.join("pronto.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let ok = pronto.as_ref().map(|p| p["versione"].as_u64() == Some(VERSIONE_MOTORE as u64)).unwrap_or(false) && python(&dir).exists();
+    json!({
+        "installato": ok,
+        "daAggiornare": pronto.is_some() && !ok,
+        "cartella": dir.to_string_lossy(),
+        "gpu": pronto.as_ref().map(|p| p["gpu"].as_bool().unwrap_or(false)).unwrap_or(false),
+        "mb": if dir.exists() { dimensione(&dir) / 1_048_576 } else { 0 },
+    })
+}
+
+fn dimensione(p: &Path) -> u64 {
+    walkdir::WalkDir::new(p).into_iter().filter_map(|e| e.ok()).filter_map(|e| e.metadata().ok()).filter(|m| m.is_file()).map(|m| m.len()).sum()
+}
+
+/// Esegue un comando mandando ogni riga di uscita all'interfaccia. Errore se il comando fallisce.
+fn esegui(app: &AppHandle, fase: &str, mut cmd: Command) -> Result<(), String> {
+    cmd.stdout(Stdio::piped()).stderr(Stdio::piped()).stdin(Stdio::null());
+    let mut figlio = cmd.spawn().map_err(|e| format!("non riesco ad avviare {:?}: {}", cmd.get_program(), e))?;
+    *IN_CORSO.lock().unwrap() = Some(figlio.id());
+    let err = figlio.stderr.take().unwrap();
+    let out = figlio.stdout.take().unwrap();
+    let (a2, f2) = (app.clone(), fase.to_string());
+    let ultime = std::sync::Arc::new(Mutex::new(Vec::<String>::new()));
+    let u2 = ultime.clone();
+    let t = std::thread::spawn(move || leggi_righe(err, |r| { manda(&a2, &f2, &r); let mut u = u2.lock().unwrap(); u.push(r); if u.len() > 8 { u.remove(0); } }));
+    let u3 = ultime.clone();
+    leggi_righe(out, |r| { manda(app, fase, &r); let mut u = u3.lock().unwrap(); u.push(r); if u.len() > 8 { u.remove(0); } });
+    let _ = t.join();
+    let st = figlio.wait().map_err(|e| e.to_string())?;
+    *IN_CORSO.lock().unwrap() = None;
+    if st.success() { Ok(()) } else { Err(ultime.lock().unwrap().join("\n")) }
+}
+
+fn leggi_righe<R: Read>(r: R, mut f: impl FnMut(String)) {
+    // uv e pip aggiornano la stessa riga con "\r": le tratto come righe nuove
+    let mut buf = Vec::new();
+    for b in BufReader::new(r).bytes().map_while(Result::ok) {
+        if b == b'\n' || b == b'\r' {
+            if !buf.is_empty() { f(String::from_utf8_lossy(&buf).trim().to_string()); buf.clear(); }
+        } else { buf.push(b); }
+    }
+    if !buf.is_empty() { f(String::from_utf8_lossy(&buf).trim().to_string()); }
+}
+
+fn manda(app: &AppHandle, fase: &str, riga: &str) {
+    if !riga.is_empty() { let _ = app.emit("motore-avanza", json!({ "fase": fase, "riga": riga })); }
+}
+
+/// Installa tutto. Gira in un thread: l'interfaccia segue l'evento "motore-avanza" e poi "motore-fine".
+pub fn installa(app: AppHandle, gpu: bool) {
+    std::thread::spawn(move || {
+        let esito = installa_passi(&app, gpu);
+        if let Err(e) = &esito { crate::registro::errore(&format!("Installazione del motore: {e}")); } else { crate::registro::info("Motore installato."); }
+        let _ = app.emit("motore-fine", match esito { Ok(()) => json!({ "ok": true }), Err(e) => json!({ "ok": false, "errore": e }) });
+    });
+}
+
+fn installa_passi(app: &AppHandle, gpu: bool) -> Result<(), String> {
+    let dir = cartella(app);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let _ = std::fs::remove_file(dir.join("pronto.json"));
+
+    // 1. uv (un solo programma che scarica Python e le librerie)
+    if uv(&dir).is_none() {
+        let mut c = if cfg!(windows) {
+            let mut c = Command::new("powershell");
+            c.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "irm https://astral.sh/uv/install.ps1 | iex"]);
+            c
+        } else {
+            let mut c = Command::new("sh");
+            c.args(["-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"]);
+            c
+        };
+        ambiente(&mut c, &dir);
+        esegui(app, "uv", c).map_err(|e| format!("Non riesco a scaricare il programma di installazione (uv). Controlla la connessione.\n{}", e))?;
+    }
+    let uv = uv(&dir).ok_or("Il programma di installazione (uv) non si trova dopo lo scaricamento.")?;
+
+    // 2. Python 3.11 tutto suo
+    if !python(&dir).exists() {
+        let mut c = Command::new(&uv);
+        c.args(["venv", "--python", "3.11", "--python-preference", "only-managed"]).arg(dir.join("venv"));
+        ambiente(&mut c, &dir);
+        esegui(app, "python", c)?;
+    }
+    let py = python(&dir);
+
+    // 3. PyTorch (per separare la voce). Versione fissa: le più nuove non vanno d'accordo con Demucs.
+    let mut c = Command::new(&uv);
+    let intel_mac = cfg!(all(target_os = "macos", target_arch = "x86_64"));
+    // sui Mac con Intel PyTorch si è fermato alla 2.2
+    c.args(["pip", "install", "--python"]).arg(&py).args(if intel_mac { ["torch==2.2.2", "torchaudio==2.2.2"] } else { ["torch==2.5.1", "torchaudio==2.5.1"] });
+    if !cfg!(target_os = "macos") {
+        c.args(["--index-url", if gpu { "https://download.pytorch.org/whl/cu121" } else { "https://download.pytorch.org/whl/cpu" }]);
+    }
+    ambiente(&mut c, &dir);
+    esegui(app, "torch", c)?;
+
+    // 4. il resto
+    let mut c = Command::new(&uv);
+    c.args(["pip", "install", "--python"]).arg(&py)
+        .args(["demucs==4.0.1", "faster-whisper==1.1.1", "pyphen==0.17.2", "soundfile==0.12.1", "imageio-ffmpeg==0.5.1", if cfg!(all(target_os = "macos", target_arch = "x86_64")) { "numpy<2" } else { "numpy<2.2" }]);
+    ambiente(&mut c, &dir);
+    esegui(app, "librerie", c)?;
+
+    // 5. i modelli, così la prima canzone non aspetta
+    std::fs::write(dir.join("crea.py"), CREA_PY).map_err(|e| e.to_string())?;
+    let mut c = Command::new(&py);
+    c.args(["-c", "from demucs.pretrained import get_model; get_model('htdemucs'); print('Modello della voce pronto')"]);
+    ambiente(&mut c, &dir);
+    esegui(app, "modelli", c)?;
+    let mut c = Command::new(&py);
+    c.args(["-c", &format!("from faster_whisper import download_model; download_model('{}', cache_dir=r'{}'); print('Modello delle parole pronto')", MODELLO_PREDEFINITO, dir.join("hf").display())]);
+    ambiente(&mut c, &dir);
+    esegui(app, "modelli", c)?;
+
+    // 6. pulizia: la cache dei pacchetti non serve più
+    let _ = std::fs::remove_dir_all(dir.join("cache"));
+    std::fs::write(dir.join("pronto.json"), json!({ "versione": VERSIONE_MOTORE, "gpu": gpu }).to_string()).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+pub fn disinstalla(app: &AppHandle) -> Result<(), String> {
+    annulla();
+    let dir = cartella(app);
+    if dir.exists() { std::fs::remove_dir_all(&dir).map_err(|e| e.to_string())?; }
+    Ok(())
+}
+
+pub fn annulla() {
+    if let Some(pid) = IN_CORSO.lock().unwrap().take() {
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            let _ = Command::new("taskkill").args(["/T", "/F", "/PID", &pid.to_string()]).creation_flags(0x0800_0000).status();
+        }
+        #[cfg(unix)]
+        { let _ = Command::new("kill").args(["-9", &format!("-{}", pid)]).status(); }
+    }
+}
+
+#[derive(serde::Deserialize)]
+pub struct Richiesta {
+    pub ingresso: String,
+    pub uscita: String,
+    pub artista: String,
+    pub titolo: String,
+    pub anno: String,
+    pub lingua: String,
+    pub modello: String,
+    pub testo: String,
+    pub copertina: String,
+}
+
+/// Crea la canzone. Blocca finché non ha finito: chiamarla da un thread a parte.
+pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
+    let dir = cartella(app);
+    let py = python(&dir);
+    if !py.exists() { return Err("Il motore non è installato.".into()); }
+    std::fs::write(dir.join("crea.py"), CREA_PY).map_err(|e| e.to_string())?;
+    let gpu = stato(app)["gpu"].as_bool().unwrap_or(false);
+    let mut file_testo = String::new();
+    if !r.testo.trim().is_empty() {
+        let p = dir.join("testo-utente.txt");
+        std::fs::write(&p, &r.testo).map_err(|e| e.to_string())?;
+        file_testo = p.to_string_lossy().into_owned();
+    }
+    let mut c = Command::new(&py);
+    c.arg(dir.join("crea.py"))
+        .args(["--ingresso", &r.ingresso, "--uscita", &r.uscita, "--artista", &r.artista, "--titolo", &r.titolo, "--anno", &r.anno])
+        .args(["--lingua", &r.lingua, "--modello", if r.modello.is_empty() { MODELLO_PREDEFINITO } else { &r.modello }])
+        .args(["--testo", &file_testo, "--copertina", &r.copertina])
+        .arg("--modelli").arg(dir.join("hf"));
+    if gpu { c.arg("--gpu"); }
+    ambiente(&mut c, &dir);
+    c.stdout(Stdio::piped()).stderr(Stdio::piped()).stdin(Stdio::null());
+    let mut figlio: Child = c.spawn().map_err(|e| format!("non riesco ad avviare il motore: {}", e))?;
+    *IN_CORSO.lock().unwrap() = Some(figlio.id());
+    let err = figlio.stderr.take().unwrap();
+    let coda_err = std::thread::spawn(move || { let mut v = Vec::new(); leggi_righe(err, |r| { v.push(r); if v.len() > 12 { v.remove(0); } }); v });
+    let mut fine: Option<Value> = None;
+    let mut errore: Option<String> = None;
+    for riga in BufReader::new(figlio.stdout.take().unwrap()).lines().map_while(Result::ok) {
+        if let Ok(v) = serde_json::from_str::<Value>(&riga) {
+            if v.get("fatto").is_some() { fine = Some(v.clone()); }
+            if let Some(e) = v.get("errore").and_then(|e| e.as_str()) { errore = Some(e.to_string()); }
+            let _ = app.emit("crea-avanza", v);
+        }
+    }
+    let st = figlio.wait().map_err(|e| e.to_string())?;
+    let annullato = IN_CORSO.lock().unwrap().take().is_none();
+    let righe_err = coda_err.join().unwrap_or_default();
+    let _ = std::fs::remove_file(dir.join("testo-utente.txt"));
+    if annullato && !st.success() { return Err("Annullato.".into()); }
+    match (fine, errore) {
+        (Some(v), _) if st.success() => Ok(v),
+        (_, Some(e)) => Err(e),
+        _ => Err(format!("Il motore si è fermato senza finire.\n{}", righe_err.join("\n"))),
+    }
+}
+
+/// Apre la cartella nel gestore dei file del sistema.
+pub fn apri_cartella(p: &str) {
+    let prog = if cfg!(windows) { "explorer" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+    let _ = Command::new(prog).arg(p).spawn();
+}

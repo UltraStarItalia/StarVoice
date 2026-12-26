@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Opzioni di gioco</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea gioco-pag">
+	<header class="testata">
+		<a class="logo" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">🎛️</a>
+		<div><h1>Opzioni di gioco</h1><p>Valgono per tutte le canzoni. Puoi cambiarle anche prima di cantare.</p></div>
+		<a class="pulsante" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">⚙️ Impostazioni</a>
+		<a class="pulsante" href="index.html" title="Torna al menu principale">🏠 Menu</a>
+	</header>
+	<section class="opzioni opzioni-pagina">
+		<div class="griglia-opz">
+			<div class="opz"><span>Video</span><div class="seg" data-opz="layout"><button data-v="dietro" title="Il video riempie lo schermo e le note scorrono sopra, come in UltraStar">Dietro le note</button><button data-v="sopra" title="Il video sta in alto, le note sotto">Sopra le note</button></div>
+				<label class="cursore" title="Scurisce il video per leggere meglio note e testo">Luce del video <input type="range" id="luce" min="20" max="100" value="70"></label></div>
+			<div class="opz opz-larga"><span>Video da internet (YouTube)</span><div class="seg" data-opz="online"><button data-v="auto" title="Usa il video che hai sul PC; se la canzone non ce l'ha ma ha un link YouTube, guarda quello online">Prima il video sul PC</button><button data-v="online" title="Se la canzone ha un link YouTube usa quello, anche se hai il video sul PC">Prima il video online</button><button data-v="no" title="Non usa mai internet: solo video sul PC o lo sfondo">Mai online</button></div>
+				<small class="aiuto">🌐 Alcune canzoni hanno un link a un video su YouTube (riga #VIDEOURL nel file .txt): il video si guarda in diretta senza scaricarlo, così la canzone occupa meno spazio. Serve internet e consuma traffico (circa 50–150 MB per canzone). Possono comparire pubblicità di YouTube, e alcuni video non si possono vedere fuori da YouTube: in quel caso canti con lo sfondo.</small></div>
+			<div class="opz opz-larga"><span>Audio da YouTube (se manca l'mp3)</span><div class="seg" data-opz="audioyt"><button data-v="si" title="Se nella cartella della canzone non c'è l'mp3 ma c'è un link YouTube, la musica arriva dal video YouTube">Sì, usa YouTube</button><button data-v="no" title="Senza mp3 la canzone non si canta">No</button></div>
+				<small class="aiuto">🎵 Vale solo per le canzoni senza mp3 nella cartella: se l'mp3 c'è, si usa sempre quello. La musica arriva dal video YouTube collegato (riga #VIDEOURL), suonato dal lettore ufficiale di YouTube, senza scaricare niente. Serve internet per tutta la canzone; se la connessione rallenta o parte una pubblicità, note e punti si fermano e ripartono con il video. Se le note non sono a tempo con la musica, correggi il ritardo mentre canti con i tasti + e −.</small></div>
+			<div class="opz opz-larga"><span>Riascolta l'esibizione</span><div class="seg" data-opz="registra"><button data-v="si" title="Mentre canti la voce viene registrata: a fine canzone puoi riascoltarla sopra la musica e salvarla">Sì, registra la voce</button><button data-v="no" title="Niente registrazione">No</button></div>
+				<small class="aiuto">🎧 Spento finché non lo attivi tu. Se lo attivi: mentre canti, StarVoice registra la voce di ogni microfono (anche dei telefoni). A fine canzone premi «Riascolta» per sentirti sopra la musica, e «Salva» per tenerla: il file va nella cartella Musica › StarVoice. La registrazione resta solo sul tuo PC e la canzone dopo la sostituisce. Non si registra nel Party, nel Jukebox e se cambi la velocità della canzone.</small></div>
+			<div class="opz"><span>Giocatori</span><div class="seg" data-opz="giocatori"><button data-v="1" title="Un solo cantante">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+			<div class="opz"><span>Difficoltà (tutti)</span><div class="seg" data-opz="diff"><button data-v="2" title="Va bene anche se sbagli di 2 semitoni">Facile</button><button data-v="1" title="Va bene anche se sbagli di 1 semitono">Media</button><button data-v="0" title="Devi prendere la nota giusta">Difficile</button></div></div>
+			<div class="opz"><span>Modalità</span><div class="seg" data-opz="modo"><button data-v="punti" title="Note che scorrono e punti">Con punteggio</button><button data-v="karaoke" title="Solo il testo grande, senza note né punti">Solo karaoke</button></div></div>
+			<div class="opz"><span>Durata</span><div class="seg" data-opz="durata"><button data-v="intera" title="Tutta la canzone">Intera</button><button data-v="corta" title="Solo il ritornello, circa un minuto e mezzo">Corta (ritornello)</button></div></div>
+			<div class="opz"><span>Pallina</span><div class="seg" data-opz="pallina" title="Una pallina salta da una sillaba all'altra"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
+			<div class="opz"><span>Webcam</span><div class="seg" data-opz="webcam" title="Ti vedi in un riquadro mentre canti"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
+			<div class="opz"><span>Playlist</span><div class="seg" data-opz="continua"><button data-v="1" title="Finita una canzone parte la successiva della playlist dopo 10 secondi">Passa alla prossima</button><button data-v="0" title="Finita la canzone si ferma">Fermati</button></div></div>
+		</div>
+	</section>
+	<p class="salvate-auto">✓ Le scelte si salvano da sole. Cuffie, soglia e ritardo del microfono sono in <a href="guida.html?solo=microfoni">Impostazioni › Microfoni</a>.</p>
+</main>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script>
+(function () {
+	'use strict';
+	var $ = function (id) { return document.getElementById(id); };
+	var leggi = function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+	var scrivi = function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} };
+	/* stesse chiavi della schermata di canto: cambiare qui o lì è la stessa cosa */
+	var CHIAVI = { layout: ['svLayout', 'dietro'], giocatori: ['svGiocatori', '1'], diff: ['svDiff', '2'], modo: ['svModo', 'punti'], durata: ['svDurata', 'intera'],
+		pallina: ['svPallina', '1'], webcam: ['svWebcam', '0'], continua: ['svContinua', '1'], online: ['svVideoOnline', 'auto'], audioyt: ['svAudioYoutube', 'si'], registra: ['svRegistra', 'no'] };
+	Array.prototype.forEach.call(document.querySelectorAll('.seg[data-opz]'), function (seg) {
+		var k = seg.getAttribute('data-opz'), c = CHIAVI[k]; if (!c) return;
+		function segna() { var v = leggi(c[0], c[1]); Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.classList.toggle('attivo', b.getAttribute('data-v') === v); }); }
+		Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
+			b.type = 'button';
+			b.onclick = function () {
+				var v = b.getAttribute('data-v'); scrivi(c[0], v);
+				if (k === 'diff') for (var i = 0; i < 4; i++) scrivi('svDiffG' + i, v);
+				segna(); if (window.SV) SV.bip('scegli');
+			};
+		});
+		segna();
+	});
+	var CURSORI = { luce: ['svLuce', '70'], };
+	Object.keys(CURSORI).forEach(function (id) {
+		var el = $(id); if (!el) return;
+		el.value = leggi(CURSORI[id][0], CURSORI[id][1]);
+		el.addEventListener('input', function () { scrivi(CURSORI[id][0], el.value); if (id === 'ritardo') $('ritardoV').textContent = el.value + ' ms'; });
+	});
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented) location.href = 'index.html?impostazioni=1'; });
+})();
+</script>
+</body>
+</html>

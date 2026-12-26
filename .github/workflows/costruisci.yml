@@ -1,0 +1,77 @@
+# Costruisce il programma StarVoice per Windows, Mac e Linux.
+# Parte da solo quando si pubblica una versione (tag che inizia con "v", es. v0.1.0)
+# oppure a mano dalla scheda "Actions" di GitHub (pulsante "Run workflow").
+name: Costruisci StarVoice
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  costruisci:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - piattaforma: windows-latest
+            argomenti: ''
+          - piattaforma: macos-latest
+            argomenti: '--target universal-apple-darwin'
+          - piattaforma: ubuntu-22.04
+            argomenti: ''
+    runs-on: ${{ matrix.piattaforma }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Librerie per Linux
+        if: matrix.piattaforma == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.piattaforma == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - run: npm install
+
+      - name: Prove del cuore del programma
+        working-directory: src-tauri
+        run: cargo test --lib
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: 'StarVoice ${{ github.ref_name }}'
+          releaseBody: 'Scarica il file per il tuo sistema qui sotto: Windows (.msi o .exe), Mac (.dmg), Linux (.AppImage o .deb).'
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.argomenti }}
+
+      - name: Programmi pronti (se avviato a mano)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: starvoice-${{ matrix.piattaforma }}
+          path: |
+            src-tauri/target/**/release/bundle/**/*.msi
+            src-tauri/target/**/release/bundle/**/*.exe
+            src-tauri/target/**/release/bundle/**/*.dmg
+            src-tauri/target/**/release/bundle/**/*.AppImage
+            src-tauri/target/**/release/bundle/**/*.deb
+          if-no-files-found: ignore

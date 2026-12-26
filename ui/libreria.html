@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Libreria</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="elenco">
+	<header class="testata">
+		<a class="logo" href="index.html" title="Torna al menu principale">🎤</a>
+		<div><h1><a href="index.html" title="Torna al menu principale">StarVoice</a></h1><p>Libreria delle canzoni</p></div>
+		<a class="pulsante menu-btn" href="index.html" title="Torna al menu principale (Esc)">🏠 Menu</a>
+		<a class="caso" id="caso" href="#" title="Una canzone a caso tra quelle filtrate">🎲 A caso</a>
+		<a class="playlist-btn" id="jukeboxBtn" href="#" title="Le canzoni filtrate partono una dopo l'altra a caso, con il testo e senza punti: musica per la festa">📻 Jukebox</a>
+		<a class="playlist-btn" id="medleyBtn" href="#" title="5 ritornelli di fila tra le canzoni filtrate, con punteggio totale">🎶 Medley</a>
+		<a class="playlist-btn" id="playlistBtn" href="#" hidden></a>
+		<button type="button" class="playlist-btn" id="gestisciCoda" title="Vedi la coda, cambia l'ordine, scegli chi canta, salva e carica le playlist">📋 Playlist</button>
+		<button id="aggiornaTesta" class="ingranaggio" title="Cerca di nuovo le canzoni nelle cartelle (anche quelle appena aggiunte)">↻ Aggiorna</button>
+		<a class="pulsante ingranaggio" href="controllo.html" title="Cerca problemi nei file delle canzoni: audio mancante, note sovrapposte, canzoni doppie…">🩺 Controlla</a>
+		<a id="recordBtn" class="ingranaggio pulsante" href="record.html" title="Record e statistiche">🏆 Record</a>
+		<button id="cartelleBtn" class="ingranaggio" title="Cartelle delle canzoni">📁 Cartelle</button>
+		<a id="guidaBtn" class="ingranaggio pulsante" href="guida.html" title="Rifai la prima configurazione (microfoni, soglia, ritardo)">🧭 Guida</a>
+	</header>
+
+	<section id="benvenuto" class="benvenuto" hidden>
+		<h2>Benvenuto! 🎶</h2>
+		<p>Per iniziare scegli la cartella dove tieni le canzoni UltraStar (quella con dentro le cartelle con .txt e .mp3). Se le hai in più posti, puoi aggiungerne altre dopo.</p>
+		<button id="primaCartella" class="primario">📁 Scegli la cartella delle canzoni</button>
+		<p class="nota">Non hai ancora canzoni? Le trovi sul forum di UltraStar Italia: ultrastar.altervista.org/forum</p>
+	</section>
+
+	<section id="pannelloCartelle" class="pannello-cartelle" hidden>
+		<h3>📁 Cartelle delle canzoni</h3>
+		<ul id="listaCartelle"></ul>
+		<div class="azioni"><button id="aggiungiCartella">＋ Aggiungi cartella</button><button id="aggiorna" class="primario">↻ Cerca di nuovo le canzoni</button></div>
+	</section>
+
+
+	<div id="carica" class="carica" hidden>Cerco le canzoni… <span id="caricaN"></span></div>
+
+	<div id="strumenti" hidden>
+		<form class="cerca" id="cercaForm" onsubmit="return false">
+			<div class="riga1">
+				<input type="search" id="q" placeholder="Cerca una canzone o un artista…" title="Scrivi parte del titolo o del nome (tasto /)" autocomplete="off">
+				<select id="in" title="Dove cercare"><option value="tutto">in artista e titolo</option><option value="artista">solo artista/gruppo</option><option value="titolo">solo titolo</option></select>
+			</div>
+			<div class="riga2">
+				<select id="ord" title="Ordina">
+					<option value="artista">🔤 Artista A→Z</option>
+					<option value="titolo">🔤 Titolo A→Z</option>
+					<option value="recenti">🕒 Aggiunte di recente</option>
+					<option value="anno">📅 Anno</option>
+					<option value="record">🏆 Miei record</option>
+				</select>
+				<label class="spunta"><input type="checkbox" id="duo"> 👥 Solo duetti</label>
+				<label class="spunta"><input type="checkbox" id="vid"> 🎬 Solo con video</label>
+				<label class="spunta" title="Passando sopra una canzone ne senti un pezzetto"><input type="checkbox" id="ant"> 🔊 Anteprima</label>
+				<a class="pulisci" id="azzera" href="#" hidden>✕ Azzera tutto</a>
+			</div>
+		</form>
+		<nav class="raccolte" id="raccolte" data-no-traduci></nav>
+		<nav class="naz" id="lingue"></nav>
+		<nav class="filtri"><span class="conta" id="conta"></span><span class="pag-su" id="pagineSu" data-no-traduci></span></nav>
+		<nav class="lettere" id="lettere"></nav>
+		<div class="griglia" id="griglia"></div>
+		<p class="vuoto" id="vuoto" hidden>Nessuna canzone trovata.</p>
+		<nav class="pagine" id="pagine" data-no-traduci></nav>
+	</div>
+</main>
+<dialog id="dlgCoda" class="finestra coda-finestra">
+	<h2>📋 Coda e playlist</h2>
+	<p class="aiuto">Le canzoni della coda partono una dopo l'altra. Puoi cambiare l'ordine, scegliere chi canta ognuna e salvarle come playlist da riusare.</p>
+	<ol class="coda-lista" id="codaLista" data-no-traduci></ol>
+	<p class="vuoto" id="codaVuota">La coda è vuota: aggiungi canzoni con il ＋ sulle copertine.</p>
+	<div class="coda-azioni">
+		<a class="pulsante primario" id="codaCanta" href="#">▶ Canta la coda</a>
+		<button type="button" id="codaSvuota">🗑️ Svuota</button>
+		<span class="coda-salva"><input id="nomePlaylist" maxlength="40" placeholder="Nome della playlist"><button type="button" id="codaSalva">💾 Salva come playlist</button></span>
+	</div>
+	<h3>Le tue playlist</h3>
+	<ul class="pl-lista" id="plLista" data-no-traduci></ul>
+	<p class="vuoto" id="plVuota">Nessuna playlist salvata.</p>
+	<div class="dlg-piede"><button type="button" class="primario" id="codaChiudi">Fatto</button></div>
+</dialog>
+<div id="toast" class="toast" hidden></div>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script src="js/libreria.js"></script>
+</body>
+</html>

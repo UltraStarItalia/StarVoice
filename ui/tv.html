@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Gioca sulla TV</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea assistenza-pag tv-pag">
+	<header class="testata">
+		<a class="logo" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">📺</a>
+		<div><h1>Gioca sulla TV</h1><p>La TV mostra StarVoice e suona la musica, il PC ascolta i microfoni</p></div>
+		<a class="pulsante" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">⚙️ Impostazioni</a>
+		<a class="pulsante" href="index.html" title="Torna al menu principale">🏠 Menu</a>
+	</header>
+
+	<section class="riquadro-record tv-stato" id="statoBox">
+		<div class="tv-pallino" id="pallino"></div>
+		<div>
+			<b id="statoTitolo" data-no-traduci></b>
+			<small id="statoTesto" data-no-traduci></small>
+		</div>
+	</section>
+
+	<section class="riquadro-record tv-passi">
+		<ol>
+			<li><span class="tv-num">1</span><div><b>Sulla TV apri il «Browser web»</b><small>Sulle TV LG premi il tasto 🏠 del telecomando e scegli «Browser web». La TV deve essere collegata allo stesso Wi-Fi o modem del PC.</small></div></li>
+			<li><span class="tv-num">2</span><div><b>Nella barra in alto scrivi questo indirizzo</b><small>Tutto, anche i due punti e il numero dopo.</small><div class="tv-grande" id="indirizzo" data-no-traduci>…</div><small id="altri" data-no-traduci></small></div></li>
+			<li><span class="tv-num">3</span><div><b>Scrivi il codice</b><div class="tv-grande tv-codice" id="codice" data-no-traduci>····</div><small>Basta la prima volta: poi la TV si ricorda di StarVoice. <button type="button" class="tv-link" id="nuovoCodice">Cambia codice</button></small></div></li>
+		</ol>
+		<p class="as-esito" id="esito" data-no-traduci></p>
+	</section>
+
+	<section class="riquadro-record tv-consigli">
+		<h2>Consigli</h2>
+		<ul>
+			<li><b>🎤 Microfoni</b><span>Usa i telefoni (Impostazioni › Microfoni › Telefono come microfono) oppure i microfoni collegati al PC. La voce arriva alla TV dal PC.</span></li>
+			<li><b>🎮 Telecomando</b><span>Frecce e OK per muoverti, «Indietro» per tornare. Va bene anche il telefono come telecomando.</span></li>
+			<li><b>⏱️ Ritardo</b><span>La TV aggiunge un piccolo ritardo. Sulla TV apri Impostazioni › Microfoni e premi «Misura il ritardo»: la misura vale per la TV.</span></li>
+			<li><b>⭐ Preferiti</b><span>Nel browser della TV aggiungi la pagina ai preferiti o alla schermata Home, così la prossima volta la apri con un tasto.</span></li>
+			<li><b>💻 PC acceso</b><span>Mentre la TV è collegata lascia StarVoice aperto sul PC, anche ridotto a icona.</span></li>
+		</ul>
+	</section>
+</main>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script>
+(function () {
+	'use strict';
+	var $ = function (id) { return document.getElementById(id); };
+	var T = window.SV_T || function (s) { return s; };
+	var TA = window.__TAURI__ || {}, invoke = TA.core ? TA.core.invoke : function () { return Promise.reject('no tauri'); };
+	/* impostazioni del PC da copiare sulla TV (senza la libreria, che la TV legge dal file) */
+	function mandaImpostazioni() {
+		var o = {};
+		try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('sv') === 0 && k !== 'svLibreria') o[k] = localStorage.getItem(k); } } catch (e) {}
+		return invoke('tv_impostazioni', { testo: JSON.stringify(o) }).catch(function () {});
+	}
+	function mostra(i) {
+		if (!i) return;
+		$('indirizzo').textContent = i.indirizzo || '—';
+		$('altri').textContent = i.altri && i.altri.length ? T('Se non funziona prova:') + ' ' + i.altri.join(' · ') : '';
+		$('codice').textContent = i.codice || '····';
+		$('statoBox').classList.toggle('ok', !!i.collegata);
+		$('statoTitolo').textContent = i.collegata ? T('📺 TV collegata!') : T('Aspetto la TV…');
+		$('statoTesto').textContent = i.collegata ? T('Ora usa la TV: scegli una canzone con il telecomando o con il telefono.') : T('Segui i 3 passi qui sotto sul televisore.');
+	}
+	mandaImpostazioni().then(function () { return invoke('tv_avvia'); }).then(mostra).catch(function (e) {
+		$('esito').textContent = T('Non riesco ad avviare la pagina per la TV:') + ' ' + e; $('esito').className = 'as-esito no';
+	});
+	mostra({ indirizzo: '…', codice: '····', collegata: false });
+	setInterval(function () { invoke('tv_stato').then(mostra).catch(function () {}); }, 1500);
+	/* se cambi qualcosa sul PC (cantanti, microfoni, cartelle) la TV lo riceve */
+	setInterval(mandaImpostazioni, 10000);
+	$('nuovoCodice').onclick = function () { invoke('tv_nuovo_codice').then(mostra); };
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') location.href = 'index.html?impostazioni=1'; });
+})();
+</script>
+</body>
+</html>

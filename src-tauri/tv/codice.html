@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarVoice sulla TV</title>
+<style>
+	html, body { margin: 0; height: 100%; background: radial-gradient(circle at 30% 20%, #2a1858, #07061a 70%); color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+	.box { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4vh 4vw; box-sizing: border-box; }
+	h1 { font-size: 7vh; margin: 0 0 1vh; background: linear-gradient(90deg, #c4b5fd, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+	p { font-size: 3.2vh; color: #cfc8ee; margin: 1vh 0 4vh; max-width: 70vw; }
+	.cifre { display: flex; gap: 2vw; margin-bottom: 4vh; }
+	.cifre span { width: 11vh; height: 14vh; border-radius: 2.4vh; background: rgba(255,255,255,.08); border: .4vh solid rgba(255,255,255,.25); font-size: 9vh; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+	.cifre span.qui { border-color: #f9a8d4; box-shadow: 0 0 3vh rgba(249,168,212,.5); }
+	.tasti { display: grid; grid-template-columns: repeat(3, 13vh); gap: 1.6vh; }
+	.tasti button { height: 10vh; border-radius: 2vh; border: .3vh solid rgba(255,255,255,.2); background: rgba(255,255,255,.07); color: #fff; font-size: 5vh; font-weight: 700; cursor: pointer; }
+	.tasti button:focus { outline: none; border-color: #f9a8d4; background: rgba(249,168,212,.25); transform: scale(1.06); }
+	.errore { color: #fda4af; font-size: 3vh; min-height: 4vh; margin-top: 2vh; }
+</style>
+</head>
+<body>
+<div class="box">
+	<h1>🎤 StarVoice</h1>
+	<p>Scrivi il codice di 4 cifre che vedi sul PC, in <b>Impostazioni › Gioca sulla TV</b>.</p>
+	<div class="cifre" id="cifre"><span class="qui"></span><span></span><span></span><span></span></div>
+	<div class="tasti" id="tasti"></div>
+	<div class="errore" id="errore"></div>
+</div>
+<script>
+(function () {
+	var codice = '', tasti = document.getElementById('tasti'), cifre = document.getElementById('cifre').children, err = document.getElementById('errore');
+	['1','2','3','4','5','6','7','8','9','⌫','0','OK'].forEach(function (t) {
+		var b = document.createElement('button'); b.textContent = t; b.type = 'button';
+		b.onclick = function () { if (t === '⌫') togli(); else if (t === 'OK') manda(); else metti(t); };
+		tasti.appendChild(b);
+	});
+	function mostra() { for (var i = 0; i < 4; i++) { cifre[i].textContent = codice[i] || ''; cifre[i].className = i === codice.length ? 'qui' : ''; } }
+	function metti(c) { if (codice.length < 4) { codice += c; err.textContent = ''; mostra(); if (codice.length === 4) manda(); } }
+	function togli() { codice = codice.slice(0, -1); mostra(); }
+	function manda() {
+		if (codice.length < 4) return;
+		var x = new XMLHttpRequest(); x.open('POST', '/tv/codice?c=' + codice, true);
+		x.onload = function () {
+			if (x.status === 200) location.href = '/index.html';
+			else { err.textContent = 'Codice sbagliato: guarda di nuovo sul PC.'; codice = ''; mostra(); }
+		};
+		x.onerror = function () { err.textContent = 'Il PC non risponde: StarVoice è aperto?'; };
+		x.send('');
+	}
+	/* numeri del telecomando o della tastiera, frecce per muoversi tra i tasti */
+	document.addEventListener('keydown', function (e) {
+		var k = e.keyCode;
+		if (k >= 48 && k <= 57) { metti(String(k - 48)); e.preventDefault(); }
+		else if (k >= 96 && k <= 105) { metti(String(k - 96)); e.preventDefault(); }
+		else if (k === 8 || k === 461) { togli(); e.preventDefault(); }
+		else if (k >= 37 && k <= 40) {
+			var b = Array.prototype.slice.call(tasti.children), i = b.indexOf(document.activeElement);
+			if (i < 0) i = 0; else i = Math.max(0, Math.min(11, i + ({37: -1, 39: 1, 38: -3, 40: 3})[k]));
+			b[i].focus(); e.preventDefault();
+		}
+	});
+	tasti.children[0].focus();
+})();
+</script>
+</body>
+</html>

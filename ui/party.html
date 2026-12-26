@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Party</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pag-party">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea party">
+	<header class="testata">
+		<a class="logo" href="index.html" title="Torna al menu (Esc)">🎉</a>
+		<div><h1>Party</h1><p id="sotto">Sfide e tornei tra amici</p></div>
+		<button id="nuovo" class="menu-btn" hidden title="Ferma questo Party e preparane un altro">✨ Nuovo Party</button>
+		<a class="pulsante" href="index.html" title="Torna al menu (Esc). Il Party resta salvato.">🏠 Menu</a>
+	</header>
+
+	<!-- preparazione -->
+	<section id="prepara">
+		<h2 class="titolo-sez">1. Scegli il gioco</h2>
+		<div class="modi" id="modi">
+			<button class="modo" data-m="sfida" style="--c1:#f59e0b;--c2:#ef4444"><span>⚔️</span><b>Sfida a turni</b><small>Ognuno canta da solo, a turno, una canzone diversa. Dopo i giri scelti vince chi ha più punti.</small><em>2–8 cantanti · 1 microfono</em></button>
+			<button class="modo" data-m="squadre" style="--c1:#3b82f6;--c2:#ec4899"><span>👥</span><b>Squadre</b><small>Da 2 a 4 squadre. A ogni giro un cantante per squadra canta la stessa canzone, insieme: i punti vanno alla squadra.</small><em>4–8 cantanti · 2–4 microfoni</em></button>
+			<button class="modo" data-m="eliminazione" style="--c1:#ef4444;--c2:#8b5cf6"><span>🔥</span><b>Eliminazione</b><small>A ogni giro tutti cantano la stessa canzone, uno alla volta. Chi fa meno punti esce. L'ultimo rimasto vince.</small><em>3–8 cantanti · 1 microfono</em></button>
+		</div>
+		<h2 class="titolo-sez">2. Chi gioca</h2>
+		<div id="rigaSquadre" class="riga-squadre" hidden><span>Quante squadre?</span><div class="seg" id="numSquadre"><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div></div>
+		<div id="giocatori" class="giocatori-party"></div>
+		<button id="aggiungi" type="button">＋ Aggiungi cantante</button>
+
+		<p id="avvisoSquadre" class="aiuto" hidden>Con ◀ e ▶ sposti un cantante nella squadra accanto. Con 3 o 4 squadre servono 3 o 4 microfoni.</p>
+		<h2 class="titolo-sez">3. Come</h2>
+		<div class="campi">
+			<label id="rigaGiri">Giri<select id="giri"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+			<div class="campo-lingue"><span class="etichetta">Canzoni</span><div class="lingue-party" id="lingueParty" title="Tocca una o più lingue. Nessuna scelta = tutte le canzoni."><button type="button" data-l="">🎲 Tutte</button><button type="button" data-l="it"><span class="tb-band"></span>Italiane</button><button type="button" data-l="en"><span class="tb-band"></span>Inglesi</button><button type="button" data-l="es"><span class="tb-band"></span>Spagnole</button><button type="button" data-l="fr"><span class="tb-band"></span>Francesi</button><button type="button" data-l="de"><span class="tb-band"></span>Tedesche</button></div></div>
+			<label>Durata<select id="corta" title="Con la versione corta si canta solo il ritornello: il Party va più veloce"><option value="1">⚡ Corta (ritornello)</option><option value="0">🎵 Canzone intera</option></select></label>
+			<label>Difficoltà<select id="diff" title="Vale per tutti i cantanti del Party"><option value="2">😊 Facile</option><option value="1">🙂 Media</option><option value="0">😤 Difficile</option></select></label>
+		</div>
+		<div class="avvia-party"><button id="via" class="primario grande">🎉 Inizia il Party</button><span id="errore" class="aiuto"></span></div>
+	</section>
+
+	<!-- in gioco -->
+	<section id="gioco" hidden>
+		<div class="party-grid">
+			<div class="turno passo" id="turno">
+				<p class="giro" id="giro"></p>
+				<p class="tocca">Tocca a</p>
+				<h2 id="chi" class="chi-canta"></h2>
+				<div class="canzone-party">
+					<img id="cop" alt=""><div><b id="tit"></b><small id="art"></small></div>
+				</div>
+				<div class="azioni-sx centro">
+					<a id="canta" class="primario grande pulsante-a" href="#">🎤 Canta!</a>
+					<button id="cambia" title="Pesca un'altra canzone a caso">🔀 Cambia canzone</button>
+					<button id="salta" title="Salta questo turno (0 punti)">⏭ Salta</button>
+				</div>
+				<p id="ultimo" class="ultimo-esito"></p>
+			</div>
+			<div class="classifica-party passo">
+				<h3>🏆 Classifica</h3>
+				<ol id="classifica"></ol>
+			</div>
+		</div>
+	</section>
+
+	<!-- fine -->
+	<section id="fine" hidden>
+		<div class="podio" id="podio"></div>
+		<p class="vince" id="vince"></p>
+		<ol class="classifica-finale" id="finale"></ol>
+		<div class="azioni-sx centro"><button id="rigioca" class="primario grande">🔁 Rigioca con gli stessi</button><a class="pulsante" href="index.html">🏠 Menu</a></div>
+	</section>
+</main>
+<canvas id="coriandoli" class="coriandoli" aria-hidden="true"></canvas>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script src="js/trofei.js"></script>
+<script src="js/party.js"></script>
+</body>
+</html>

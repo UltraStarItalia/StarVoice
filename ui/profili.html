@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Profili</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea assistenza-pag profili-pag">
+	<header class="testata">
+		<a class="logo" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">👤</a>
+		<div><h1>Profili</h1><p>Ognuno ha i suoi record, i suoi progressi e le sue scelte</p></div>
+		<a class="pulsante" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">⚙️ Impostazioni</a>
+		<a class="pulsante" href="index.html" title="Torna al menu principale">🏠 Menu</a>
+	</header>
+
+	<section class="riquadro-record">
+		<div class="pr-griglia" id="griglia" data-no-traduci></div>
+		<p class="pr-nota">Con un solo profilo StarVoice entra sempre con quello. Con due o più, all'avvio chiede «Chi canta?». Il profilo si cambia in ogni momento con l'avatar in alto a destra.</p>
+		<p class="pr-nota">Restano in comune per tutti: cartelle delle canzoni, microfoni, ritardo e classifica generale.</p>
+	</section>
+</main>
+
+<dialog class="finestra pr-finestra" id="dlg">
+	<h2 id="dlgTitolo">Nuovo profilo</h2>
+	<label class="pr-campo">Nome<input type="text" id="nome" maxlength="24" autocomplete="off" placeholder="Il tuo nome"></label>
+	<div class="pr-sez">Avatar</div>
+	<div class="pr-avatar" id="avatarGriglia"></div>
+	<div class="pr-foto">
+		<button type="button" class="pulsante" id="fotoBtn">📷 Usa una foto</button>
+		<small>Una foto dal PC: la ritaglio quadrata e la rimpicciolisco.</small>
+		<input type="file" id="foto" accept="image/*" hidden>
+	</div>
+	<div class="pr-sez">PIN (facoltativo)</div>
+	<label class="pr-campo">PIN di 4 cifre<input type="password" id="pin" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Nessun PIN"></label>
+	<small class="pr-spiega" id="pinSpiega">Se metti un PIN, serve per entrare in questo profilo, per modificarlo e per cancellarlo. Così, per esempio, i bambini non cancellano i tuoi record. Lascia vuoto per non usarlo.</small>
+	<label class="pr-check" id="togliPinRiga" hidden><input type="checkbox" id="togliPin"> Togli il PIN</label>
+	<p class="pr-errore" id="errore" aria-live="polite" data-no-traduci></p>
+	<div class="pr-azioni">
+		<button type="button" class="pulsante" id="annulla">Annulla</button>
+		<button type="button" class="pulsante primario" id="salva">💾 Salva</button>
+	</div>
+</dialog>
+
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script>
+(function () {
+	'use strict';
+	var $ = function (id) { return document.getElementById(id); };
+	var T = window.SV_T || function (s) { return s; };
+	var P = window.SVprofili;
+	var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+	var modifica = null, scelta = { tipo: 'emoji', i: 0 }, confermaVia = null;
+
+	function disegna() {
+		var l = P.profili(), att = P.attivo();
+		$('griglia').innerHTML = l.map(function (p) {
+			return '<div class="pr-carta' + (p.id === att.id ? ' attivo' : '') + '" data-id="' + p.id + '">' + P.avatarHTML(p, 'grande') +
+				'<b>' + esc(p.nome) + '</b><small>' + (p.id === att.id ? esc(T('In uso')) : '&nbsp;') + (p.pin ? ' · 🔒 PIN' : '') + '</small>' +
+				'<div class="pr-pulsanti">' +
+				(p.id === att.id ? '' : '<button type="button" class="pulsante primario" data-az="usa">' + esc(T('Usa')) + '</button>') +
+				'<button type="button" class="pulsante" data-az="modifica" title="' + esc(T('Modifica')) + '">✏️</button>' +
+				(l.length > 1 ? '<button type="button" class="pulsante' + (confermaVia === p.id ? ' pericolo' : '') + '" data-az="via" title="' + esc(T('Elimina il profilo')) + '">' + (confermaVia === p.id ? esc(T('Sicuro?')) : '🗑️') + '</button>' : '') +
+				'</div></div>';
+		}).join('') + '<button type="button" class="pr-carta pr-nuova" id="nuovo"><span class="avatar grande nuovo"><i>＋</i></span><b>' + esc(T('Nuovo profilo')) + '</b><small>&nbsp;</small></button>';
+		$('nuovo').onclick = function () { apri(null); };
+		$('griglia').querySelectorAll('[data-az]').forEach(function (b) {
+			b.onclick = function () {
+				var id = b.closest('.pr-carta').getAttribute('data-id'), p = P.profili().filter(function (x) { return x.id === id; })[0], az = b.getAttribute('data-az');
+				if (az === 'usa') P.entra(p);
+				else if (az === 'modifica') P.chiediPin(p, 'Scrivi il PIN per modificare il profilo').then(function (si) { if (si) apri(p); });
+				else if (az === 'via') {
+					if (confermaVia !== id) { confermaVia = id; disegna(); setTimeout(function () { if (confermaVia === id) { confermaVia = null; disegna(); } }, 4000); return; }
+					P.chiediPin(p, 'Scrivi il PIN per cancellare il profilo').then(function (si) {
+						confermaVia = null; if (!si) { disegna(); return; }
+						var l2 = P.profili().filter(function (x) { return x.id !== id; });
+						try { localStorage.removeItem('svPD_' + id); } catch (e) {}
+						P.salva(l2);
+						if (P.attivo().id === id || localStorage.getItem('svProfiloAttivo') === id) {
+							/* era quello in uso: i suoi dati vanno via e si passa al primo */
+							for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && P.personale(k)) localStorage.removeItem(k); }
+							var d = {}; try { d = JSON.parse(localStorage.getItem('svPD_' + l2[0].id) || '{}'); } catch (e) {}
+							Object.keys(d).forEach(function (k) { localStorage.setItem(k, d[k]); });
+							localStorage.setItem('svProfiloAttivo', l2[0].id); location.reload(); return;
+						}
+						disegna();
+					});
+				}
+			};
+		});
+	}
+
+	function griglia() {
+		$('avatarGriglia').innerHTML = P.AVATAR.map(function (a, i) {
+			return '<button type="button" data-i="' + i + '"' + (scelta.tipo === 'emoji' && scelta.i === i ? ' class="scelto"' : '') + ' aria-label="Avatar ' + (i + 1) + '">' + P.avatarHTML({ avatar: { tipo: 'emoji', i: i } }) + '</button>';
+		}).join('') + (scelta.tipo === 'foto' ? '<button type="button" class="scelto" data-foto="1">' + P.avatarHTML({ avatar: scelta }) + '</button>' : '');
+		$('avatarGriglia').querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { scelta = { tipo: 'emoji', i: +b.getAttribute('data-i') }; griglia(); }; });
+	}
+
+	function apri(p) {
+		modifica = p; $('errore').textContent = '';
+		$('dlgTitolo').textContent = T(p ? 'Modifica il profilo' : 'Nuovo profilo');
+		$('nome').value = p ? p.nome : '';
+		scelta = p ? JSON.parse(JSON.stringify(p.avatar)) : { tipo: 'emoji', i: (P.profili().length * 5) % P.AVATAR.length };
+		$('pin').value = ''; $('pin').placeholder = T(p && p.pin ? 'Lascia vuoto per tenere quello di adesso' : 'Nessun PIN');
+		$('togliPinRiga').hidden = !(p && p.pin); $('togliPin').checked = false;
+		griglia(); $('dlg').showModal(); $('nome').focus();
+	}
+
+	$('fotoBtn').onclick = function () { $('foto').click(); };
+	$('foto').onchange = function () {
+		var f = this.files && this.files[0]; if (!f) return;
+		var img = new Image(), url = URL.createObjectURL(f);
+		img.onload = function () {
+			var s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 256;
+			c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+			scelta = { tipo: 'foto', dato: c.toDataURL('image/jpeg', 0.82) }; URL.revokeObjectURL(url); griglia();
+		};
+		img.onerror = function () { $('errore').textContent = T('Questa immagine non si apre: prova con un JPG o un PNG.'); };
+		img.src = url; this.value = '';
+	};
+	$('pin').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); });
+	$('annulla').onclick = function () { $('dlg').close(); };
+	$('salva').onclick = function () {
+		var nome = $('nome').value.trim(), pin = $('pin').value;
+		if (!nome) { $('errore').textContent = T('Scrivi un nome.'); return; }
+		var l = P.profili();
+		if (l.some(function (x) { return x.nome.toLowerCase() === nome.toLowerCase() && (!modifica || x.id !== modifica.id); })) { $('errore').textContent = T('C\'è già un profilo con questo nome.'); return; }
+		if (pin && pin.length !== 4) { $('errore').textContent = T('Il PIN deve avere 4 cifre.'); return; }
+		var id = modifica ? modifica.id : 'p' + Date.now().toString(36);
+		var fatto = function (h) {
+			var nuovo = { id: id, nome: nome, avatar: scelta, pin: h };
+			if (modifica) l = l.map(function (x) { return x.id === id ? nuovo : x; }); else l.push(nuovo);
+			if (!P.salva(l)) { $('errore').textContent = T('Spazio pieno: usa un avatar disegnato invece della foto.'); return; }
+			if (P.attivo().id === id) { try { var n = JSON.parse(localStorage.getItem('svNomi') || '[]') || []; n[0] = nome; localStorage.setItem('svNomi', JSON.stringify(n)); } catch (e) {} }
+			$('dlg').close(); location.reload();
+		};
+		if (pin) P.hash(id, pin).then(fatto);
+		else fatto(modifica && !$('togliPin').checked ? modifica.pin : null);
+	};
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.querySelector('dialog[open]') && !document.querySelector('.chi-canta')) location.href = 'index.html?impostazioni=1'; });
+	disegna();
+	if (/nuovo=1/.test(location.search)) apri(null);
+})();
+</script>
+</body>
+</html>

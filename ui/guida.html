@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Prima configurazione</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="guida">
+	<header class="testata"><span class="logo">⭐</span><div><h1>StarVoice</h1><p>Prima configurazione: 4 passi, 2 minuti</p></div></header>
+	<ol class="passi" id="passi"><li class="attivo">Canzoni</li><li>Cantanti e microfoni</li><li>Silenzio</li><li>Ritardo</li></ol>
+
+	<section class="passo" data-passo="1">
+		<h2>📁 Dove sono le tue canzoni?</h2>
+		<p>Scegli la cartella dove tieni le canzoni UltraStar (quella che contiene le cartelle con i file .txt e .mp3). Altre cartelle potrai aggiungerle dopo.</p>
+		<button id="sceltaCartella" class="primario">📁 Scegli la cartella</button>
+		<p class="esito-passo" id="esitoCartella"></p>
+		<p class="nota">Non hai ancora canzoni? Le trovi sul forum di UltraStar Italia (ultrastar.altervista.org/forum). Puoi anche saltare e sceglierla dopo.</p>
+		<div class="avanti"><button data-vai="2" class="primario">Avanti →</button></div>
+	</section>
+
+	<section class="passo" data-passo="2" hidden>
+		<h2>🎤 Quante persone cantano insieme?</h2>
+		<div class="seg" id="quanti"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+		<p>Per ognuno scrivi il nome e scegli il microfono. Con un mixer o un'interfaccia a più canali, ogni microfono può essere un <b>canale</b> diverso dello stesso dispositivo. Con il microfono doppio per PlayStation: canale 1 e canale 2.</p>
+		<div id="righeMic" class="giocatori"></div>
+		<div class="singstar-box" id="singstarTrovati" hidden>
+			<span>🎤 <b>Ho trovato i microfoni per PlayStation</b> · blu = giocatore 1, rosso = giocatore 2</span>
+			<button id="singstarConfigura" class="primario">✨ Configura per me</button>
+		</div>
+		<section class="telefono-box" id="telefonoBox">
+			<div class="tb-testa">
+				<span class="tb-ico">📱</span>
+				<div class="tb-testo"><h3>Telefono come microfono</h3><p>Niente microfono? Usa il telefono: inquadri un codice e canti. Basta il Wi-Fi di casa, fino a 4 telefoni, nessuna app da installare.</p></div>
+				<button type="button" id="telCollega" class="primario">📱 Collega un telefono</button>
+			</div>
+			<div class="tb-pannello" id="telPannello" hidden>
+				<div class="tb-qr" id="telQr"></div>
+				<div class="tb-passi">
+					<ol>
+						<li>Collega il telefono allo stesso Wi-Fi del PC.</li>
+						<li>Inquadra il codice con la fotocamera del telefono e apri il link.</li>
+						<li>La prima volta il telefono avvisa che la connessione non è privata: tocca «Avanzate» e poi «Procedi» (su iPhone: «Mostra dettagli» e poi «Visita il sito»). È normale: il collegamento resta dentro casa tua.</li>
+						<li>Tocca «Tocca per iniziare» e permetti il microfono.</li>
+					</ol>
+					<p class="nota">Se Windows chiede il permesso per la rete, scegli «Consenti». Se il codice non funziona, scrivi questo indirizzo nel browser del telefono:</p>
+					<code class="tb-url" id="telUrl"></code>
+					<p class="nota" id="telAltri" hidden></p>
+					<div id="telElenco" class="tb-elenco"></div>
+					<div class="opz"><span>Ritardo in più dei telefoni</span>
+						<label class="cursore"><input type="range" id="telRitardo" min="0" max="400" step="10" value="100"> <b id="telRitardoV" class="valore">100 ms</b></label>
+						<small class="aiuto">Il telefono sente la voce un po' più tardi di un microfono collegato al PC. Se le note risultano sempre in ritardo, alza questo valore.</small></div>
+				</div>
+			</div>
+		</section>
+		<p class="nota"><button type="button" class="link" id="singstarGuida">📖 Come collegare i microfoni per PlayStation (o altri microfoni USB doppi)</button></p>
+		<p class="nota">Prova: parla in ogni microfono, la sua barra deve muoversi e accanto compare la nota.</p>
+		<section class="regola-mic" id="regolaMic">
+			<h3>🎚️ Regolazioni del microfono</h3>
+			<div class="griglia-opz">
+				<div class="opz"><span>Sentirti in cuffia</span><div class="seg" id="rmMonitor"><button type="button" data-v="1">Sì</button><button type="button" data-v="0">No</button></div>
+					<label class="cursore">Volume <input type="range" id="rmMonVol" min="0" max="100" value="60"></label>
+					<label class="cursore">Eco <input type="range" id="rmMonEco" min="0" max="100" value="35"></label>
+					<small class="aiuto">La tua voce passa nelle cuffie con un po' di eco, come al karaoke. Con le casse meglio di no (fischia).</small></div>
+				<div class="opz"><span>Soglia del microfono</span>
+					<label class="cursore"><input type="range" id="rmSoglia" min="1" max="80" value="4"> <b id="rmSogliaV" class="valore">4</b></label>
+					<small class="aiuto">Sotto questo volume i suoni vengono ignorati. Stando zitti, la barra del volume deve restare sotto la tacca bianca.</small></div>
+				<div class="opz"><span>Ritardo del microfono</span>
+					<label class="cursore"><input type="range" id="rmRitardo" min="0" max="500" step="10" value="120"> <b id="rmRitardoV" class="valore">120 ms</b></label>
+					<small class="aiuto">Compensa il tempo tra la tua voce e quando il programma la sente. Microfoni senza fili o mixer: prova 150–250.</small></div>
+			</div>
+		</section>
+		<section class="prova-voce aperta" id="provaVoce">
+			<h3 class="pv-titolo" title="Un piccolo gioco per controllare che il microfono capisca bene le note che canti">🎵 Prova la voce <small>(consigliato: 1 minuto)</small></h3>
+			<p class="aiuto">Il programma suona una nota: <b>ascoltala</b>, poi <b>cantala</b> con una "aaa" lunga. La pallina ti dice se sei più in alto o più in basso: portala nel centro verde e tienila lì finché il cerchio si riempie. Non serve sapere niente di musica!</p>
+			<div class="pv-scelte">
+				<div class="seg" id="pvVoce" title="Le note da provare: più basse per le voci da uomo, più alte per donne e bambini">
+					<button data-v="bassa">🧔 Voce bassa</button><button data-v="alta">👩 Voce alta</button>
+				</div>
+				<select id="pvChi" title="Quale microfono provare"></select>
+				<label class="spunta" title="Con le cuffie la nota può suonare anche mentre canti, così è più facile. Con le casse no: il microfono sentirebbe la nota."><input type="checkbox" id="pvCuffie"> 🎧 Ho le cuffie</label>
+				<button id="pvVia" class="primario">▶ Inizia la prova</button>
+			</div>
+			<div class="pv-spartito" title="Il pentagramma: più la nota è in alto, più è acuta (alta). La pallina rosa con scritto &quot;tu&quot; è la tua voce."><svg id="pvSpartito" viewBox="0 0 560 150" role="img" aria-label="Pentagramma con le note da cantare"></svg></div>
+			<p class="aiuto pv-legenda">🎼 Sul pentagramma: <b>più la nota sta in alto, più è acuta</b>. Il La è più alto del Sol, il Do è il più basso. Mentre canti, la pallina "tu" ti mostra dove sei.</p>
+			<div class="pv-gioco" id="pvGioco" hidden>
+				<div class="pv-testa"><span id="pvPasso">Nota 1 di 5</span><b id="pvFase">Ascolta…</b></div>
+				<div class="pv-centro">
+					<div class="pv-anello"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="fondo"/><circle cx="60" cy="60" r="52" class="pieno" id="pvArco"/></svg><b id="pvNota">Do</b><small id="pvAiuto">ascolta</small></div>
+					<div class="pv-scala">
+						<span class="pv-basso">⬇ più basso</span><span class="pv-alto">più alto ⬆</span>
+						<div class="pv-barra"><i class="pv-ok"></i><i class="pv-quasi"></i><b id="pvPallina" class="pv-pallina"></b></div>
+						<p id="pvConsiglio" class="pv-consiglio">&nbsp;</p>
+					</div>
+				</div>
+				<div class="azioni-sx"><button id="pvRiascolta" title="Suona di nuovo la nota da cantare">🔁 Riascolta la nota</button><button id="pvSalta" title="Passa alla nota successiva">⏭ Salta</button><button id="pvStop">■ Ferma</button></div>
+			</div>
+			<div id="pvEsito" class="pv-esito" hidden></div>
+		</section>
+		<div class="avanti"><button data-vai="1">← Indietro</button><button data-vai="3" class="primario">Avanti →</button></div>
+	</section>
+
+	<section class="passo" data-passo="3" hidden>
+		<h2>🤫 Un momento di silenzio</h2>
+		<p>Premi il pulsante e <b>stai zitto per 3 secondi</b>. Il programma ascolta il rumore della stanza e imposta la soglia: sotto quella, i suoni non contano.</p>
+		<button id="misuraSilenzio" class="primario">🤫 Misura il silenzio</button>
+		<p class="esito-passo" id="esitoSilenzio"></p>
+		<div class="avanti"><button data-vai="2">← Indietro</button><button data-vai="4" class="primario">Avanti →</button></div>
+	</section>
+
+	<section class="passo" data-passo="4" hidden>
+		<h2>⏱️ Ritardo del microfono</h2>
+		<p>Tra quando canti e quando il programma ti sente passa qualche millesimo di secondo (di più con microfoni senza fili, mixer o casse bluetooth). Lo misuriamo con dei <b>bip</b>.</p>
+		<ol class="istruzioni">
+			<li>Alza un po' il volume delle casse (o appoggia le cuffie sul microfono del Giocatore 1).</li>
+			<li>Avvicina il microfono alle casse.</li>
+			<li>Premi il pulsante e non parlare: suoneranno 6 bip.</li>
+		</ol>
+		<button id="misuraRitardo" class="primario">🔊 Misura il ritardo</button>
+		<p class="esito-passo" id="esitoRitardo"></p>
+		<label class="cursore">Ritardo <input type="range" id="ritardo" min="0" max="500" step="10" value="120"> <b id="ritardoV" class="valore">120 ms</b></label>
+		<div class="avanti"><button data-vai="3">← Indietro</button><button id="fine" class="primario">✓ Fatto, andiamo a cantare!</button></div>
+	</section>
+</main>
+<div id="toast" class="toast" hidden></div>
+
+<dialog id="finestraSingstar" class="finestra">
+	<h2>🎤 Microfoni per PlayStation sul PC</h2>
+	<p class="aiuto">I microfoni per PlayStation (quelli a filo blu e rosso, e anche quelli senza fili) funzionano sul PC senza installare niente. Il programma li vede come <b>un solo microfono con due canali</b>: il blu è il canale sinistro, il rosso il destro.</p>
+	<ol class="passi-singstar">
+		<li><b>Collega</b> la chiavetta USB al PC e infila il microfono <b>blu</b> nella presa blu e il <b>rosso</b> nella presa rossa. Senza fili: accendi i microfoni dopo aver collegato il ricevitore.</li>
+		<li>Su Windows apri <b>Impostazioni › Sistema › Audio</b>, poi in fondo <b>Altre impostazioni audio</b> (o "Pannello di controllo audio").</li>
+		<li>Scheda <b>Registrazione</b>: cerca il microfono che si chiama <b>USBMIC Serial#…</b> (a filo) o <b>Wireless Mic…</b> (senza fili). Parla nel microfono: la barra verde accanto si muove.</li>
+		<li>Doppio clic sul microfono › scheda <b>Avanzate</b> › scegli <b>2 canali</b> (ad esempio "2 canali, 16 bit, 48000 Hz") e premi OK. <b>È il passo più importante</b>: con 1 canale i due microfoni si mescolano e cantano entrambi per lo stesso giocatore.</li>
+		<li>Nella stessa finestra, scheda <b>Livelli</b>: metti il volume tra 70 e 90. Se c'è la scheda <b>Miglioramenti</b>, togli gli effetti.</li>
+		<li>In StarVoice scegli <b>2</b> cantanti e premi <b>✨ Configura per me</b>. Oppure a mano: giocatore 1 = microfono per PlayStation, <b>Canale 1</b>; giocatore 2 = stesso microfono, <b>Canale 2</b>.</li>
+		<li>Parla nel blu: si deve muovere solo la barra del giocatore 1. Parla nel rosso: solo quella del giocatore 2.</li>
+	</ol>
+	<p class="aiuto"><b>Non va?</b> Se si muovono tutte e due le barre insieme, rifai il passo 4 (2 canali). Se non si muove niente, prova un'altra presa USB e controlla che il microfono non sia spento (interruttore sul manico). Le stesse istruzioni valgono per altri microfoni USB doppi.</p>
+	<div class="azioni-sx"><button id="singstarChiudi" class="primario">Ho capito</button></div>
+</dialog>
+
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script src="js/trofei.js"></script>
+<script src="js/guida.js"></script>
+<script src="js/prova-voce.js"></script>
+</body>
+</html>

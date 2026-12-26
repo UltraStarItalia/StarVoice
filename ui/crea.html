@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Crea canzone</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea">
+	<header class="testata">
+		<a class="logo" href="index.html" title="Torna al menu principale (Esc)">✨</a>
+		<div><h1>Crea canzone</h1><p>Dal tuo file audio a una canzone UltraStar già a tempo</p></div>
+		<a class="pulsante menu-btn" href="index.html" title="Torna al menu principale (Esc)">🏠 Menu</a>
+	</header>
+
+	<div id="errore" class="errore" hidden></div>
+
+	<!-- 1. il motore non c'è ancora -->
+	<section id="installa" class="passo" hidden>
+		<h2>Prima serve il "motore" 🧠</h2>
+		<p>Per ascoltare la canzone, separare la voce e riconoscere parole e note, StarVoice usa dei programmi di intelligenza artificiale gratuiti (Demucs e Whisper). Li scarica <b>una volta sola</b> in una sua cartella: non tocca il resto del computer e si toglie con un clic.</p>
+		<ul class="punti-elenco">
+			<li>⏱️ Ci vogliono <b>10–30 minuti</b>, a seconda della connessione.</li>
+			<li>💾 Servono circa <b>4 GB</b> di spazio (circa 8 GB con la scheda video NVIDIA).</li>
+			<li>🌐 Serve internet solo per installare. Dopo funziona anche senza.</li>
+		</ul>
+		<label class="spunta grande-spunta" id="rigaGpu" title="Con una scheda video NVIDIA recente la canzone si crea 5-10 volte più in fretta. Se non sai cosa hai, lascia spento."><input type="checkbox" id="gpu"> ⚡ Ho una scheda video NVIDIA (più veloce)</label>
+		<div class="azioni-sx"><button id="vaiInstalla" class="primario grande">⬇️ Installa il motore</button></div>
+		<div id="installazione" class="installazione" hidden>
+			<ol class="fasi" id="fasiInstalla">
+				<li data-f="uv">Programma di installazione</li>
+				<li data-f="python">Python</li>
+				<li data-f="torch">PyTorch (la parte più grande)</li>
+				<li data-f="librerie">Demucs e Whisper</li>
+				<li data-f="modelli">Modelli per voce e parole</li>
+			</ol>
+			<pre class="registro" id="registro"></pre>
+			<button id="annullaInstalla" title="Ferma l'installazione. Potrai riprenderla dopo.">Annulla</button>
+		</div>
+	</section>
+
+	<!-- 2. scelta del file -->
+	<section id="modulo" class="passo" hidden>
+		<div class="caduta" id="caduta" tabindex="0" title="Trascina qui un mp3 (o un video), oppure clicca per sceglierlo">
+			<div class="caduta-icona">🎵</div>
+			<b id="nomeFile">Trascina qui il file della canzone</b>
+			<small id="infoFile">oppure clicca per sceglierlo · mp3, m4a, ogg, flac, wav, mp4, mkv, webm</small>
+		</div>
+		<div class="campi">
+			<label>Artista<input id="artista" placeholder="Es. Mahmood" title="Il nome dell'artista o del gruppo"></label>
+			<label>Titolo<input id="titolo" placeholder="Es. Tuta Gold" title="Il titolo della canzone"></label>
+			<label class="corto">Anno<input id="anno" inputmode="numeric" maxlength="4" placeholder="2024" title="Facoltativo"></label>
+			<label class="lungo" title="Facoltativo. Il video si guarda in diretta da YouTube dietro le note, senza scaricarlo: la canzone occupa meno spazio ma serve internet.">🌐 Video YouTube (facoltativo)<input id="videoUrl" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false"></label>
+			<label>Lingua
+				<select id="lingua" title="Se la scegli tu il riconoscimento delle parole è più preciso">
+					<option value="">🔎 Riconosci da solo</option><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 Inglese</option><option value="es">🇪🇸 Spagnolo</option><option value="fr">🇫🇷 Francese</option><option value="de">🇩🇪 Tedesco</option><option value="pt">🇵🇹 Portoghese</option><option value="nl">🇳🇱 Olandese</option><option value="pl">🇵🇱 Polacco</option><option value="ro">🇷🇴 Rumeno</option>
+				</select></label>
+			<label>Precisione
+				<select id="modello" title="Più precisione = più tempo. &quot;Consigliata&quot; va bene quasi sempre.">
+					<option value="small">🐇 Veloce (parole meno precise)</option>
+					<option value="large-v3-turbo" selected>⭐ Consigliata</option>
+					<option value="large-v3">🐢 Massima (molto più lenta)</option>
+				</select></label>
+			<label>Dove salvarla<select id="dove" title="La canzone finisce in una nuova cartella &quot;Artista - Titolo&quot; qui dentro"></select></label>
+		</div>
+		<details class="testo-giusto" id="dettTesto">
+			<summary title="Facoltativo ma consigliato: le parole saranno giuste e le righe andranno a capo dove le hai scritte">📝 Ho il testo giusto della canzone <small>(consigliato)</small></summary>
+			<p class="aiuto">Incolla il testo: StarVoice prende i tempi dalla voce e le parole da qui, e va a capo dove vai a capo tu. Le righe tra parentesi quadre, tipo [Ritornello], vengono saltate.</p>
+			<div class="azioni-sx stretto"><button id="cercaTesto" type="button" title="Cerca il testo per artista e titolo nell'archivio gratuito LRCLIB (serve internet)">🔎 Cerca il testo online</button><span id="esitoTesto" class="aiuto"></span></div>
+			<textarea id="testo" rows="9" placeholder="Prima riga del testo&#10;Seconda riga…"></textarea>
+		</details>
+		<div class="riga-copertina">
+			<button id="sceltaCopertina" title="Un'immagine jpg o png da mostrare nella libreria">🖼️ Copertina (facoltativa)</button>
+			<span id="nomeCopertina" class="aiuto"></span>
+		</div>
+		<div class="azioni-sx"><button id="crea" class="primario grande" disabled title="Prima scegli il file della canzone">✨ Crea la canzone</button></div>
+	</section>
+
+	<!-- 3. al lavoro -->
+	<section id="lavoro" class="passo lavoro" hidden>
+		<div class="anello" id="anello"><svg viewBox="0 0 120 120"><defs><linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".6" stop-color="#ec4899"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><circle cx="60" cy="60" r="52" class="fondo"/><circle cx="60" cy="60" r="52" class="pieno" id="arco"/></svg><b id="perc">0%</b></div>
+		<div class="lavoro-testi">
+			<h2 id="cosaFa">Preparo l'audio…</h2>
+			<ol class="fasi" id="fasiCrea">
+				<li data-f="audio">Preparo l'audio</li>
+				<li data-f="voce">Separo la voce dalla musica</li>
+				<li data-f="parole">Riconosco le parole</li>
+				<li data-f="note">Misuro le note e divido le sillabe</li>
+				<li data-f="scrivo">Scrivo il .txt</li>
+			</ol>
+			<p class="aiuto" id="tempo"></p>
+			<p class="consiglio" id="consiglio"></p>
+			<button id="annullaCrea" title="Ferma tutto. I file creati fin qui restano nella cartella.">Annulla</button>
+		</div>
+	</section>
+
+	<!-- 4. fatto -->
+	<section id="fatto" class="passo" hidden>
+		<h2>🎉 Canzone pronta!</h2>
+		<p id="fattoNome" class="fatto-nome"></p>
+		<div class="numeri" id="numeri"></div>
+		<p class="aiuto">È una prima versione fatta da sola: ascoltala e sistema le parole sbagliate e le note fuori posto nell'editor. Le canzoni chiare vengono quasi perfette, rap e voci molto effettate hanno bisogno di più ritocchi.</p>
+		<div class="azioni-sx">
+			<a id="prova" class="primario grande pulsante-a" href="#">🎤 Prova a cantarla</a>
+			<a id="correggi" class="pulsante" href="#" title="Sposta le note, correggi le parole, scegli le note d'oro e chi canta nei duetti">✏️ Correggi nell'editor</a>
+			<button id="apri" title="Apre la cartella con il .txt, l'mp3, la voce e la base">📁 Apri la cartella</button>
+			<button id="altra">✨ Creane un'altra</button>
+		</div>
+	</section>
+
+	<footer class="piede-motore" id="piede" hidden>
+		<span id="statoMotore"></span>
+		<button id="disinstalla" title="Cancella il motore e libera lo spazio. Le canzoni create restano.">🗑️ Disinstalla il motore</button>
+	</footer>
+</main>
+<div id="toast" class="toast" hidden></div>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script src="js/trofei.js"></script>
+<script src="js/crea.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Record</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea record-pag">
+	<header class="testata">
+		<a class="logo" href="index.html" title="Torna al menu (Esc)">🏆</a>
+		<div><h1>Record e statistiche</h1><p>I risultati di ogni cantante e i punteggi più alti</p></div>
+		<a class="pulsante" href="trofei.html" title="I trofei sbloccati da ogni cantante">🏅 Trofei</a>
+		<a class="pulsante" href="libreria.html" title="Vai alla libreria delle canzoni">🎵 Canzoni</a>
+		<a class="pulsante" href="index.html" title="Torna al menu (Esc)">🏠 Menu</a>
+	</header>
+
+	<section class="riquadro-record">
+		<h2>🎤 Cantanti</h2>
+		<div id="cantanti"></div>
+	</section>
+	<section class="riquadro-record">
+		<h2>🥇 I 10 punteggi più alti</h2>
+		<ol class="top-record" id="top"></ol>
+	</section>
+	<p class="azzera-record"><button id="azzeraRecord" hidden>Cancella tutti i record</button></p>
+</main>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script>
+(function () {
+	'use strict';
+	var $ = function (id) { return document.getElementById(id); };
+	var esc = function (s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+	var json = function (k, d) { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } };
+	var LOC = window.SV_LOCALE || 'it-IT';
+	function durata(s) { var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? h + ' h ' + m + ' min' : m + ' min'; }
+	var canzoni = [];
+
+	function disegna() {
+		var stat = json('svStat', {}), cl = json('svClassifica', {});
+		var nomi = Object.keys(stat).sort(function (a, b) { return stat[b].migliore - stat[a].migliore; });
+		if (!nomi.length) {
+			$('cantanti').innerHTML = '<p class="nota">Ancora nessun risultato: canta una canzone intera e qui compariranno record e statistiche.</p>';
+			$('top').innerHTML = '';
+			$('top').parentNode.hidden = true;
+			$('azzeraRecord').hidden = true;
+			return;
+		}
+		$('top').parentNode.hidden = false;
+		$('cantanti').innerHTML = '<table class="tabella"><thead><tr><th>Cantante</th><th>Canzoni</th><th>Media punti</th><th>Migliore</th><th>Tempo</th></tr></thead><tbody>' + nomi.map(function (n, i) {
+			var s = stat[n];
+			var medaglia = ['🥇', '🥈', '🥉'][i] || '';
+			return '<tr><td><b data-no-traduci>' + medaglia + ' ' + esc(n) + '</b></td><td>' + s.canzoni + '</td><td>' + Math.round(s.totale / Math.max(1, s.canzoni)).toLocaleString(LOC) +
+				'</td><td><b>' + (s.migliore || 0).toLocaleString(LOC) + '</b><br><small class="no-traduci">' + esc(s.titoloMigliore) + '</small></td><td>' + durata(s.secondi || 0) + '</td></tr>';
+		}).join('') + '</tbody></table>';
+		var tutti = [];
+		Object.keys(cl).forEach(function (p) { (cl[p] || []).forEach(function (x) { tutti.push({ p: p, x: x }); }); });
+		tutti.sort(function (a, b) { return b.x.punti - a.x.punti; });
+		$('top').innerHTML = tutti.slice(0, 10).map(function (t) {
+			var c = canzoni.filter(function (s) { return s.percorso === t.p; })[0];
+			var nome = c ? c.artista + ' - ' + c.titolo : t.p.split(/[\\/]/).pop();
+			return '<li><span class="punti-top">' + t.x.punti.toLocaleString(LOC) + '</span><b data-no-traduci>' + esc(t.x.nome) + '</b><small class="no-traduci">' + esc(nome) + '</small><small>' + new Date(t.x.data).toLocaleDateString(LOC) + '</small></li>';
+		}).join('');
+		var az = $('azzeraRecord');
+		az.hidden = false;
+		az.onclick = function () {
+			if (az.dataset.conferma) {
+				localStorage.setItem('svStat', '{}'); localStorage.setItem('svClassifica', '{}');
+				Object.keys(localStorage).forEach(function (k) { if (k.indexOf('svRec_') === 0) localStorage.removeItem(k); });
+				delete az.dataset.conferma; az.textContent = 'Cancella tutti i record';
+				disegna();
+			} else { az.dataset.conferma = '1'; az.textContent = 'Confermi? Tocca di nuovo per cancellare tutto'; }
+		};
+	}
+	disegna();
+	if (window.SV) window.SV.leggiLibreria().then(function (l) { canzoni = l || []; disegna(); });
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented) location.href = 'index.html'; });
+})();
+</script>
+</body>
+</html>

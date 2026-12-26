@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Editor</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="pag-editor">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="editor">
+	<header class="barra">
+		<a class="indietro" id="esci" href="libreria.html" title="Torna alla libreria (Esc)">←</a>
+		<div class="nome"><b id="titolo">Editor</b><small id="sottotitolo"></small></div>
+		<span id="statoSalva" class="stato-salva"></span>
+		<button id="annulla" title="Annulla l'ultima modifica (Ctrl+Z)" disabled>↶</button>
+		<button id="ripristina" title="Rifai la modifica annullata (Ctrl+Y)" disabled>↷</button>
+		<a id="provaCanto" class="pulsante" href="#" title="Apri la canzone per cantarla (salva prima le modifiche)">🎤 Prova</a>
+		<button id="salva" class="primario" title="Scrive le modifiche nel file .txt, tenendo una copia .bak (Ctrl+S)">💾 Salva</button>
+	</header>
+	<div id="errore" class="errore" hidden></div>
+
+	<section class="ed-testata">
+		<label>Titolo<input id="hTitolo"></label>
+		<label>Artista<input id="hArtista"></label>
+		<label class="corto">Anno<input id="hAnno" maxlength="4"></label>
+		<label class="corto">Lingua<input id="hLingua"></label>
+		<label class="ed-yt" title="Facoltativo. Incolla il link di un video su YouTube: verrà mostrato dietro le note senza scaricarlo (serve internet). Si salva nel file come #VIDEOURL (formato StarVoice txt 1.2)."><span>🌐 Video YouTube <small id="hVideoStato" data-no-traduci></small></span><input id="hVideoUrl" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false"></label>
+		<label class="corto" title="Battute al minuto del file: di solito non si cambia">BPM<input id="hBpm" readonly></label>
+		<div class="ed-gap" title="Quando inizia la prima nota, in millisecondi dall'inizio dell'mp3. Se tutto il testo è in anticipo o in ritardo, cambia questo.">
+			<span>GAP</span><button data-gap="-100">−100</button><button data-gap="-10">−10</button><input id="hGap" inputmode="numeric"><button data-gap="10">+10</button><button data-gap="100">+100</button>
+		</div>
+	</section>
+
+	<section class="ed-palco">
+		<div class="ed-nav">
+			<button id="rigaPrima" title="Riga precedente (Pagina su)">◀</button>
+			<b id="numRiga">Riga 1 di 1</b>
+			<button id="rigaDopo" title="Riga successiva (Pagina giù)">▶</button>
+			<span class="sep"></span>
+			<button id="suona" class="primario" title="Ascolta questa riga (Spazio)">▶ Ascolta la riga</button>
+			<button id="suonaDa" title="Ascolta da qui in poi, la pagina segue la canzone (Invio)">⏩ Da qui in poi</button>
+			<select id="vel" title="Rallenta per sentire meglio le sillabe"><option value="1">Velocità 1×</option><option value="0.75">0,75×</option><option value="0.5">0,5×</option></select>
+			<label class="spunta" title="Mentre ascolti suona anche la nota scritta, per capire se è giusta"><input type="checkbox" id="guida"> 🔔 Suona le note</label>
+			<label class="spunta" title="Disegna sotto le note la voce del cantante: la linea azzurra è la nota che canta davvero, l'onda in basso è il volume. Così vedi subito se una nota è al posto giusto."><input type="checkbox" id="mostraVoce"> 〰️ Mostra la voce <small id="statoVoce" class="aiuto-inline"></small></label>
+			<label class="spunta" title="Abbassa la musica e lascia la voce (se la canzone ha la traccia della voce separata)"><input type="checkbox" id="soloVoce"> 🎙️ Solo voce</label>
+		</div>
+		<div class="ed-tela"><canvas id="rullo"></canvas></div>
+		<div class="ed-sillabe" id="sillabe" title="Clicca una sillaba per sceglierla; scrivi per correggerla. Lo spazio alla fine separa le parole."></div>
+		<div class="ed-strumenti">
+			<div class="gruppo-ed"><span>Nota</span>
+				<div class="seg" id="tipoNota">
+					<button data-t=":" title="Nota normale (N)">Normale</button><button data-t="*" title="Nota d'oro: vale il doppio (G)">⭐ Oro</button><button data-t="F" title="Nota libera: non dà punti, per parlato e urla (L)">Libera</button><button data-t="R" title="Rap: conta il tempo, non l'intonazione (R)">Rap</button>
+				</div>
+				<button id="dividi" title="Divide la nota in due sillabe (D)">✂️ Dividi</button>
+				<button id="unisci" title="Unisce con la nota successiva (U)">🔗 Unisci</button>
+				<button id="aggiungi" title="Aggiunge una nota dopo questa (A)">＋ Nota</button>
+				<button id="elimina" title="Toglie la nota (Canc)">🗑️</button>
+			</div>
+			<div class="gruppo-ed"><span>Riga</span>
+				<button id="acapo" title="Va a capo prima della nota scelta (Invio con Maiusc)">↵ A capo qui</button>
+				<button id="unisciRiga" title="Unisce questa riga con la successiva">⤵ Unisci righe</button>
+				<button id="rigaSx" title="Sposta tutta la riga una battuta prima">⇠ Riga</button>
+				<button id="rigaDx" title="Sposta tutta la riga una battuta dopo">Riga ⇢</button>
+				<div class="seg" id="chiCanta" title="Nei duetti: chi canta questa riga">
+					<button data-c="tutti" title="La cantano entrambi (o canzone a una voce)">Tutti</button><button data-c="1" title="Solo la voce 1">Voce 1</button><button data-c="2" title="Solo la voce 2">Voce 2</button>
+				</div>
+			</div>
+		</div>
+		<div class="ed-tasti">
+			<div class="et-gruppo"><h4>🎯 Scegliere</h4>
+				<p><kbd>←</kbd><kbd>→</kbd> nota prima / dopo</p>
+				<p><kbd>Pag↑</kbd><kbd>Pag↓</kbd> riga prima / dopo</p></div>
+			<div class="et-gruppo"><h4>✋ Spostare</h4>
+				<p><kbd>↑</kbd><kbd>↓</kbd> nota più alta / più bassa</p>
+				<p><kbd>Maiusc</kbd>+<kbd>←</kbd><kbd>→</kbd> sposta nel tempo</p>
+				<p><kbd>Ctrl</kbd>+<kbd>←</kbd><kbd>→</kbd> allunga / accorcia</p></div>
+			<div class="et-gruppo"><h4>🎧 Ascoltare e salvare</h4>
+				<p><kbd>Spazio</kbd> ascolta la riga</p>
+				<p><kbd>G</kbd> nota d'oro</p>
+				<p><kbd>Ctrl</kbd>+<kbd>S</kbd> salva</p></div>
+			<div class="et-gruppo"><h4>🖱️ Col mouse</h4>
+				<p>Trascina una nota per spostarla</p>
+				<p>Tira il bordo destro per allungarla</p>
+				<p>La <b style="color:#67e8f9">linea azzurra</b> è la voce vera: le note devono starci sopra</p></div>
+		</div>
+	</section>
+	<section class="ed-duetto" id="duettoNomi" hidden>
+		<label>Nome voce 1<input id="hP1" placeholder="Es. Lui"></label>
+		<label>Nome voce 2<input id="hP2" placeholder="Es. Lei"></label>
+	</section>
+</main>
+<div id="toast" class="toast" hidden></div>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script src="js/trofei.js"></script>
+<script src="js/editor.js"></script>
+</body>
+</html>

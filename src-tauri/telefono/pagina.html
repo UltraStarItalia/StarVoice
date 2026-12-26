@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0a1e">
+<title>StarVoice · Microfono</title>
+<style>
+:root{--c:#a78bfa;--bg:#0b0a1e;--muto:#a5a3c2;--bordo:rgba(255,255,255,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(120% 70% at 20% 0%,color-mix(in srgb,var(--c) 30%,transparent),transparent 60%),radial-gradient(90% 60% at 100% 100%,rgba(236,72,153,.18),transparent 60%),var(--bg);transition:background .6s}
+.app{display:flex;flex-direction:column;height:100%;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+.testa{display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--c);color:#0b0a1e;font-weight:800;font-size:17px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.punti{margin-left:auto;text-align:right;line-height:1}
+.punti b{display:block;font-size:34px;font-weight:900;letter-spacing:-.5px}
+.punti small{color:var(--muto);font-size:12px}
+.centro{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;position:relative;min-height:0}
+.nota{font-size:64px;font-weight:900;line-height:1;min-height:64px;color:#fff;text-shadow:0 0 30px color-mix(in srgb,var(--c) 70%,transparent);transition:color .15s}
+.nota.ok{color:var(--c)}
+.accordatore{position:relative;width:100%;max-width:520px;height:54px;border-radius:27px;background:rgba(255,255,255,.06);border:1px solid var(--bordo);overflow:hidden}
+.accordatore .zona{position:absolute;top:0;bottom:0;left:50%;width:18%;transform:translateX(-50%);background:color-mix(in srgb,var(--c) 28%,transparent);border-left:2px solid color-mix(in srgb,var(--c) 70%,transparent);border-right:2px solid color-mix(in srgb,var(--c) 70%,transparent)}
+.accordatore .tacche{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),rgba(255,255,255,.1) calc(100%/12 - 1px) calc(100%/12))}
+.accordatore .ago{position:absolute;top:6px;bottom:6px;left:50%;width:14px;margin-left:-7px;border-radius:7px;background:#fff;box-shadow:0 0 16px #fff;opacity:0;transition:opacity .2s}
+.accordatore .ago.ok{background:var(--c);box-shadow:0 0 20px var(--c)}
+.accordatore .etichetta{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muto);font-weight:700}
+.accordatore .bassa{left:12px}.accordatore .alta{right:12px}
+.testo{width:100%;text-align:center}
+.riga{font-size:clamp(24px,7.5vw,40px);font-weight:800;line-height:1.25;min-height:1.25em;word-break:break-word}
+.riga span{background:linear-gradient(90deg,var(--c) var(--p,0%),#fff var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.riga span.oro{background:linear-gradient(90deg,#fde047 var(--p,0%),#fde68a var(--p,0%));-webkit-background-clip:text;background-clip:text}
+.prossima{margin-top:8px;font-size:clamp(16px,4.6vw,22px);color:var(--muto);min-height:1.3em}
+.giudizio{position:absolute;top:2%;left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:14px;font-weight:900;font-size:26px;text-transform:uppercase;white-space:nowrap;border:2px solid var(--gc);color:var(--gc);background:color-mix(in srgb,var(--gc) 18%,rgba(11,10,30,.85));opacity:0;pointer-events:none}
+.giudizio small{color:#fff;font-size:18px;margin-left:8px}
+.giudizio.vai{animation:giud 1.5s ease-out forwards}
+@keyframes giud{0%{opacity:0;transform:translateX(-50%) scale(.6)}12%{opacity:1;transform:translateX(-50%) scale(1.12)}22%{transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.piede{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muto)}
+.livello{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+.livello i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#facc15 70%,#ef4444);transition:width .08s}
+.pallino{width:10px;height:10px;border-radius:50%;background:#ef4444;flex:0 0 auto}
+.pallino.on{background:#4ade80;box-shadow:0 0 10px #4ade80}
+.avvio{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;background:radial-gradient(100% 60% at 50% 0%,rgba(167,139,250,.35),transparent 70%),var(--bg);z-index:5}
+.avvio h1{margin:0;font-size:38px;font-weight:900;background:linear-gradient(90deg,#c4b5fd,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.avvio p{margin:0;color:var(--muto);font-size:16px;line-height:1.5;max-width:420px}
+.avvio button{margin-top:6px;padding:20px 34px;border:0;border-radius:20px;font-size:22px;font-weight:800;color:#0b0a1e;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);box-shadow:0 14px 40px -12px rgba(196,181,253,.8)}
+.avvio button:active{transform:scale(.97)}
+.avvio .errore{color:#fca5a5;font-weight:700}
+.mic{font-size:64px}
+[hidden]{display:none!important}
+/* schede in basso: microfono, canzoni, telecomando */
+.app{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.schede{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(11,10,30,.94);border-top:1px solid var(--bordo);z-index:4;backdrop-filter:blur(10px)}
+.schede button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:0;border-radius:14px;background:transparent;color:var(--muto);font:inherit;font-size:12px;font-weight:700}
+.schede button span{font-size:22px;line-height:1}
+.schede button.on{background:rgba(167,139,250,.18);color:#fff}
+.pannello{position:fixed;inset:0;bottom:calc(70px + env(safe-area-inset-bottom));overflow:auto;padding:max(14px,env(safe-area-inset-top)) 16px 16px;display:flex;flex-direction:column;gap:12px}
+.pannello h2{margin:4px 0 0;font-size:22px}
+.cerca{display:flex;gap:8px}
+.cerca input{flex:1;min-width:0;padding:14px 16px;border-radius:14px;border:1px solid var(--bordo);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:17px}
+.risultati,.coda{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.risultati li,.coda li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--bordo)}
+.risultati .info,.coda .info{flex:1;min-width:0}
+.risultati b,.coda b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.risultati small,.coda small{color:var(--muto);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.risultati button{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);color:#0b0a1e;font-size:24px;font-weight:900}
+.risultati button.fatto{background:#34d399}
+.coda .num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#0b0a1e;font-weight:900;flex:0 0 auto}
+.coda .chi{color:#fde68a}
+.vuota{color:var(--muto);text-align:center;margin:8px 0}
+.foglio{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:8}
+.foglio>div{width:100%;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#17153a;border-top:1px solid var(--bordo)}
+.foglio h3{margin:0 0 4px;font-size:18px}
+.foglio p{margin:0 0 12px;color:var(--muto)}
+.foglio .scelte{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.foglio button{padding:14px;border-radius:14px;border:1px solid var(--bordo);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px;font-weight:700}
+.foglio button.primo{grid-column:1/-1;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);color:#0b0a1e;border:0}
+.telecomando{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.croce{display:grid;grid-template-columns:repeat(3,86px);grid-template-rows:repeat(3,86px);gap:10px}
+.croce button,.tasti-extra button{border:1px solid var(--bordo);border-radius:22px;background:rgba(255,255,255,.07);color:#fff;font-size:30px;font-weight:800}
+.croce button:active,.tasti-extra button:active{background:rgba(167,139,250,.4);transform:scale(.96)}
+.croce .ok{border-radius:50%;background:linear-gradient(135deg,#c4b5fd,#f9a8d4);color:#0b0a1e;font-size:22px}
+.tasti-extra{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,280px)}
+.tasti-extra button{padding:16px;font-size:17px}
+.aiuto-tele{color:var(--muto);text-align:center;font-size:14px;margin:0;max-width:320px}
+.avvio .secondo{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--bordo);font-size:17px;padding:14px 24px;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="app">
+	<div class="testa">
+		<span class="chip" id="nome">🎤 StarVoice</span>
+		<div class="punti"><b id="punti">0</b><small id="puntiEt"></small></div>
+	</div>
+	<div class="centro">
+		<div class="giudizio" id="giudizio"></div>
+		<div class="nota" id="nota"></div>
+		<div class="accordatore">
+			<div class="tacche"></div><div class="zona"></div>
+			<span class="etichetta bassa" id="etBassa"></span><span class="etichetta alta" id="etAlta"></span>
+			<div class="ago" id="ago"></div>
+		</div>
+		<div class="testo"><div class="riga" id="riga"></div><div class="prossima" id="prossima"></div></div>
+	</div>
+	<div class="piede">
+		<span class="pallino" id="pallino"></span><span id="stato"></span>
+		<div class="livello"><i id="livello"></i></div>
+		<span id="posto"></span>
+	</div>
+</div>
+<div class="avvio" id="avvio">
+	<div class="mic">🎤</div>
+	<h1>StarVoice</h1>
+	<p id="avvioTesto"></p>
+	<button id="via"></button>
+	<p id="avvioAiuto"></p>
+	<p class="errore" id="avvioErrore" hidden></p>
+	<button class="secondo" id="soloTele"></button>
+</div>
+<section class="pannello" id="pCanzoni" hidden>
+	<h2 id="tCanzoni"></h2>
+	<div class="cerca"><input id="q" type="search" autocomplete="off" enterkeyhint="search"></div>
+	<ul class="risultati" id="risultati"></ul>
+	<p class="vuota" id="nienteRis" hidden></p>
+	<h2 id="tCoda"></h2>
+	<ul class="coda" id="codaLista"></ul>
+	<p class="vuota" id="codaVuota"></p>
+</section>
+<section class="pannello" id="pTele" hidden>
+	<div class="telecomando">
+		<p class="aiuto-tele" id="aiutoTele"></p>
+		<div class="croce">
+			<span></span><button data-t="su">▲</button><span></span>
+			<button data-t="sinistra">◀</button><button class="ok" data-t="invio">OK</button><button data-t="destra">▶</button>
+			<span></span><button data-t="giu">▼</button><span></span>
+		</div>
+		<div class="tasti-extra"><button data-t="indietro" id="tIndietro"></button><button data-t="pausa" id="tPausa"></button></div>
+	</div>
+</section>
+<nav class="schede" id="schede">
+	<button data-s="mic" class="on"><span>🎤</span><em id="sMic"></em></button>
+	<button data-s="canzoni"><span>🎵</span><em id="sCanzoni"></em></button>
+	<button data-s="tele"><span>🎮</span><em id="sTele"></em></button>
+</nav>
+<div class="foglio" id="foglio" hidden><div><h3 id="fTitolo"></h3><p id="fSotto"></p><div class="scelte" id="fScelte"></div></div></div>
+<script>
+(function () {
+	'use strict';
+	var TESTI = /*TESTI*/{};
+	function T(s) { return TESTI[s] || s; }
+	var NOTE = TESTI.__note || ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+	function $(id) { return document.getElementById(id); }
+	if (TESTI.__lingua) document.documentElement.lang = TESTI.__lingua;
+
+	$('avvioTesto').textContent = T('Usa questo telefono come microfono per StarVoice.');
+	$('via').textContent = '🎤 ' + T('Tocca per iniziare');
+	$('avvioAiuto').textContent = T('Quando il telefono lo chiede, permetti il microfono. Tieni lo schermo acceso.');
+	$('puntiEt').textContent = T('punti');
+	$('etBassa').textContent = '▼ ' + T('Troppo basso');
+	$('etAlta').textContent = T('Troppo alto') + ' ▲';
+	$('soloTele').textContent = '🎮 ' + T('Solo canzoni e telecomando');
+	$('sMic').textContent = T('Microfono'); $('sCanzoni').textContent = T('Canzoni'); $('sTele').textContent = T('Telecomando');
+	$('tCanzoni').textContent = '🎵 ' + T('Cerca una canzone'); $('q').placeholder = T('Titolo o artista…');
+	$('tCoda').textContent = '📋 ' + T('In coda'); $('codaVuota').textContent = T('La coda è vuota: aggiungi una canzone con il +.');
+	$('aiutoTele').textContent = T('Muoviti nei menu di StarVoice come con le frecce della tastiera.');
+	$('tIndietro').textContent = '↩ ' + T('Indietro'); $('tPausa').textContent = '⏯ ' + T('Pausa');
+
+	var q = new URLSearchParams(location.search), CHIAVE = q.get('k') || '';
+	var ID = '';
+	try { ID = localStorage.getItem('svTelId') || ''; } catch (e) {}
+	if (!ID) { ID = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); try { localStorage.setItem('svTelId', ID); } catch (e) {} }
+	var NOME = /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Android/.test(navigator.userAgent) ? 'Android' : '';
+
+	var posto = 0, coda = [], inVolo = false, collegato = false, ultimoOk = 0, livello = 0;
+	var stato = null, ricevuto = 0, ultimoGiud = '';
+
+	function segnaStato(ok, testo) {
+		collegato = ok;
+		$('pallino').classList.toggle('on', ok);
+		$('stato').textContent = testo;
+	}
+	function url(p) { return p + '?k=' + encodeURIComponent(CHIAVE) + '&id=' + ID + (posto ? '&p=' + posto : '') + '&nome=' + encodeURIComponent(NOME); }
+	function ciao() {
+		return fetch(url('/ciao'), { method: 'POST' }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
+			if (x.ok && x.j.posto) { posto = x.j.posto; $('posto').textContent = '📱 ' + T('Telefono') + ' ' + posto; segnaStato(true, T('Collegato')); return true; }
+			segnaStato(false, x.j.errore === 'chiave' ? T('Inquadra di nuovo il codice QR nel programma.') : T('Ci sono già 4 telefoni collegati.'));
+			return false;
+		});
+	}
+	/* manda il suono al PC un pezzetto alla volta; la risposta porta lo stato del gioco */
+	function manda() {
+		if (inVolo || !posto || !coda.length) return;
+		var tot = 0; coda.forEach(function (c) { tot += c.length; });
+		var buf = new Int16Array(tot), o = 0;
+		coda.forEach(function (c) { for (var i = 0; i < c.length; i++) { var v = Math.max(-1, Math.min(1, c[i])); buf[o++] = v < 0 ? v * 32768 : v * 32767; } });
+		coda = [];
+		inVolo = true;
+		fetch(url('/audio'), { method: 'POST', body: buf.buffer, headers: { 'Content-Type': 'application/octet-stream' } })
+			.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+			.then(function (x) {
+				inVolo = false;
+				if (!x.ok) { posto = 0; return ciao(); }
+				ultimoOk = performance.now();
+				if (!collegato) segnaStato(true, T('Collegato'));
+				stato = x.j.stato || null; ricevuto = performance.now(); aggiorna();
+			})
+			.catch(function () {
+				inVolo = false; coda = [];
+				segnaStato(false, T('Non collegato: riprovo…'));
+				setTimeout(function () { if (!posto) ciao().catch(function () {}); }, 1000);
+			});
+	}
+	setInterval(manda, 30);
+	setInterval(function () {
+		if (posto && collegato && performance.now() - ultimoOk > 4000 && !inVolo) segnaStato(false, T('Non collegato: riprovo…'));
+		if (!posto && micAvviato) ciao().catch(function () { segnaStato(false, T('Non collegato: riprovo…')); });
+	}, 2000);
+
+	function aggiungi(c) {
+		coda.push(c);
+		var tot = 0; coda.forEach(function (x) { tot += x.length; });
+		while (tot > 6000 && coda.length > 1) tot -= coda.shift().length; /* al massimo 1/4 di secondo di ritardo */
+		var s = 0; for (var i = 0; i < c.length; i++) s += c[i] * c[i];
+		livello = Math.max(Math.sqrt(s / c.length), livello * 0.85);
+		$('livello').style.width = Math.min(100, livello * 400) + '%';
+	}
+
+	var blocco = null;
+	function svegli() { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (b) { blocco = b; }).catch(function () {}); }
+	document.addEventListener('visibilitychange', svegli);
+
+	$('via').onclick = function () {
+		$('avvioErrore').hidden = true;
+		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { errore(T('Questo browser non può usare il microfono. Prova con Chrome o Safari aggiornati.')); return; }
+		navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }).then(function (flusso) {
+			var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC({ latencyHint: 'interactive' });
+			var sorgente = ctx.createMediaStreamSource(flusso);
+			var avvia = ctx.audioWorklet ? ctx.audioWorklet.addModule('/worklet.js').then(function () {
+				var n = new AudioWorkletNode(ctx, 'raccogli');
+				n.port.onmessage = function (e) { aggiungi(e.data); };
+				sorgente.connect(n);
+				var muto = ctx.createGain(); muto.gain.value = 0; n.connect(muto); muto.connect(ctx.destination);
+			}) : Promise.resolve().then(function () {
+				/* browser vecchi: ScriptProcessor e riduzione semplice */
+				var sp = ctx.createScriptProcessor(2048, 1, 1), passo = ctx.sampleRate / 24000, pos = 0;
+				sp.onaudioprocess = function (e) {
+					var d = e.inputBuffer.getChannelData(0), out = [];
+					for (; pos < d.length; pos += passo) out.push(d[Math.floor(pos)]);
+					pos -= d.length; aggiungi(new Float32Array(out));
+				};
+				sorgente.connect(sp); sp.connect(ctx.destination);
+			});
+			return avvia.then(function () { return ctx.resume(); }).then(function () {
+				$('avvio').hidden = true; svegli(); micAvviato = true;
+				segnaStato(false, T('Mi collego…'));
+				ciao().catch(function () { segnaStato(false, T('Non collegato: riprovo…')); });
+				disegna();
+			});
+		}).catch(function () { errore(T('Il microfono è bloccato: permettilo nelle impostazioni del browser per questa pagina, poi ricarica.')); });
+	};
+	function errore(t) { var e = $('avvioErrore'); e.textContent = t; e.hidden = false; }
+	var micAvviato = false;
+	$('soloTele').onclick = function () { $('avvio').hidden = true; scheda('canzoni'); };
+	/* ---------- schede ---------- */
+	var schedaOra = 'mic';
+	function scheda(n) {
+		schedaOra = n;
+		Array.prototype.forEach.call($('schede').children, function (b) { b.classList.toggle('on', b.getAttribute('data-s') === n); });
+		$('pCanzoni').hidden = n !== 'canzoni'; $('pTele').hidden = n !== 'tele';
+		document.querySelector('.app').style.visibility = n === 'mic' ? '' : 'hidden';
+		if (n === 'mic' && !micAvviato) $('avvio').hidden = false;
+		if (n === 'canzoni') { leggiCoda(); if (!ultimaRicerca) cerca(''); }
+	}
+	Array.prototype.forEach.call($('schede').children, function (b) { b.onclick = function () { scheda(b.getAttribute('data-s')); }; });
+	function k() { return '?k=' + encodeURIComponent(CHIAVE); }
+	function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+	/* ---------- canzoni: cerca e aggiungi alla coda ---------- */
+	var ultimaRicerca = null, timerQ = null, CANTANTI = [], COLORI = ['#34d399', '#60a5fa', '#f472b6', '#fb923c'];
+	function cerca(t) {
+		ultimaRicerca = t;
+		fetch('/canzoni' + k() + '&q=' + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (d) {
+			if (t !== ultimaRicerca) return;
+			var l = d.canzoni || [];
+			$('nienteRis').hidden = l.length > 0; $('nienteRis').textContent = T('Nessuna canzone trovata.');
+			$('risultati').innerHTML = l.map(function (c, i) { return '<li><div class="info"><b>' + esc(c.t) + '</b><small>' + esc(c.a) + (c.y ? ' · ' + esc(c.y) : '') + (c.d ? ' · 👥' : '') + '</small></div><button data-i="' + i + '" aria-label="+">+</button></li>'; }).join('');
+			Array.prototype.forEach.call($('risultati').querySelectorAll('button'), function (b) { b.onclick = function () { scegliChi(l[+b.getAttribute('data-i')], b); }; });
+		}).catch(function () {});
+	}
+	$('q').addEventListener('input', function () { var v = this.value; clearTimeout(timerQ); timerQ = setTimeout(function () { cerca(v); }, 250); });
+	function scegliChi(c, btn) {
+		$('fTitolo').textContent = c.t; $('fSotto').textContent = T('Chi la canta?');
+		var h = '<button class="primo" data-chi="">🎤 ' + esc(T('Chiunque')) + '</button>' + CANTANTI.map(function (n, i) { return '<button data-chi="' + esc(n) + '" style="border-color:' + COLORI[i % 4] + '">' + esc(n) + '</button>'; }).join('');
+		$('fScelte').innerHTML = h; $('foglio').hidden = false;
+		Array.prototype.forEach.call($('fScelte').children, function (b) {
+			b.onclick = function () {
+				$('foglio').hidden = true;
+				fetch('/coda' + k(), { method: 'POST', body: JSON.stringify({ p: c.p, chi: b.getAttribute('data-chi') || null }) }).then(function () {
+					btn.textContent = '✓'; btn.classList.add('fatto'); if (navigator.vibrate) navigator.vibrate(30);
+					setTimeout(leggiCoda, 400);
+				});
+			};
+		});
+	}
+	$('foglio').onclick = function (e) { if (e.target === this) this.hidden = true; };
+	function leggiCoda() {
+		fetch('/coda' + k()).then(function (r) { return r.json(); }).then(function (d) {
+			CANTANTI = d.cantanti || [];
+			var l = d.coda || [];
+			$('codaVuota').hidden = l.length > 0;
+			$('codaLista').innerHTML = l.map(function (x, i) {
+				var ci = CANTANTI.indexOf(x.chi);
+				return '<li style="--c:' + (ci >= 0 ? COLORI[ci % 4] : '#c4b5fd') + '"><span class="num">' + (i + 1) + '</span><div class="info"><b>' + esc(x.n || '') + '</b>' + (x.chi ? '<small class="chi">🎤 ' + esc(x.chi) + '</small>' : '') + '</div></li>';
+			}).join('');
+		}).catch(function () {});
+	}
+	setInterval(function () { if (schedaOra === 'canzoni' && document.visibilityState === 'visible') leggiCoda(); }, 3000);
+	/* ---------- telecomando ---------- */
+	Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (b) {
+		b.onclick = function () { if (navigator.vibrate) navigator.vibrate(15); fetch('/tasto' + k() + '&t=' + b.getAttribute('data-t'), { method: 'POST' }).catch(function () {}); };
+	});
+
+	/* ----- stato del gioco dal PC ----- */
+	var righeFatte = '', spans = [];
+	function aggiorna() {
+		var s = stato;
+		if (!s) {
+			if (righeFatte !== '') { righeFatte = ''; $('riga').innerHTML = ''; spans = []; }
+			$('prossima').textContent = T('Aspetto che inizi una canzone…');
+			return;
+		}
+		if (s.col) document.documentElement.style.setProperty('--c', s.col);
+		$('nome').textContent = '🎤 ' + (s.nome || T('Telefono') + ' ' + posto);
+		$('punti').textContent = s.punti != null ? Math.round(s.punti) : '0';
+		var chiave = JSON.stringify(s.riga || []);
+		if (chiave !== righeFatte) {
+			righeFatte = chiave; var c = $('riga'); c.innerHTML = ''; spans = [];
+			(s.riga || []).forEach(function (n) { var sp = document.createElement('span'); sp.textContent = n[0]; if (n[3]) sp.className = 'oro'; c.appendChild(sp); spans.push(sp); });
+		}
+		$('prossima').textContent = s.prossima || (s.riga && s.riga.length ? '' : (s.messaggio || T('Aspetto che inizi una canzone…')));
+		if (s.giud && s.giud.id && s.giud.id !== ultimoGiud) {
+			ultimoGiud = s.giud.id; var g = $('giudizio');
+			g.style.setProperty('--gc', s.giud.col || '#fff');
+			g.innerHTML = ''; var b = document.createElement('span'); b.textContent = s.giud.testo; g.appendChild(b);
+			if (s.giud.bonus > 0) { var sm = document.createElement('small'); sm.textContent = '+' + s.giud.bonus; g.appendChild(sm); }
+			g.classList.remove('vai'); void g.offsetWidth; g.classList.add('vai');
+			if (navigator.vibrate && s.giud.voto >= 7) navigator.vibrate(40);
+		}
+	}
+	var agoX = 0;
+	function disegna() {
+		requestAnimationFrame(disegna);
+		livello *= 0.97; $('livello').style.width = Math.min(100, livello * 400) + '%';
+		var s = stato, ago = $('ago'), nota = $('nota');
+		if (!s || performance.now() - ricevuto > 3000) { ago.style.opacity = 0; nota.textContent = ''; return; }
+		var b = s.b + (s.gioca && s.mspb > 0 ? (performance.now() - ricevuto) / s.mspb : 0);
+		(s.riga || []).forEach(function (n, i) { if (spans[i]) spans[i].style.setProperty('--p', (Math.max(0, Math.min(1, (b - n[1]) / Math.max(0.5, n[2]))) * 100).toFixed(1) + '%'); });
+		var m = s.midi;
+		if (m != null && m > 0) {
+			var nome = NOTE[((Math.round(m) % 12) + 12) % 12];
+			nota.textContent = nome;
+			var ok = false, x = 0;
+			if (s.target != null) {
+				var d = m - s.target; d = ((d % 12) + 18) % 12 - 6; /* da -6 a +6 semitoni */
+				x = Math.max(-1, Math.min(1, d / 6)); ok = Math.abs(d) <= (s.tol != null ? s.tol : 1) + 0.5;
+			}
+			agoX += (x - agoX) * 0.35;
+			ago.style.left = (50 + agoX * 46) + '%'; ago.style.opacity = s.target != null ? 1 : 0.35;
+			ago.classList.toggle('ok', ok); nota.classList.toggle('ok', ok);
+		} else { ago.style.opacity = 0; nota.textContent = ''; nota.classList.remove('ok'); }
+	}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+Manca ffmpeg: reinstalla il motore dalle impostazioni di Crea canzone.	ffmpeg is missing: reinstall the engine from the Create song settings.	ffmpeg manque : réinstalle le moteur depuis les réglages de Créer une chanson.	Falta ffmpeg: reinstala el motor desde los ajustes de Crear canción.	ffmpeg fehlt: Installiere die Engine in den Einstellungen von „Lied erstellen“ neu.
+Errore nel convertire l'audio:	Error converting the audio:	Erreur lors de la conversion de l'audio :	Error al convertir el audio:	Fehler beim Umwandeln des Audios:
+Non riesco a leggere	I can't read	Impossible de lire	No puedo leer	Kann nicht lesen:
+Non ho sentito una voce intonata: controlla che il file abbia il cantato.	I didn't hear a pitched voice: check that the file contains singing.	Je n'ai pas entendu de voix chantée : vérifie que le fichier contient du chant.	No he oído una voz afinada: comprueba que el archivo tenga canto.	Keine gesungene Stimme gehört: Prüfe, ob die Datei Gesang enthält.
+Il file non esiste:	The file doesn't exist:	Le fichier n'existe pas :	El archivo no existe:	Die Datei existiert nicht:
+Sconosciuto	Unknown	Inconnu	Desconocido	Unbekannt
+La separazione con la scheda video non è riuscita. Riprova togliendo "Usa la scheda video".	Separation with the graphics card failed. Try again without "Use the graphics card".	La séparation avec la carte graphique a échoué. Réessaie sans « Utiliser la carte graphique ».	La separación con la tarjeta gráfica falló. Inténtalo de nuevo sin «Usar la tarjeta gráfica».	Die Trennung mit der Grafikkarte ist fehlgeschlagen. Versuch es ohne „Grafikkarte verwenden“.
+La separazione della voce non è riuscita.	Voice separation failed.	La séparation de la voix a échoué.	La separación de la voz falló.	Die Stimmtrennung ist fehlgeschlagen.
+Il motore non è installato bene (Whisper):	The engine isn't installed properly (Whisper):	Le moteur n'est pas bien installé (Whisper) :	El motor no está bien instalado (Whisper):	Die Engine ist nicht richtig installiert (Whisper):
+Non riesco a caricare il modello delle parole:	I can't load the words model:	Impossible de charger le modèle des paroles :	No puedo cargar el modelo de las palabras:	Kann das Wortmodell nicht laden:
+Ascolto la voce	Listening to the voice	J'écoute la voix	Escucho la voz	Höre die Stimme
+Il riconoscimento delle parole non è riuscito:	Word recognition failed:	La reconnaissance des paroles a échoué :	El reconocimiento de las palabras falló:	Die Worterkennung ist fehlgeschlagen:
+La scheda video non va: continuo con il processore (più lento)	The graphics card doesn't work: continuing with the processor (slower)	La carte graphique ne marche pas : je continue avec le processeur (plus lent)	La tarjeta gráfica no funciona: sigo con el procesador (más lento)	Die Grafikkarte geht nicht: weiter mit dem Prozessor (langsamer)
+Non ho riconosciuto parole: forse la canzone è strumentale o la voce è troppo bassa.	I didn't recognize any words: maybe the song is instrumental or the voice is too quiet.	Je n'ai reconnu aucun mot : la chanson est peut-être instrumentale ou la voix trop faible.	No he reconocido palabras: quizá la canción es instrumental o la voz está demasiado baja.	Keine Wörter erkannt: Vielleicht ist das Lied instrumental oder die Stimme zu leise.
+Calcolo il tempo	Calculating the tempo	Je calcule le tempo	Calculo el tempo	Berechne das Tempo
+Divido le sillabe	Splitting the syllables	Je coupe les syllabes	Divido las sílabas	Trenne die Silben
+Riconosco le parole (la prima volta scarico il modello)	Recognizing the words (downloading the model the first time)	Je reconnais les paroles (la première fois je télécharge le modèle)	Reconozco las palabras (la primera vez descargo el modelo)	Erkenne die Wörter (beim ersten Mal lade ich das Modell)
+Annullato.	Cancelled.	Annulé.	Cancelado.	Abgebrochen.
+Il motore non è installato.	The engine isn't installed.	Le moteur n'est pas installé.	El motor no está instalado.	Die Engine ist nicht installiert.
+Il motore si è fermato senza finire.	The engine stopped before finishing.	Le moteur s'est arrêté avant la fin.	El motor se detuvo sin terminar.	Die Engine hat vor dem Ende angehalten.
+Non riesco a scaricare il programma di installazione (uv). Controlla la connessione.	I can't download the installer (uv). Check your connection.	Impossible de télécharger le programme d'installation (uv). Vérifie la connexion.	No puedo descargar el instalador (uv). Comprueba la conexión.	Kann das Installationsprogramm (uv) nicht laden. Prüfe die Verbindung.
+Il programma di installazione (uv) non si trova dopo lo scaricamento.	The installer (uv) can't be found after downloading.	Le programme d'installation (uv) est introuvable après le téléchargement.	El instalador (uv) no aparece después de la descarga.	Das Installationsprogramm (uv) ist nach dem Herunterladen nicht auffindbar.
+Modello delle parole pronto	Words model ready	Modèle des paroles prêt	Modelo de las palabras listo	Wortmodell bereit
+non riesco ad avviare il motore:	I can't start the engine:	impossible de lancer le moteur :	no puedo iniciar el motor:	kann die Engine nicht starten:
+non riesco ad avviare ffmpeg:	I can't start ffmpeg:	impossible de lancer ffmpeg :	no puedo iniciar ffmpeg:	kann ffmpeg nicht starten:
+non riesco ad avviare curl:	I can't start curl:	impossible de lancer curl :	no puedo iniciar curl:	kann curl nicht starten:
+non riesco ad avviare tar:	I can't start tar:	impossible de lancer tar :	no puedo iniciar tar:	kann tar nicht starten:
+non riesco ad avviare	I can't start	impossible de lancer	no puedo iniciar	kann nicht starten:
+Il convertitore video scaricato non contiene ffmpeg.	The downloaded video converter doesn't contain ffmpeg.	Le convertisseur vidéo téléchargé ne contient pas ffmpeg.	El conversor de vídeo descargado no contiene ffmpeg.	Der heruntergeladene Videokonverter enthält kein ffmpeg.
+Il file non si legge:	The file can't be read:	Le fichier ne se lit pas :	El archivo no se puede leer:	Die Datei ist nicht lesbar:
+Il file video non esiste.	The video file doesn't exist.	Le fichier vidéo n'existe pas.	El archivo de vídeo no existe.	Die Videodatei existiert nicht.
+Il video è convertito	The video is converted	La vidéo est convertie	El vídeo está convertido	Das Video ist umgewandelt
+ma non riesco a scrivere il .txt:	but I can't write the .txt:	mais impossible d'écrire le .txt :	pero no puedo escribir el .txt:	aber ich kann die .txt nicht schreiben:
+Non riesco a convertire il video.	I can't convert the video.	Impossible de convertir la vidéo.	No puedo convertir el vídeo.	Kann das Video nicht umwandeln.
+Non riesco a estrarre il convertitore video.	I can't extract the video converter.	Impossible d'extraire le convertisseur vidéo.	No puedo extraer el conversor de vídeo.	Kann den Videokonverter nicht entpacken.
+Non riesco a scaricare il convertitore video (serve internet, una volta sola).	I can't download the video converter (internet is needed, just once).	Impossible de télécharger le convertisseur vidéo (internet nécessaire, une seule fois).	No puedo descargar el conversor de vídeo (hace falta internet, una sola vez).	Kann den Videokonverter nicht laden (Internet nötig, nur einmal).
+Si possono salvare solo file .txt	Only .txt files can be saved	Seuls les fichiers .txt peuvent être enregistrés	Solo se pueden guardar archivos .txt	Nur .txt-Dateien können gespeichert werden
+formato audio non riconosciuto:	audio format not recognized:	format audio non reconnu :	formato de audio no reconocido:	Audioformat nicht erkannt:
+formato audio non supportato:	audio format not supported:	format audio non pris en charge :	formato de audio no compatible:	Audioformat nicht unterstützt:
+formato uscita non supportato:	output format not supported:	format de sortie non pris en charge :	formato de salida no compatible:	Ausgabeformat nicht unterstützt:
+il file audio sembra vuoto	the audio file seems empty	le fichier audio semble vide	el archivo de audio parece vacío	die Audiodatei scheint leer
+nessuna traccia audio	no audio track	aucune piste audio	ninguna pista de audio	keine Audiospur
+nessuna uscita audio	no audio output	aucune sortie audio	ninguna salida de audio	kein Audioausgang
+Nessun microfono trovato	No microphone found	Aucun micro trouvé	No se encontró ningún micrófono	Kein Mikrofon gefunden
+errore microfono:	microphone error:	erreur micro :	error de micrófono:	Mikrofonfehler:
+errore uscita:	output error:	erreur de sortie :	error de salida:	Ausgabefehler:
+cuffia:	headphones:	casque :	auriculares:	Kopfhörer:
+Questo file non sembra una canzone UltraStar	This file doesn't look like an UltraStar song	Ce fichier ne ressemble pas à une chanson UltraStar	Este archivo no parece una canción UltraStar	Diese Datei sieht nicht wie ein UltraStar-Lied aus
+cartella del video non trovata	video folder not found	dossier de la vidéo introuvable	carpeta del vídeo no encontrada	Videoordner nicht gefunden
+Canzone doppia: c'è anche in	Duplicate song: it's also in	Chanson en double : elle est aussi dans	Canción duplicada: también está en	Doppeltes Lied: auch in
+(non si può cantare bene)	(can't be sung properly)	(on ne peut pas bien la chanter)	(no se puede cantar bien)	(kann nicht richtig gesungen werden)
+al posto di	instead of	au lieu de	en lugar de	statt
+finale (di solito non dà problemi)	at the end (usually no problem)	finale (en général sans problème)	final (normalmente no da problemas)	am Ende (meist kein Problem)
+non c'è nella cartella	isn't in the folder	n'est pas dans le dossier	no está en la carpeta	ist nicht im Ordner
+il file è stato salvato con la codifica sbagliata	the file was saved with the wrong encoding	le fichier a été enregistré avec le mauvais encodage	el archivo se guardó con la codificación equivocada	die Datei wurde mit der falschen Kodierung gespeichert
+Il #BPM non è un numero	The #BPM is not a number	Le #BPM n'est pas un nombre	El #BPM no es un número	#BPM ist keine Zahl
+Il #BPM è zero o negativo	The #BPM is zero or negative	Le #BPM est nul ou négatif	El #BPM es cero o negativo	#BPM ist null oder negativ
+Il #GAP non è valido	The #GAP is not valid	Le #GAP n'est pas valide	El #GAP no es válido	#GAP ist ungültig
+Il file audio	The audio file	Le fichier audio	El archivo de audio	Die Audiodatei
+Il video	The video	La vidéo	El vídeo	Das Video
+La copertina	The cover	La pochette	La portada	Das Cover
+Lettere accentate rovinate	Broken accented letters	Lettres accentuées abîmées	Letras acentuadas rotas	Kaputte Umlaute/Akzente
+Manca il file audio (#MP3)	The audio file is missing (#MP3)	Le fichier audio manque (#MP3)	Falta el archivo de audio (#MP3)	Audiodatei fehlt (#MP3)
+Manca il tempo (#BPM): la canzone non parte	The tempo is missing (#BPM): the song won't start	Le tempo manque (#BPM) : la chanson ne démarre pas	Falta el tempo (#BPM): la canción no arranca	Tempo fehlt (#BPM): Das Lied startet nicht
+Manca il titolo (#TITLE)	The title is missing (#TITLE)	Le titre manque (#TITLE)	Falta el título (#TITLE)	Titel fehlt (#TITLE)
+Manca l'artista (#ARTIST)	The artist is missing (#ARTIST)	L'artiste manque (#ARTIST)	Falta el artista (#ARTIST)	Künstler fehlt (#ARTIST)
+Manca la	Missing:	Il manque la	Falta la	Es fehlt:
+Nessuna copertina	No cover	Aucune pochette	Sin portada	Kein Cover
+Nessuna nota d'oro	No golden notes	Aucune note dorée	Ninguna nota dorada	Keine goldenen Noten
+Non ci sono note	There are no notes	Il n'y a pas de notes	No hay notas	Keine Noten vorhanden
+Video in un formato vecchio: StarVoice lo converte in MP4 la prima volta che lo canti	Video in an old format: StarVoice converts it to MP4 the first time you sing it	Vidéo dans un vieux format : StarVoice la convertit en MP4 la première fois que tu la chantes	Vídeo en un formato antiguo: StarVoice lo convierte a MP4 la primera vez que lo cantas	Video in altem Format: StarVoice wandelt es beim ersten Singen in MP4 um
+audio trovato anche con maiuscole diverse	audio found with different capital letters	audio trouvé avec des majuscules différentes	audio encontrado con mayúsculas distintas	Audio mit anderer Groß-/Kleinschreibung gefunden
+una inizia prima che finisca l'altra	one starts before the other ends	l'une commence avant que l'autre finisse	una empieza antes de que termine la otra	eine beginnt, bevor die andere endet
+di lunghezza zero	with zero length	de longueur nulle	de longitud cero	mit Länge null
+più lunghe di 15 secondi: forse manca un a capo	longer than 15 seconds: maybe a line break is missing	de plus de 15 secondes : il manque peut-être un retour à la ligne	de más de 15 segundos: quizá falta un salto de línea	länger als 15 Sekunden: vielleicht fehlt ein Zeilenumbruch
+nota sovrapposta	overlapping note	note superposée	nota superpuesta	überlappende Note
+righe	lines	lignes	líneas	Zeilen
+note	notes	notes	notas	Noten
+La tua lingua non c'è? Scrivici sul forum di UltraStar Italia: la aggiungiamo.	Your language isn't here? Write to us on the UltraStar Italia forum: we'll add it.	Ta langue n'y est pas ? Écris-nous sur le forum UltraStar Italia : on l'ajoutera.	¿Tu idioma no está? Escríbenos en el foro de UltraStar Italia: lo añadiremos.	Deine Sprache fehlt? Schreib uns im Forum von UltraStar Italia: Wir fügen sie hinzu.
+La lingua del programma: italiano, inglese, francese, spagnolo o tedesco. Toccalo per scegliere.	The program language: Italian, English, French, Spanish or German. Tap it to choose.	La langue du programme : italien, anglais, français, espagnol ou allemand. Touche pour choisir.	El idioma del programa: italiano, inglés, francés, español o alemán. Tócalo para elegir.	Die Sprache des Programms: Italienisch, Englisch, Französisch, Spanisch oder Deutsch. Tippe zum Auswählen.
+Annulla	Cancel	Annuler	Cancelar	Abbrechen
+Le canzoni filtrate partono una dopo l'altra a caso, con il testo e senza punti: musica per la festa	The filtered songs play one after another at random, with lyrics and no points: music for the party	Les chansons filtrées s'enchaînent au hasard, avec les paroles et sans points : de la musique pour la fête	Las canciones filtradas suenan una tras otra al azar, con letra y sin puntos: música para la fiesta	Die gefilterten Lieder laufen zufällig nacheinander, mit Text und ohne Punkte: Musik für die Party
+Le canzoni partono da sole una dopo l'altra, a caso, con video e testo ma senza punti. Musica di sottofondo per una festa: chi vuole canta.	Songs start by themselves one after another, at random, with video and lyrics but no points. Background music for a party: anyone who wants can sing.	Les chansons démarrent toutes seules l'une après l'autre, au hasard, avec vidéo et paroles mais sans points. Musique de fond pour une fête : chante qui veut.	Las canciones empiezan solas una tras otra, al azar, con vídeo y letra pero sin puntos. Música de fondo para una fiesta: canta quien quiera.	Die Lieder starten von selbst nacheinander, zufällig, mit Video und Text, aber ohne Punkte. Hintergrundmusik für eine Party: Wer will, singt mit.
+Musica per la festa	Music for the party	Musique pour la fête	Música para la fiesta	Musik für die Party
+Jukebox: le canzoni vanno avanti da sole	Jukebox: songs move on by themselves	Jukebox : les chansons s'enchaînent toutes seules	Jukebox: las canciones avanzan solas	Jukebox: Die Lieder laufen von selbst weiter
+Ho trovato i microfoni per PlayStation	I found the PlayStation microphones	J'ai trouvé les micros pour PlayStation	He encontrado los micrófonos para PlayStation	PlayStation-Mikrofone gefunden
+blu = giocatore 1, rosso = giocatore 2	blue = player 1, red = player 2	bleu = joueur 1, rouge = joueur 2	azul = jugador 1, rojo = jugador 2	blau = Spieler 1, rot = Spieler 2
+Configura per me	Set it up for me	Configure pour moi	Configúralo por mí	Für mich einrichten
+Come collegare i microfoni per PlayStation (o altri microfoni USB doppi)	How to connect PlayStation microphones (or other dual USB microphones)	Comment brancher les micros pour PlayStation (ou d'autres micros USB doubles)	Cómo conectar los micrófonos para PlayStation (u otros micrófonos USB dobles)	So schließt du PlayStation-Mikrofone an (oder andere USB-Doppelmikrofone)
+Microfoni per PlayStation sul PC	PlayStation microphones on the PC	Micros pour PlayStation sur le PC	Micrófonos para PlayStation en el PC	PlayStation-Mikrofone am PC
+I microfoni per PlayStation (quelli a filo blu e rosso, e anche quelli senza fili) funzionano sul PC senza installare niente. Il programma li vede come	PlayStation microphones (the wired blue and red ones, and the wireless ones too) work on the PC without installing anything. The computer sees them as	Les micros pour PlayStation (filaires bleu et rouge, et aussi sans fil) marchent sur le PC sans rien installer. L'ordinateur les voit comme	Los micrófonos para PlayStation (los de cable azul y rojo, y también los inalámbricos) funcionan en el PC sin instalar nada. El ordenador los ve como	PlayStation-Mikrofone (die blauen und roten mit Kabel und auch die kabellosen) funktionieren am PC ohne Installation. Der Computer sieht sie als
+un solo microfono con due canali	a single microphone with two channels	un seul micro à deux canaux	un solo micrófono con dos canales	ein einziges Mikrofon mit zwei Kanälen
+il blu è il canale sinistro, il rosso il destro.	blue is the left channel, red the right.	le bleu est le canal gauche, le rouge le droit.	el azul es el canal izquierdo, el rojo el derecho.	Blau ist der linke Kanal, Rot der rechte.
+Collega	Plug	Branche	Conecta	Steck
+la chiavetta USB al PC e infila il microfono	the USB dongle into the PC and plug the	la clé USB au PC et branche le micro	el adaptador USB al PC y enchufa el micrófono	den USB-Adapter in den PC und das
+nella presa blu e il	one into the blue socket and the	dans la prise bleue et le	en la toma azul y el	Mikrofon in die blaue Buchse und das
+nella presa rossa. Senza fili: accendi i microfoni dopo aver collegato il ricevitore.	one into the red socket. Wireless: turn on the microphones after plugging in the receiver.	dans la prise rouge. Sans fil : allume les micros après avoir branché le récepteur.	en la toma roja. Inalámbricos: enciende los micrófonos después de conectar el receptor.	in die rote Buchse. Kabellos: Schalte die Mikrofone nach dem Empfänger ein.
+blu	blue	bleu	azul	blaue
+rosso	red	rouge	rojo	rote
+Su Windows apri	On Windows open	Sous Windows ouvre	En Windows abre	Öffne in Windows
+Impostazioni › Sistema › Audio	Settings › System › Sound	Paramètres › Système › Son	Configuración › Sistema › Sonido	Einstellungen › System › Sound
+poi in fondo	then at the bottom	puis en bas	luego abajo del todo	dann ganz unten
+Altre impostazioni audio	More sound settings	Plus de paramètres de son	Más opciones de sonido	Weitere Soundeinstellungen
+o "Pannello di controllo audio"	or "Sound control panel"	ou « Panneau de configuration Son »	o «Panel de control de sonido»	oder „Sound-Systemsteuerung“
+Scheda	Tab	Onglet	Pestaña	Registerkarte
+Registrazione	Recording	Enregistrement	Grabar	Aufnahme
+cerca il microfono che si chiama	look for the microphone called	cherche le micro qui s'appelle	busca el micrófono que se llama	suche das Mikrofon namens
+a filo	wired	filaire	con cable	mit Kabel
+senza fili	wireless	sans fil	inalámbrico	kabellos
+Parla nel microfono: la barra verde accanto si muove.	Talk into the microphone: the green bar next to it moves.	Parle dans le micro : la barre verte à côté bouge.	Habla en el micrófono: la barra verde de al lado se mueve.	Sprich ins Mikrofon: Der grüne Balken daneben bewegt sich.
+Doppio clic sul microfono › scheda	Double-click the microphone › tab	Double-clic sur le micro › onglet	Doble clic en el micrófono › pestaña	Doppelklick auf das Mikrofon › Registerkarte
+Avanzate	Advanced	Avancé	Opciones avanzadas	Erweitert
+scegli	choose	choisis	elige	wähle
+2 canali	2 channels	2 canaux	2 canales	2 Kanäle
+ad esempio "2 canali, 16 bit, 48000 Hz"	for example "2 channel, 16 bit, 48000 Hz"	par exemple « 2 canaux, 16 bits, 48000 Hz »	por ejemplo «2 canales, 16 bits, 48000 Hz»	zum Beispiel „2 Kanäle, 16 Bit, 48000 Hz“
+e premi OK.	and press OK.	et appuie sur OK.	y pulsa Aceptar.	und drück OK.
+È il passo più importante	It's the most important step	C'est l'étape la plus importante	Es el paso más importante	Das ist der wichtigste Schritt
+con 1 canale i due microfoni si mescolano e cantano entrambi per lo stesso giocatore.	with 1 channel the two microphones get mixed and both sing for the same player.	avec 1 canal les deux micros se mélangent et chantent tous les deux pour le même joueur.	con 1 canal los dos micrófonos se mezclan y cantan ambos para el mismo jugador.	mit 1 Kanal werden beide Mikrofone gemischt und singen für denselben Spieler.
+Nella stessa finestra, scheda	In the same window, tab	Dans la même fenêtre, onglet	En la misma ventana, pestaña	Im selben Fenster, Registerkarte
+Livelli	Levels	Niveaux	Niveles	Pegel
+metti il volume tra 70 e 90. Se c'è la scheda	set the volume between 70 and 90. If there's an	mets le volume entre 70 et 90. S'il y a l'onglet	pon el volumen entre 70 y 90. Si está la pestaña	stell die Lautstärke zwischen 70 und 90. Wenn es die Registerkarte
+Miglioramenti	Enhancements tab	Améliorations	Mejoras	Verbesserungen
+togli gli effetti.	turn off the effects.	enlève les effets.	quita los efectos.	gibt, schalte die Effekte aus.
+In StarVoice scegli	In StarVoice choose	Dans StarVoice choisis	En StarVoice elige	Wähle in StarVoice
+cantanti e premi	singers and press	chanteurs et appuie sur	cantantes y pulsa	Sänger und drück
+Oppure a mano: giocatore 1 = microfono per PlayStation,	Or by hand: player 1 = PlayStation microphone,	Ou à la main : joueur 1 = micro pour PlayStation,	O a mano: jugador 1 = micrófono para PlayStation,	Oder von Hand: Spieler 1 = PlayStation-Mikrofon,
+giocatore 2 = stesso microfono,	player 2 = same microphone,	joueur 2 = même micro,	jugador 2 = mismo micrófono,	Spieler 2 = gleiches Mikrofon,
+Parla nel blu: si deve muovere solo la barra del giocatore 1. Parla nel rosso: solo quella del giocatore 2.	Talk into the blue one: only player 1's bar should move. Talk into the red one: only player 2's.	Parle dans le bleu : seule la barre du joueur 1 doit bouger. Parle dans le rouge : seulement celle du joueur 2.	Habla en el azul: solo debe moverse la barra del jugador 1. Habla en el rojo: solo la del jugador 2.	Sprich ins blaue: Nur der Balken von Spieler 1 bewegt sich. Ins rote: nur der von Spieler 2.
+Non va?	Not working?	Ça ne marche pas ?	¿No funciona?	Geht nicht?
+Se si muovono tutte e due le barre insieme, rifai il passo 4 (2 canali). Se non si muove niente, prova un'altra presa USB e controlla che il microfono non sia spento (interruttore sul manico). Le stesse istruzioni valgono per altri microfoni USB doppi.	If both bars move together, redo step 4 (2 channels). If nothing moves, try another USB port and check the microphone isn't switched off (switch on the handle). The same instructions work for other dual USB microphones.	Si les deux barres bougent ensemble, refais l'étape 4 (2 canaux). Si rien ne bouge, essaie un autre port USB et vérifie que le micro n'est pas éteint (interrupteur sur le manche). Les mêmes instructions valent pour d'autres micros USB doubles.	Si se mueven las dos barras a la vez, repite el paso 4 (2 canales). Si no se mueve nada, prueba otro puerto USB y comprueba que el micrófono no esté apagado (interruptor en el mango). Las mismas instrucciones valen para otros micrófonos USB dobles.	Bewegen sich beide Balken zusammen, wiederhole Schritt 4 (2 Kanäle). Bewegt sich nichts, probier einen anderen USB-Anschluss und prüfe, ob das Mikrofon aus ist (Schalter am Griff). Das gilt auch für andere USB-Doppelmikrofone.
+Fatto: blu = giocatore 1, rosso = giocatore 2. Parla in ognuno per provarli.	Done: blue = player 1, red = player 2. Talk into each to test them.	C'est fait : bleu = joueur 1, rouge = joueur 2. Parle dans chacun pour les tester.	Hecho: azul = jugador 1, rojo = jugador 2. Habla en cada uno para probarlos.	Fertig: blau = Spieler 1, rot = Spieler 2. Sprich in jedes zum Testen.
+Windows vede il microfono con 1 solo canale: apri la guida qui sotto e fai il passo 4 (2 canali).	Windows sees the microphone with only 1 channel: open the guide below and do step 4 (2 channels).	Windows voit le micro avec un seul canal : ouvre le guide ci-dessous et fais l'étape 4 (2 canaux).	Windows ve el micrófono con 1 solo canal: abre la guía de abajo y haz el paso 4 (2 canales).	Windows sieht das Mikrofon mit nur 1 Kanal: Öffne die Anleitung unten und mach Schritt 4 (2 Kanäle).
+La tua lingua non c'è?	Your language isn't here?	Ta langue n'y est pas ?	¿Tu idioma no está?	Deine Sprache fehlt?
+Scrivici sul forum di UltraStar Italia: la aggiungiamo.	Write to us on the UltraStar Italia forum: we'll add it.	Écris-nous sur le forum UltraStar Italia : on l'ajoutera.	Escríbenos en el foro de UltraStar Italia: lo añadiremos.	Schreib uns im Forum von UltraStar Italia: Wir fügen sie hinzu.
+I risultati di ogni cantante e i punteggi più alti	Each singer's results and the highest scores	Les résultats de chaque chanteur et les meilleurs scores	Los resultados de cada cantante y las puntuaciones más altas	Die Ergebnisse jedes Sängers und die höchsten Punktzahlen
+Cantanti	Singers	Chanteurs	Cantantes	Sänger
+I 10 punteggi più alti	The 10 highest scores	Les 10 meilleurs scores	Las 10 puntuaciones más altas	Die 10 höchsten Punktzahlen
+Canzoni	Songs	Chansons	Canciones	Lieder
+Vai alla libreria delle canzoni	Go to the song library	Aller à la bibliothèque des chansons	Ir a la biblioteca de canciones	Zur Liederbibliothek
+I trofei sbloccati da ogni cantante	The trophies unlocked by each singer	Les trophées débloqués par chaque chanteur	Los trofeos desbloqueados por cada cantante	Die freigeschalteten Trophäen jedes Sängers
+Record e statistiche	Records and statistics	Records et statistiques	Récords y estadísticas	Rekorde und Statistiken
+Cancella tutti i record	Delete all records	Effacer tous les records	Borrar todos los récords	Alle Rekorde löschen
+Confermi? Tocca di nuovo per cancellare tutto	Are you sure? Tap again to delete everything	Tu confirmes ? Touche encore pour tout effacer	¿Confirmas? Toca otra vez para borrarlo todo	Sicher? Tippe nochmal, um alles zu löschen
+Ancora nessun risultato: canta una canzone intera e qui compariranno record e statistiche.	No results yet: sing a whole song and records and statistics will show up here.	Pas encore de résultats : chante une chanson entière et les records et statistiques apparaîtront ici.	Todavía no hay resultados: canta una canción entera y aquí aparecerán récords y estadísticas.	Noch keine Ergebnisse: Sing ein ganzes Lied, dann erscheinen hier Rekorde und Statistiken.
+Cantante	Singer	Chanteur	Cantante	Sänger
+Media punti	Average score	Score moyen	Puntuación media	Punkteschnitt
+Quante squadre?	How many teams?	Combien d'équipes ?	¿Cuántos equipos?	Wie viele Teams?
+Tocca il colore accanto al nome per cambiare squadra. Con 3 o 4 squadre servono 3 o 4 microfoni.	Tap the color next to the name to change team. With 3 or 4 teams you need 3 or 4 microphones.	Touche la couleur à côté du nom pour changer d'équipe. Avec 3 ou 4 équipes il faut 3 ou 4 micros.	Toca el color junto al nombre para cambiar de equipo. Con 3 o 4 equipos hacen falta 3 o 4 micrófonos.	Tippe auf die Farbe neben dem Namen, um das Team zu wechseln. Mit 3 oder 4 Teams brauchst du 3 oder 4 Mikrofone.
+Da 2 a 4 squadre. A ogni giro un cantante per squadra canta la stessa canzone, insieme: i punti vanno alla squadra.	2 to 4 teams. Each round one singer per team sings the same song together: the points go to the team.	De 2 à 4 équipes. À chaque manche un chanteur par équipe chante la même chanson, ensemble : les points vont à l'équipe.	De 2 a 4 equipos. En cada ronda un cantante por equipo canta la misma canción a la vez: los puntos van al equipo.	2 bis 4 Teams. In jeder Runde singt je ein Sänger pro Team gleichzeitig dasselbe Lied: Die Punkte gehen ans Team.
+4–8 cantanti · 2–4 microfoni	4–8 singers · 2–4 microphones	4–8 chanteurs · 2–4 micros	4–8 cantantes · 2–4 micrófonos	4–8 Sänger · 2–4 Mikrofone
+Squadra Verde	Green Team	Équipe Verte	Equipo Verde	Team Grün
+Squadra Oro	Gold Team	Équipe Or	Equipo Oro	Team Gold
+Difficoltà	Difficulty	Difficulté	Dificultad	Schwierigkeit
+Quanto deve essere precisa la voce per fare punti. Facile: vanno bene anche le note vicine (consigliata). Difficile: solo la nota giusta. Vale per tutti; prima di cantare puoi cambiarla per ogni giocatore. Con la tastiera usa ← e →.	How accurate your voice must be to score. Easy: nearby notes are fine too (recommended). Hard: only the right note. Applies to everyone; before singing you can change it for each player. With the keyboard use ← and →.	La précision de la voix pour marquer des points. Facile : les notes proches comptent aussi (conseillé). Difficile : seulement la note juste. Vaut pour tous ; avant de chanter tu peux la changer pour chaque joueur. Au clavier utilise ← et →.	Cuánto debe ser precisa la voz para sumar puntos. Fácil: valen también las notas cercanas (recomendado). Difícil: solo la nota correcta. Vale para todos; antes de cantar puedes cambiarla para cada jugador. Con el teclado usa ← y →.	Wie genau die Stimme sein muss, um Punkte zu holen. Leicht: auch nahe Töne zählen (empfohlen). Schwer: nur der richtige Ton. Gilt für alle; vor dem Singen kannst du sie pro Spieler ändern. Mit der Tastatur ← und →.
+Canzone intera	Whole song	Chanson entière	Canción entera	Ganzes Lied
+Riconosci da solo	Detect automatically	Détecter tout seul	Detectar solo	Automatisch erkennen
+Il convertitore dei video vecchi e le copie già convertite	The converter for old videos and the copies already converted	Le convertisseur des vieilles vidéos et les copies déjà converties	El conversor de vídeos antiguos y las copias ya convertidas	Der Konverter für alte Videos und die schon umgewandelten Kopien
+Torna alle impostazioni (Esc)	Back to settings (Esc)	Retour aux réglages (Échap)	Volver a los ajustes (Esc)	Zurück zu den Einstellungen (Esc)
+Alcune canzoni hanno video in formati vecchi (	Some songs have videos in old formats (	Certaines chansons ont des vidéos dans de vieux formats (	Algunas canciones tienen vídeos en formatos antiguos (	Manche Lieder haben Videos in alten Formaten (
+) che il programma non sa mostrare. La prima volta che le canti, StarVoice li converte in	) that the program can't show. The first time you sing them, StarVoice converts them to	) que le programme ne sait pas afficher. La première fois que tu les chantes, StarVoice les convertit en	) que el programa no sabe mostrar. La primera vez que las cantas, StarVoice los convierte a	), die das Programm nicht anzeigen kann. Beim ersten Singen wandelt StarVoice sie in
+con un piccolo programma gratuito,	with a small free program,	avec un petit programme gratuit,	con un pequeño programa gratuito,	um, mit einem kleinen kostenlosen Programm:
+Qui vedi quanto spazio occupano il convertitore e le copie. Cancellarle non rovina niente: se servono di nuovo, il video si riconverte da solo la prossima volta (ci vuole solo un po' di tempo).	Here you see how much space the converter and the copies take. Deleting them breaks nothing: if needed again, the video is converted again automatically next time (it just takes a little time).	Ici tu vois combien d'espace prennent le convertisseur et les copies. Les effacer ne casse rien : si besoin, la vidéo se reconvertit toute seule la prochaine fois (ça prend juste un peu de temps).	Aquí ves cuánto espacio ocupan el conversor y las copias. Borrarlas no estropea nada: si hacen falta de nuevo, el vídeo se vuelve a convertir solo la próxima vez (solo tarda un poco).	Hier siehst du, wie viel Platz Konverter und Kopien belegen. Löschen macht nichts kaputt: Wird ein Video wieder gebraucht, wird es beim nächsten Mal von selbst neu umgewandelt (dauert nur etwas).
+Video convertiti	Converted videos	Vidéos converties	Vídeos convertidos	Umgewandelte Videos
+video convertiti	converted videos	vidéos converties	vídeos convertidos	umgewandelte Videos
+1 video convertito	1 converted video	1 vidéo convertie	1 vídeo convertido	1 umgewandeltes Video
+Nessun video convertito per ora.	No converted videos yet.	Aucune vidéo convertie pour l'instant.	Ningún vídeo convertido por ahora.	Noch keine umgewandelten Videos.
+Apri la cartella con le copie convertite	Open the folder with the converted copies	Ouvrir le dossier des copies converties	Abrir la carpeta con las copias convertidas	Ordner mit den umgewandelten Kopien öffnen
+Elimina i video convertiti	Delete converted videos	Supprimer les vidéos converties	Eliminar los vídeos convertidos	Umgewandelte Videos löschen
+Cancella tutte le copie MP4 convertite. I video originali non vengono toccati.	Deletes all converted MP4 copies. The original videos are not touched.	Efface toutes les copies MP4 converties. Les vidéos originales ne sont pas touchées.	Borra todas las copias MP4 convertidas. Los vídeos originales no se tocan.	Löscht alle umgewandelten MP4-Kopien. Die Originalvideos bleiben unberührt.
+Convertitore (ffmpeg)	Converter (ffmpeg)	Convertisseur (ffmpeg)	Conversor (ffmpeg)	Konverter (ffmpeg)
+Apri la cartella del convertitore	Open the converter folder	Ouvrir le dossier du convertisseur	Abrir la carpeta del conversor	Konverter-Ordner öffnen
+Elimina il convertitore	Delete the converter	Supprimer le convertisseur	Eliminar el conversor	Konverter löschen
+Cancella il convertitore. Verrà riscaricato (chiedendoti il permesso) solo se servirà di nuovo.	Deletes the converter. It will be downloaded again (asking your permission) only if needed again.	Efface le convertisseur. Il sera re-téléchargé (en te demandant la permission) seulement s'il resert.	Borra el conversor. Se volverá a descargar (pidiéndote permiso) solo si vuelve a hacer falta.	Löscht den Konverter. Er wird nur bei Bedarf neu geladen (mit deiner Erlaubnis).
+Non scaricato	Not downloaded	Non téléchargé	No descargado	Nicht geladen
+Viene scaricato solo quando serve, chiedendoti il permesso.	It's downloaded only when needed, asking your permission.	Il n'est téléchargé que si besoin, en te demandant la permission.	Solo se descarga cuando hace falta, pidiéndote permiso.	Wird nur bei Bedarf geladen, mit deiner Erlaubnis.
+Uso quello già incluso nel motore di "Crea canzone": non occupa spazio in più.	I use the one already included in the "Create song" engine: it takes no extra space.	J'utilise celui déjà inclus dans le moteur de « Créer une chanson » : aucun espace en plus.	Uso el que ya incluye el motor de «Crear canción»: no ocupa espacio extra.	Ich nutze den in der Engine von „Lied erstellen“: kein zusätzlicher Platz.
+Uso quello già installato sul computer: non occupa spazio in più.	I use the one already installed on the computer: it takes no extra space.	J'utilise celui déjà installé sur l'ordinateur : aucun espace en plus.	Uso el que ya está instalado en el ordenador: no ocupa espacio extra.	Ich nutze den bereits installierten: kein zusätzlicher Platz.
+Scaricato da StarVoice, serve per convertire i video vecchi.	Downloaded by StarVoice, used to convert old videos.	Téléchargé par StarVoice, sert à convertir les vieilles vidéos.	Descargado por StarVoice, sirve para convertir vídeos antiguos.	Von StarVoice geladen, wandelt alte Videos um.
+Video nelle cartelle delle canzoni	Videos in the song folders	Vidéos dans les dossiers des chansons	Vídeos en las carpetas de las canciones	Videos in den Liederordnern
+Se hai scelto di salvare il video convertito	If you chose to save the converted video	Si tu as choisi d'enregistrer la vidéo convertie	Si elegiste guardar el vídeo convertido	Wenn du das umgewandelte Video
+nella cartella della canzone	in the song folder	dans le dossier de la chanson	en la carpeta de la canción	im Liedordner
+quella copia fa parte della canzone (funziona anche in UltraStar) e qui non viene cancellata. Il vecchio video è finito nel	that copy is part of the song (it also works in UltraStar) and isn't deleted here. The old video went to the	cette copie fait partie de la chanson (elle marche aussi dans UltraStar) et n'est pas effacée ici. L'ancienne vidéo est partie dans la	esa copia forma parte de la canción (funciona también en UltraStar) y aquí no se borra. El vídeo antiguo ha ido a la	speichern wolltest, gehört die Kopie zum Lied (läuft auch in UltraStar) und wird hier nicht gelöscht. Das alte Video liegt im
+Cestino	Recycle Bin	Corbeille	Papelera	Papierkorb
+Chiedi di nuovo dove salvare	Ask again where to save	Redemander où enregistrer	Volver a preguntar dónde guardar	Wieder fragen, wo gespeichert wird
+La prossima volta che serve convertire un video, StarVoice ti chiederà di nuovo dove salvarlo	Next time a video needs converting, StarVoice will ask again where to save it	La prochaine fois qu'une vidéo doit être convertie, StarVoice te redemandera où l'enregistrer	La próxima vez que haga falta convertir un vídeo, StarVoice te preguntará otra vez dónde guardarlo	Beim nächsten Umwandeln fragt StarVoice wieder, wo gespeichert werden soll
+Scelta ricordata: nella cartella della canzone.	Remembered choice: in the song folder.	Choix mémorisé : dans le dossier de la chanson.	Elección recordada: en la carpeta de la canción.	Gemerkte Wahl: im Liedordner.
+Scelta ricordata: in una cartella di StarVoice.	Remembered choice: in a StarVoice folder.	Choix mémorisé : dans un dossier de StarVoice.	Elección recordada: en una carpeta de StarVoice.	Gemerkte Wahl: in einem StarVoice-Ordner.
+Nessuna scelta ricordata: StarVoice te lo chiederà.	No remembered choice: StarVoice will ask you.	Aucun choix mémorisé : StarVoice te le demandera.	Ninguna elección recordada: StarVoice te lo preguntará.	Keine gemerkte Wahl: StarVoice fragt dich.
+Spazio totale che puoi liberare:	Total space you can free:	Espace total que tu peux libérer :	Espacio total que puedes liberar:	Platz, den du freigeben kannst:
+Eliminare i video convertiti?	Delete the converted videos?	Supprimer les vidéos converties ?	¿Eliminar los vídeos convertidos?	Umgewandelte Videos löschen?
+Cancello tutte le copie MP4 nella cartella di StarVoice. I video originali delle canzoni non vengono toccati: se servono, si riconvertono da soli.	I'll delete all MP4 copies in the StarVoice folder. The songs' original videos are not touched: if needed, they're converted again automatically.	J'efface toutes les copies MP4 du dossier de StarVoice. Les vidéos originales ne sont pas touchées : si besoin, elles se reconvertissent toutes seules.	Borro todas las copias MP4 de la carpeta de StarVoice. Los vídeos originales no se tocan: si hacen falta, se vuelven a convertir solos.	Ich lösche alle MP4-Kopien im StarVoice-Ordner. Die Originalvideos bleiben: Bei Bedarf werden sie neu umgewandelt.
+Eliminare il convertitore?	Delete the converter?	Supprimer le convertisseur ?	¿Eliminar el conversor?	Konverter löschen?
+Cancello ffmpeg scaricato da StarVoice. Se un giorno servirà di nuovo, ti chiederò il permesso prima di riscaricarlo.	I'll delete the ffmpeg downloaded by StarVoice. If it's ever needed again, I'll ask your permission before downloading it again.	J'efface ffmpeg téléchargé par StarVoice. S'il resert un jour, je te demanderai la permission avant de le re-télécharger.	Borro el ffmpeg descargado por StarVoice. Si algún día vuelve a hacer falta, te pediré permiso antes de descargarlo de nuevo.	Ich lösche das von StarVoice geladene ffmpeg. Wird es wieder gebraucht, frage ich vorher um Erlaubnis.
+Elimina	Delete	Supprimer	Eliminar	Löschen
+Quanto spazio occupano il convertitore video e i video AVI/DivX già convertiti, con spiegazioni e il pulsante per fare pulizia.	How much space the video converter and the already converted AVI/DivX videos take, with explanations and the button to clean up.	L'espace pris par le convertisseur vidéo et les vidéos AVI/DivX déjà converties, avec explications et le bouton pour faire le ménage.	Cuánto espacio ocupan el conversor de vídeo y los vídeos AVI/DivX ya convertidos, con explicaciones y el botón para limpiar.	Wie viel Platz Videokonverter und umgewandelte AVI/DivX-Videos belegen, mit Erklärungen und Aufräum-Knopf.
+Nome	Name	Nom	Nombre	Name
+Sposta nella squadra a sinistra	Move to the team on the left	Déplacer dans l'équipe de gauche	Mover al equipo de la izquierda	Ins Team links verschieben
+Sposta nella squadra a destra	Move to the team on the right	Déplacer dans l'équipe de droite	Mover al equipo de la derecha	Ins Team rechts verschieben
+Aggiungi un cantante a questa squadra	Add a singer to this team	Ajouter un chanteur à cette équipe	Añadir un cantante a este equipo	Sänger zu diesem Team hinzufügen
+Aggiungi	Add	Ajouter	Añadir	Hinzufügen
+Tutte	All	Toutes	Todas	Alle
+Italiane	Italian	Italiennes	Italianas	Italienisch
+Inglesi	English	Anglaises	Inglesas	Englisch
+Spagnole	Spanish	Espagnoles	Españolas	Spanisch
+Francesi	French	Françaises	Francesas	Französisch
+Tedesche	German	Allemandes	Alemanas	Deutsch
+Tocca una o più lingue. Nessuna scelta = tutte le canzoni.	Tap one or more languages. No choice = all songs.	Touche une ou plusieurs langues. Aucun choix = toutes les chansons.	Toca uno o más idiomas. Ninguno elegido = todas las canciones.	Tippe eine oder mehrere Sprachen an. Keine Auswahl = alle Lieder.
+Con ◀ e ▶ sposti un cantante nella squadra accanto. Con 3 o 4 squadre servono 3 o 4 microfoni.	Use ◀ and ▶ to move a singer to the next team. With 3 or 4 teams you need 3 or 4 microphones.	Avec ◀ et ▶ tu déplaces un chanteur dans l'équipe voisine. Avec 3 ou 4 équipes il faut 3 ou 4 micros.	Con ◀ y ▶ mueves un cantante al equipo de al lado. Con 3 o 4 equipos hacen falta 3 o 4 micrófonos.	Mit ◀ und ▶ verschiebst du einen Sänger ins Nachbarteam. Mit 3 oder 4 Teams brauchst du 3 oder 4 Mikrofone.
+Forma dell'area di gioco. Tutto: riempie la finestra. 16:9, 21:9, 32:9: un riquadro di quella forma al centro (utile sugli schermi molto larghi)	Shape of the play area. Full: fills the window. 16:9, 21:9, 32:9: a box of that shape in the middle (useful on very wide screens)	Forme de la zone de jeu. Tout : remplit la fenêtre. 16:9, 21:9, 32:9 : un cadre de cette forme au centre (utile sur les écrans très larges)	Forma del área de juego. Todo: llena la ventana. 16:9, 21:9, 32:9: un recuadro de esa forma en el centro (útil en pantallas muy anchas)	Form der Spielfläche. Alles: füllt das Fenster. 16:9, 21:9, 32:9: ein Rahmen dieser Form in der Mitte (praktisch bei sehr breiten Bildschirmen)
+Schermo: tutto	Screen: full	Écran : tout	Pantalla: todo	Bildschirm: alles
+Opzioni di gioco	Game options	Options de jeu	Opciones de juego	Spieloptionen
+Valgono per tutte le canzoni. Puoi cambiarle anche prima di cantare.	They apply to all songs. You can also change them before singing.	Elles valent pour toutes les chansons. Tu peux aussi les changer avant de chanter.	Valen para todas las canciones. También puedes cambiarlas antes de cantar.	Gilt für alle Lieder. Du kannst sie auch vor dem Singen ändern.
+Le scelte si salvano da sole.	Your choices are saved automatically.	Les choix s'enregistrent tout seuls.	Las elecciones se guardan solas.	Die Auswahl wird automatisch gespeichert.
+Video, modalità, cuffie…	Video, mode, headphones…	Vidéo, mode, casque…	Vídeo, modo, auriculares…	Video, Modus, Kopfhörer…
+Tutte le opzioni del canto in un posto solo: video dietro o sopra le note, giocatori, modalità, durata, pallina, webcam, cuffie, soglia e ritardo del microfono, playlist.	All singing options in one place: video behind or above the notes, players, mode, length, bouncing ball, webcam, headphones, microphone threshold and delay, playlist.	Toutes les options de chant au même endroit : vidéo derrière ou au-dessus des notes, joueurs, mode, durée, balle, webcam, casque, seuil et retard du micro, playlist.	Todas las opciones de canto en un solo sitio: vídeo detrás o encima de las notas, jugadores, modo, duración, bolita, webcam, auriculares, umbral y retardo del micrófono, lista.	Alle Gesangsoptionen an einem Ort: Video hinter oder über den Noten, Spieler, Modus, Länge, Ball, Webcam, Kopfhörer, Mikrofonschwelle und -verzögerung, Playlist.
+Scegliere	Choose	Choisir	Elegir	Auswählen
+nota prima / dopo	previous / next note	note précédente / suivante	nota anterior / siguiente	vorige / nächste Note
+riga prima / dopo	previous / next line	ligne précédente / suivante	línea anterior / siguiente	vorige / nächste Zeile
+Spostare	Move	Déplacer	Mover	Verschieben
+nota più alta / più bassa	note higher / lower	note plus haute / plus basse	nota más alta / más baja	Note höher / tiefer
+sposta nel tempo	move in time	déplacer dans le temps	mover en el tiempo	zeitlich verschieben
+allunga / accorcia	lengthen / shorten	allonger / raccourcir	alargar / acortar	länger / kürzer
+Ascoltare e salvare	Listen and save	Écouter et enregistrer	Escuchar y guardar	Anhören und speichern
+ascolta la riga	listen to the line	écouter la ligne	escuchar la línea	Zeile anhören
+nota d'oro	golden note	note dorée	nota dorada	goldene Note
+salva	save	enregistrer	guardar	speichern
+Col mouse	With the mouse	À la souris	Con el ratón	Mit der Maus
+Trascina una nota per spostarla	Drag a note to move it	Glisse une note pour la déplacer	Arrastra una nota para moverla	Zieh eine Note, um sie zu verschieben
+Tira il bordo destro per allungarla	Pull the right edge to lengthen it	Tire le bord droit pour l'allonger	Tira del borde derecho para alargarla	Zieh am rechten Rand, um sie zu verlängern
+è la voce vera: le note devono starci sopra	is the real voice: the notes should sit on it	est la vraie voix : les notes doivent être dessus	es la voz real: las notas deben estar encima	ist die echte Stimme: Die Noten sollten darauf liegen
+Avvisi	Warnings	Avertissements	Avisos	Warnungen
+Consigli	Tips	Conseils	Consejos	Tipps
+Tocca uno o più tipi di problema. Nessuno acceso = tutti.	Tap one or more problem types. None selected = all.	Touche un ou plusieurs types de problème. Aucun = tous.	Toca uno o más tipos de problema. Ninguno = todos.	Tippe einen oder mehrere Problemtypen an. Keiner = alle.
+Le canzoni che non si possono cantare bene	Songs that can't be sung properly	Les chansons qu'on ne peut pas bien chanter	Las canciones que no se pueden cantar bien	Lieder, die man nicht richtig singen kann
+Cose da sistemare, ma la canzone si canta	Things to fix, but the song can be sung	Des choses à corriger, mais la chanson se chante	Cosas que arreglar, pero la canción se puede cantar	Dinge zum Beheben, aber das Lied ist singbar
+Piccoli consigli, per esempio la copertina mancante	Small tips, for example a missing cover	Petits conseils, par exemple la pochette manquante	Pequeños consejos, por ejemplo la portada que falta	Kleine Tipps, z. B. fehlendes Cover
+pausa	pause	pause	pausa	Pause
+ripeti riga	repeat line	répéter la ligne	repetir línea	Zeile wiederholen
+indietro 5 s	back 5 s	reculer 5 s	atrás 5 s	5 s zurück
+schermo intero	full screen	plein écran	pantalla completa	Vollbild
+sincronia	sync	synchro	sincronía	Synchronisierung
+Tasti	Keys	Touches	Teclas	Tasten
+Regolazioni del microfono	Microphone settings	Réglages du micro	Ajustes del micrófono	Mikrofon-Einstellungen
+Le scelte si salvano da sole. Cuffie, soglia e ritardo del microfono sono in	Your choices are saved automatically. Headphones, microphone threshold and delay are in	Les choix s'enregistrent tout seuls. Casque, seuil et retard du micro sont dans	Las elecciones se guardan solas. Auriculares, umbral y retardo del micrófono están en	Die Auswahl wird automatisch gespeichert. Kopfhörer, Mikrofonschwelle und -verzögerung findest du unter
+Impostazioni › Microfoni	Settings › Microphones	Réglages › Micros	Ajustes › Micrófonos	Einstellungen › Mikrofone
+Orribile!	Awful!	Horrible !	¡Horrible!	Furchtbar!
+Mediocre!	Poor!	Médiocre !	¡Mediocre!	Mies!
+Scarso!	Bad!	Faible !	¡Flojo!	Schwach!
+Non male!	Not bad!	Pas mal !	¡No está mal!	Nicht schlecht!
+Buono!	Good!	Bien !	¡Bien!	Gut!
+Eccezionale!	Awesome!	Exceptionnel !	¡Excepcional!	Spitze!
+Telefono come microfono	Phone as a microphone	Téléphone comme micro	Teléfono como micrófono	Handy als Mikrofon
+Niente microfono? Usa il telefono: inquadri un codice e canti. Basta il Wi-Fi di casa, fino a 4 telefoni, nessuna app da installare.	No microphone? Use your phone: scan a code and sing. All you need is your home Wi-Fi, up to 4 phones, no app to install.	Pas de micro ? Utilise ton téléphone : scanne un code et chante. Le Wi-Fi de la maison suffit, jusqu'à 4 téléphones, aucune appli à installer.	¿Sin micrófono? Usa el teléfono: escanea un código y canta. Basta con el Wi-Fi de casa, hasta 4 teléfonos, sin instalar ninguna app.	Kein Mikrofon? Nimm dein Handy: Code scannen und singen. Das WLAN zu Hause reicht, bis zu 4 Handys, keine App nötig.
+Collega un telefono	Connect a phone	Connecter un téléphone	Conectar un teléfono	Handy verbinden
+Collega il telefono allo stesso Wi-Fi del PC.	Connect the phone to the same Wi-Fi as the PC.	Connecte le téléphone au même Wi-Fi que le PC.	Conecta el teléfono a la misma red Wi-Fi que el PC.	Verbinde das Handy mit demselben WLAN wie den PC.
+Inquadra il codice con la fotocamera del telefono e apri il link.	Scan the code with the phone's camera and open the link.	Scanne le code avec l'appareil photo du téléphone et ouvre le lien.	Escanea el código con la cámara del teléfono y abre el enlace.	Scanne den Code mit der Handykamera und öffne den Link.
+La prima volta il telefono avvisa che la connessione non è privata: tocca «Avanzate» e poi «Procedi» (su iPhone: «Mostra dettagli» e poi «Visita il sito»). È normale: il collegamento resta dentro casa tua.	The first time, the phone warns that the connection is not private: tap "Advanced" and then "Proceed" (on iPhone: "Show Details" and then "visit this website"). This is normal: the connection stays inside your home.	La première fois, le téléphone indique que la connexion n'est pas privée : touche « Paramètres avancés » puis « Continuer » (sur iPhone : « Afficher les détails » puis « consulter ce site web »). C'est normal : la connexion reste chez toi.	La primera vez el teléfono avisa de que la conexión no es privada: toca «Configuración avanzada» y luego «Acceder» (en iPhone: «Mostrar detalles» y luego «visitar este sitio web»). Es normal: la conexión se queda dentro de tu casa.	Beim ersten Mal warnt das Handy, dass die Verbindung nicht privat ist: Tippe auf „Erweitert“ und dann auf „Weiter“ (auf dem iPhone: „Details einblenden“ und dann „diese Website besuchen“). Das ist normal: Die Verbindung bleibt bei dir zu Hause.
+Tocca «Tocca per iniziare» e permetti il microfono.	Tap "Tap to start" and allow the microphone.	Touche « Touche pour commencer » et autorise le micro.	Toca «Toca para empezar» y permite el micrófono.	Tippe auf „Tippen zum Starten“ und erlaube das Mikrofon.
+Se Windows chiede il permesso per la rete, scegli «Consenti». Se il codice non funziona, scrivi questo indirizzo nel browser del telefono:	If Windows asks for network permission, choose "Allow". If the code doesn't work, type this address in the phone's browser:	Si Windows demande l'autorisation pour le réseau, choisis « Autoriser ». Si le code ne marche pas, tape cette adresse dans le navigateur du téléphone :	Si Windows pide permiso para la red, elige «Permitir». Si el código no funciona, escribe esta dirección en el navegador del teléfono:	Wenn Windows nach der Netzwerkberechtigung fragt, wähle „Zulassen“. Falls der Code nicht funktioniert, gib diese Adresse im Browser des Handys ein:
+Ritardo in più dei telefoni	Extra delay for phones	Retard en plus des téléphones	Retraso extra de los teléfonos	Zusätzliche Verzögerung der Handys
+Il telefono sente la voce un po' più tardi di un microfono collegato al PC. Se le note risultano sempre in ritardo, alza questo valore.	The phone hears your voice a little later than a microphone plugged into the PC. If your notes always come out late, raise this value.	Le téléphone entend la voix un peu plus tard qu'un micro branché au PC. Si les notes sont toujours en retard, augmente cette valeur.	El teléfono oye la voz un poco más tarde que un micrófono conectado al PC. Si las notas salen siempre con retraso, sube este valor.	Das Handy hört die Stimme etwas später als ein Mikrofon am PC. Wenn die Noten immer zu spät kommen, erhöhe diesen Wert.
+Nessun telefono collegato per ora.	No phone connected yet.	Aucun téléphone connecté pour l'instant.	Ningún teléfono conectado por ahora.	Noch kein Handy verbunden.
+Nessun giocatore	No player	Aucun joueur	Ningún jugador	Kein Spieler
+collegato	connected	connecté	conectado	verbunden
+non collegato	not connected	non connecté	no conectado	nicht verbunden
+Se non si apre, prova:	If it doesn't open, try:	Si ça ne s'ouvre pas, essaie :	Si no se abre, prueba:	Falls es sich nicht öffnet, versuche:
+Collegato! Prova a cantare: sul PC si muove la tua barra.	Connected! Try singing: your bar moves on the PC.	Connecté ! Essaie de chanter : ta barre bouge sur le PC.	¡Conectado! Prueba a cantar: tu barra se mueve en el PC.	Verbunden! Sing mal: Dein Balken bewegt sich am PC.
+Chi canta con questo telefono	Who sings with this phone	Qui chante avec ce téléphone	Quién canta con este teléfono	Wer mit diesem Handy singt
+Usa questo telefono come microfono per StarVoice.	Use this phone as a microphone for StarVoice.	Utilise ce téléphone comme micro pour StarVoice.	Usa este teléfono como micrófono para StarVoice.	Nutze dieses Handy als Mikrofon für StarVoice.
+Tocca per iniziare	Tap to start	Touche pour commencer	Toca para empezar	Tippen zum Starten
+Quando il telefono lo chiede, permetti il microfono. Tieni lo schermo acceso.	When the phone asks, allow the microphone. Keep the screen on.	Quand le téléphone le demande, autorise le micro. Garde l'écran allumé.	Cuando el teléfono lo pida, permite el micrófono. Mantén la pantalla encendida.	Wenn das Handy fragt, erlaube das Mikrofon. Lass den Bildschirm an.
+punti	points	points	puntos	Punkte
+Troppo basso	Too low	Trop bas	Demasiado bajo	Zu tief
+Troppo alto	Too high	Trop haut	Demasiado alto	Zu hoch
+Telefono	Phone	Téléphone	Teléfono	Handy
+Collegato	Connected	Connecté	Conectado	Verbunden
+Inquadra di nuovo il codice QR nel programma.	Scan the QR code in the program again.	Scanne à nouveau le code QR dans le programme.	Vuelve a escanear el código QR en el programa.	Scanne den QR-Code im Programm erneut.
+Ci sono già 4 telefoni collegati.	There are already 4 phones connected.	Il y a déjà 4 téléphones connectés.	Ya hay 4 teléfonos conectados.	Es sind schon 4 Handys verbunden.
+Non collegato: riprovo…	Not connected: retrying…	Non connecté : nouvel essai…	No conectado: reintentando…	Nicht verbunden: neuer Versuch…
+Questo browser non può usare il microfono. Prova con Chrome o Safari aggiornati.	This browser can't use the microphone. Try an up-to-date Chrome or Safari.	Ce navigateur ne peut pas utiliser le micro. Essaie Chrome ou Safari à jour.	Este navegador no puede usar el micrófono. Prueba con Chrome o Safari actualizados.	Dieser Browser kann das Mikrofon nicht nutzen. Versuche ein aktuelles Chrome oder Safari.
+Mi collego…	Connecting…	Connexion…	Conectando…	Verbinde…
+Il microfono è bloccato: permettilo nelle impostazioni del browser per questa pagina, poi ricarica.	The microphone is blocked: allow it in the browser settings for this page, then reload.	Le micro est bloqué : autorise-le dans les réglages du navigateur pour cette page, puis recharge.	El micrófono está bloqueado: permítelo en los ajustes del navegador para esta página y vuelve a cargarla.	Das Mikrofon ist blockiert: Erlaube es in den Browsereinstellungen für diese Seite und lade sie neu.
+Aspetto che inizi una canzone…	Waiting for a song to start…	J'attends qu'une chanson commence…	Esperando a que empiece una canción…	Warte, bis ein Lied beginnt…
+Il PC non è collegato a una rete: collega il PC al Wi-Fi o al modem di casa.	The PC isn't connected to a network: connect the PC to your Wi-Fi or home router.	Le PC n'est connecté à aucun réseau : connecte-le au Wi-Fi ou à la box.	El PC no está conectado a ninguna red: conéctalo al Wi-Fi o al router de casa.	Der PC ist mit keinem Netzwerk verbunden: Verbinde ihn mit dem WLAN oder dem Router.
+Nessuna porta libera per il telefono.	No free port for the phone.	Aucun port libre pour le téléphone.	No hay ningún puerto libre para el teléfono.	Kein freier Port für das Handy.

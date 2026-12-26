@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Assistenza</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea assistenza-pag">
+	<header class="testata">
+		<a class="logo" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">🩺</a>
+		<div><h1>Assistenza</h1><p>Se qualcosa non funziona, mandaci il log</p></div>
+		<a class="pulsante" href="index.html?impostazioni=1" title="Torna alle impostazioni (Esc)">⚙️ Impostazioni</a>
+		<a class="pulsante" href="index.html" title="Torna al menu principale">🏠 Menu</a>
+	</header>
+
+	<section class="riquadro-record as-spiega">
+		<div class="as-versione"><span>StarVoice</span><b id="versione" data-no-traduci>—</b><small>Formato dei file .txt: StarVoice txt 1.2</small></div>
+		<div>
+			<h2>Che cos'è il log</h2>
+			<p>Il log è un file di testo in cui StarVoice annota cosa succede: quando si apre e si chiude, i microfoni, le canzoni trovate e soprattutto gli errori. Se il programma si chiude da solo o qualcosa non va, lì resta scritto il perché.</p>
+			<p class="as-privacy">🔒 Il log non contiene password né il tuo nome utente di Windows: solo cosa fa il programma ed eventuali errori.</p>
+		</div>
+	</section>
+
+	<section class="riquadro-record as-passi">
+		<h2>Come mandarci il log</h2>
+		<ol>
+			<li>Premi «Salva il log sul Desktop»: sul Desktop compare il file StarVoice-log.txt.</li>
+			<li>Sul forum ultrastar.altervista.org apri un messaggio nella sezione di StarVoice e allega il file.</li>
+			<li>Scrivi cosa stavi facendo quando è successo il problema: è la cosa più utile.</li>
+		</ol>
+		<div class="as-pulsanti">
+			<button type="button" class="primario" id="salva">💾 Salva il log sul Desktop</button>
+			<button type="button" id="copia" title="Copia il testo del log, per incollarlo in un messaggio">📋 Copia il log</button>
+			<button type="button" id="cartella" title="Apre la cartella dove StarVoice tiene il log">📂 Apri la cartella del log</button>
+			<button type="button" id="cancella" title="Cancella tutte le righe del log, anche quelle vecchie: si ricomincia da zero">🗑️ Cancella il log</button>
+		</div>
+		<p class="as-esito" id="esito" data-no-traduci></p>
+	</section>
+
+	<section class="riquadro-record as-ultime">
+		<div class="as-ultime-testa"><h2>Le ultime righe</h2><button type="button" id="aggiorna" title="Rileggi il log">🔄 Aggiorna</button></div>
+		<pre class="as-log" id="log" data-no-traduci></pre>
+	</section>
+</main>
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script>
+(function () {
+	'use strict';
+	var $ = function (id) { return document.getElementById(id); };
+	var T = window.SV_T || function (s) { return s; };
+	var TA = window.__TAURI__ || {}, invoke = TA.core ? TA.core.invoke : function () { return Promise.reject('no tauri'); };
+	var dati = { testo: '', cartella: '' };
+	function esito(t, ok) { var e = $('esito'); e.textContent = t; e.className = 'as-esito ' + (ok ? 'ok' : 'no'); }
+	function esc(s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+	function leggi() {
+		invoke('log_leggi').then(function (d) {
+			dati = d || dati;
+			if (dati.versione) $('versione').textContent = dati.versione;
+			var righe = (dati.testo || '').split('\n').filter(function (r) { return r.trim(); }).slice(-80);
+			$('log').innerHTML = righe.length ? righe.map(function (r) {
+				var cl = /\[(ERRORE|BLOCCO)\]/.test(r) ? 'err' : /\[(AVVISO|PAGINA)\]/.test(r) ? 'avv' : '';
+				return '<span class="' + cl + '">' + esc(r) + '</span>';
+			}).join('\n') : esc(T('Il log è vuoto.'));
+			$('log').scrollTop = $('log').scrollHeight;
+		}).catch(function () { $('log').textContent = T('Il log non è disponibile.'); });
+	}
+	$('salva').onclick = function () {
+		invoke('log_salva').then(function (p) { esito('✅ ' + T('Fatto! Il file è qui:') + ' ' + p, true); }).catch(function (e) { esito('⚠️ ' + e, false); });
+	};
+	$('copia').onclick = function () {
+		var t = dati.testo || '';
+		(navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { esito('✅ ' + T('Log copiato: ora puoi incollarlo in un messaggio (Ctrl+V).'), true); })
+			.catch(function () { esito('⚠️ ' + T('Non riesco a copiare: usa «Salva il log sul Desktop».'), false); });
+	};
+	$('cartella').onclick = function () { if (dati.cartella) invoke('apri_cartella', { percorso: dati.cartella }); };
+	/* cancella: serve un secondo tocco entro 4 secondi */
+	var conferma = null;
+	function rimettiCancella() { var b = $('cancella'); b.classList.remove('pericolo'); b.textContent = '🗑️ ' + T('Cancella il log'); conferma = null; }
+	$('cancella').onclick = function () {
+		var b = this;
+		if (!conferma) {
+			b.classList.add('pericolo'); b.textContent = '⚠️ ' + T('Sicuro? Tocca di nuovo per cancellare');
+			conferma = setTimeout(rimettiCancella, 4000);
+			return;
+		}
+		clearTimeout(conferma); rimettiCancella();
+		invoke('log_cancella').then(function () { esito('✅ ' + T('Log cancellato: si ricomincia da zero.'), true); leggi(); })
+			.catch(function (e) { esito('⚠️ ' + T('Non riesco a cancellare il log:') + ' ' + e, false); });
+	};
+	$('aggiorna').onclick = leggi;
+	leggi();
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented) location.href = 'index.html?impostazioni=1'; });
+})();
+</script>
+</body>
+</html>
