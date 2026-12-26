@@ -4,6 +4,7 @@
   "version": "0.6.0",
   "description": "StarVoice - il karaoke di UltraStar Italia per Windows, Mac e Linux",
   "scripts": {
+    "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build",
     "icone": "tauri icon icona.png"
