@@ -32,7 +32,7 @@
 - 👥 I duetti scritti con P3 («cantano tutti e due») ora si leggono bene.
 - 📺 **Gioca sulla TV senza cavi**: il browser della TV (per esempio LG) apre StarVoice dalla rete di casa, con un codice di 4 cifre la prima volta. La TV mostra il programma e suona musica e video, il PC ascolta i microfoni (anche i telefoni) e manda la voce alla TV. Impostazioni › Gioca sulla TV.
 - 🛟 **Assistenza e registro (log)**: il programma annota avvii, errori e chiusure improvvise. In Impostazioni › Assistenza salvi il file sul desktop o lo copi, da mandare per farti aiutare. Il nome utente del PC viene nascosto.
-- 🎬 Video di presentazione del programma (`docs/StarVoice-presentazione.mp4`).
+- 🎬 Video di presentazione del programma (`docs/StarVoice.mp4`).
 
 ### Migliorie
 - Barre delle note più spesse e più facili da seguire.
