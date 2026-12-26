@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.6.0** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.6.1** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [ ] Creare il repository su GitHub con GitHub Desktop: *File › Add local repository* → cartella `G:\APP Ultrastar\StarVoice` → *Publish repository*.
@@ -93,6 +93,7 @@ Versione attuale: **0.6.0** — novità in `docs/CHANGELOG.md`, formato dei file
 ## Prossime versioni
 - [ ] Crea canzone: duetti proposti in automatico (riconoscere due voci diverse), allineamento più fine delle sillabe, BPM con cambi di tempo.
 - [ ] Editor: forma d'onda della voce sotto le note, intonazione cantata disegnata sopra (per correggere a colpo d'occhio), cambio BPM.
+- [ ] Microsoft Store (firma gratis): segui `docs/STORE.md` (account gratuito, nome «StarVoice», 3 variabili su GitHub, poi invio del .msix). L'informativa sulla privacy va pubblicata sul sito.
 - [ ] Aggiornamenti automatici di StarVoice (firma + file della versione): da fare **quando il progetto è su GitHub**, prima di renderlo pubblico.
 - [ ] Idee da valutare: pubblicare sul forum la canzone creata con un clic; classifica online; caricamento delle canzoni create dalla community.
 - [ ] Party mode (squadre, turni, sfide) e torneo.

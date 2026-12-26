@@ -1,8 +1,10 @@
 [package]
 name = "starvoice"
-version = "0.6.0"
+version = "0.6.1"
 description = "StarVoice - il karaoke di UltraStar Italia"
 authors = ["UltraStar Italia"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/UltraStarItalia/StarVoice"
 edition = "2021"
 
 [lib]

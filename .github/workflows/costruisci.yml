@@ -1,6 +1,8 @@
 # Costruisce il programma StarVoice per Windows, Mac e Linux.
 # Parte da solo quando si pubblica una versione (tag che inizia con "v", es. v0.1.0)
 # oppure a mano dalla scheda "Actions" di GitHub (pulsante "Run workflow").
+# Su Windows crea anche il pacchetto MSIX per il Microsoft Store, se nelle variabili del repository
+# ci sono MSIX_NOME, MSIX_EDITORE e MSIX_NOME_EDITORE (vedi strumenti/msix/crea-msix.ps1).
 name: Costruisci StarVoice
 
 on:
@@ -25,7 +27,7 @@ jobs:
             argomenti: ''
     runs-on: ${{ matrix.piattaforma }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Librerie per Linux
         if: matrix.piattaforma == 'ubuntu-22.04'
@@ -33,7 +35,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -75,3 +77,20 @@ jobs:
             src-tauri/target/**/release/bundle/**/*.AppImage
             src-tauri/target/**/release/bundle/**/*.deb
           if-no-files-found: ignore
+
+      - name: Pacchetto per il Microsoft Store (MSIX)
+        if: matrix.piattaforma == 'windows-latest' && vars.MSIX_NOME != ''
+        shell: pwsh
+        env:
+          MSIX_NOME: ${{ vars.MSIX_NOME }}
+          MSIX_EDITORE: ${{ vars.MSIX_EDITORE }}
+          MSIX_NOME_EDITORE: ${{ vars.MSIX_NOME_EDITORE }}
+        run: ./strumenti/msix/crea-msix.ps1
+
+      - name: Pacchetto per lo Store da scaricare
+        if: matrix.piattaforma == 'windows-latest' && vars.MSIX_NOME != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: starvoice-microsoft-store
+          path: target-msix/*.msix
+          if-no-files-found: error

@@ -5,3 +5,4 @@ test/*.png
 ui/t-*.html
 *.log
 .env
+target-msix/

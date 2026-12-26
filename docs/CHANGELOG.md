@@ -1,5 +1,15 @@
 # StarVoice — novità di ogni versione
 
+## 0.6.1 — 26 dicembre 2026
+
+### Novità
+- 📜 StarVoice è **open source** con licenza **GNU GPL 3 o successiva** (file `LICENSE`).
+- 🔏 Preparata la **firma gratuita dei programmi per Windows** con SignPath Foundation (`docs/CODE-SIGNING.md`) e l'**informativa sulla privacy** (`docs/PRIVACY.md`).
+- 🛒 Preparato il pacchetto per il **Microsoft Store** (`docs/STORE.md`, `strumenti/msix/`).
+
+### Correzioni
+- La costruzione automatica su GitHub non partiva (mancava il comando «tauri» in `package.json`).
+
 ## 0.6.0 — 25 dicembre 2026
 
 ### Novità

@@ -2,7 +2,7 @@
 
 Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windows, Mac e Linux**, fatto dalla community di [UltraStar Italia](https://ultrastar.altervista.org).
 
-**Versione attuale: 0.6.0** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+**Versione attuale: 0.6.1** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Cosa fa
 
@@ -36,7 +36,9 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 - Pagina **Assistenza** con il registro (log) da mandare sul forum se qualcosa non va.
 
 ## Scaricare il programma
-Le versioni pronte da installare si trovano nella pagina **Releases** di questo progetto (Windows `.msi`/`.exe`, Mac `.dmg`, Linux `.AppImage`/`.deb`).
+Le versioni pronte da installare si trovano nella pagina **Releases** di questo progetto (Windows `.msi`/`.exe`, Mac `.dmg`, Linux `.AppImage`/`.deb`). Prima di scaricare, leggi la [Code signing policy](docs/CODE-SIGNING.md).
+
+Finché la firma non è attiva, Windows al primo avvio mostra «Windows ha protetto il PC»: premi *Ulteriori informazioni* e poi *Esegui comunque*. Sul Mac, la prima volta apri StarVoice con clic destro › *Apri*.
 
 Per aiuto, domande e canzoni: il forum di [UltraStar Italia](https://ultrastar.altervista.org).
 
@@ -50,7 +52,7 @@ Per creare l'installatore sul proprio PC: `npm run build` (il file finisce in `s
 
 ## Costruirlo per tutti i sistemi
 Su GitHub, scheda **Actions** → **Costruisci StarVoice** → **Run workflow**: alla fine si scaricano i programmi per Windows, Mac e Linux.
-Per pubblicare una versione: crea un tag che inizia con `v` (per esempio `v0.6.0`; in GitHub Desktop: *History* → tasto destro sul commit → *Create Tag*), poi *Push*. Si crea una bozza di «Release» con tutti i file.
+Per pubblicare una versione: crea un tag che inizia con `v` (per esempio `v0.6.1`; in GitHub Desktop: *History* → tasto destro sul commit → *Create Tag*), poi *Push*. Si crea una bozza di «Release» con tutti i file.
 
 ## Com'è fatto
 - `ui/` — interfaccia (HTML, CSS, JavaScript), con le traduzioni in `ui/js/lingue.js` (si genera da `strumenti/traduzioni*.tsv` con `python3 strumenti/costruisci_lingue.py`).
@@ -63,5 +65,13 @@ Il codice è scritto da zero: da UltraStar Deluxe abbiamo preso solo le idee (ve
 ## Motore di Crea canzone
 `motore/crea.py` (Python): Demucs per separare la voce, faster-whisper per le parole con i tempi, YIN per le note, pyphen per le sillabe. StarVoice lo installa da solo con `uv` nella cartella dati del programma (Python 3.11, torch 2.5.1). Prova senza modelli: `python motore/crea.py --ingresso canzone.wav --uscita out --prova-parole parole.json --senza-separazione`.
 
+## Code signing policy
+I programmi per Windows vengono firmati con un certificato gratuito per i progetti open source: vedi la [Code signing policy](docs/CODE-SIGNING.md).
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+## Privacy
+StarVoice non manda dati a nessuno: voce, profili e record restano sul tuo PC. Vedi l'[informativa sulla privacy](docs/PRIVACY.md).
+
 ## Licenza
-Per ora tutti i diritti sono riservati: il codice si può guardare, ma non riusare senza permesso. La licenza definitiva verrà scelta più avanti.
+StarVoice è software libero: puoi usarlo, studiarlo, modificarlo e ridistribuirlo secondo la licenza **GNU GPL versione 3 o successiva** (vedi [`LICENSE`](LICENSE)). Chi distribuisce una versione modificata deve rendere disponibile anche il suo codice, con la stessa licenza.

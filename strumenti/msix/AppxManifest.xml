@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pacchetto MSIX di StarVoice per il Microsoft Store.
+     I valori tra graffe li mette strumenti/msix/crea-msix.ps1 (presi dalle variabili del repository su GitHub). -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity Name="{NOME}" Publisher="{EDITORE}" Version="{VERSIONE}" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>StarVoice</DisplayName>
+    <PublisherDisplayName>{NOME_EDITORE}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="it-IT" />
+    <Resource Language="en-US" />
+    <Resource Language="fr-FR" />
+    <Resource Language="es-ES" />
+    <Resource Language="de-DE" />
+  </Resources>
+
+  <Applications>
+    <Application Id="StarVoice" Executable="StarVoice.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="StarVoice"
+        Description="Il karaoke di UltraStar Italia"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- video e audio da YouTube, copertine -->
+    <Capability Name="internetClient" />
+    <!-- telefono come microfono e Gioca sulla TV: StarVoice apre un piccolo server nella rete di casa -->
+    <Capability Name="internetClientServer" />
+    <Capability Name="privateNetworkClientServer" />
+    <!-- programma desktop normale (cartelle delle canzoni, microfoni, Crea canzone) -->
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="microphone" />
+    <DeviceCapability Name="webcam" />
+  </Capabilities>
+</Package>
