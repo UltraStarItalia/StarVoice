@@ -2,7 +2,7 @@
 
 Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windows, Mac e Linux**, fatto dalla community di [UltraStar Italia](https://ultrastar.altervista.org).
 
-**Versione attuale: 0.6.1** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+**Versione attuale: 0.6.2** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Cosa fa
 
@@ -52,7 +52,7 @@ Per creare l'installatore sul proprio PC: `npm run build` (il file finisce in `s
 
 ## Costruirlo per tutti i sistemi
 Su GitHub, scheda **Actions** → **Costruisci StarVoice** → **Run workflow**: alla fine si scaricano i programmi per Windows, Mac e Linux.
-Per pubblicare una versione: crea un tag che inizia con `v` (per esempio `v0.6.1`; in GitHub Desktop: *History* → tasto destro sul commit → *Create Tag*), poi *Push*. Si crea una bozza di «Release» con tutti i file.
+Per pubblicare una versione: crea un tag che inizia con `v` (per esempio `v0.6.2`; in GitHub Desktop: *History* → tasto destro sul commit → *Create Tag*), poi *Push*. Si crea una bozza di «Release» con tutti i file.
 
 ## Com'è fatto
 - `ui/` — interfaccia (HTML, CSS, JavaScript), con le traduzioni in `ui/js/lingue.js` (si genera da `strumenti/traduzioni*.tsv` con `python3 strumenti/costruisci_lingue.py`).
