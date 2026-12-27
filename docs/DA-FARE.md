@@ -3,9 +3,13 @@
 Versione attuale: **0.6.1** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
-- [ ] Creare il repository su GitHub con GitHub Desktop: *File › Add local repository* → cartella `G:\APP Ultrastar\StarVoice` → *Publish repository*.
-- [ ] Scheda **Actions** → **Costruisci StarVoice** → **Run workflow** e scaricare il programma per Windows.
-- [ ] Provare: scegliere la cartella delle canzoni, aprire una canzone, attivare il microfono, cantare.
+- [x] Repository pubblico su GitHub: https://github.com/UltraStarItalia/StarVoice (organizzazione UltraStarItalia, licenza GPL-3.0).
+- [x] Prima versione pubblicata in Releases: v0.6.1 (il Mac si aggiunge quando GitHub ha un Mac libero: *Re-run failed jobs*).
+- [x] Verifica in due passaggi su GitHub attiva.
+- [x] Richiesta a SignPath Foundation inviata (26/12/2026). Risposta all'email ultrastaritalia@gmail.com.
+- [ ] Quando SignPath approva: creare la chiave di accesso e metterla nei *Secrets* di GitHub (`SIGNPATH_API_TOKEN`), poi aggiungere la firma al costruttore e aggiornare `docs/CODE-SIGNING.md`.
+- [x] Scheda **Actions** → **Costruisci StarVoice** → **Run workflow** e scaricare il programma per Windows.
+- [x] Provare: scegliere la cartella delle canzoni, aprire una canzone, attivare il microfono, cantare.
 - [ ] Mandare il programma a chi lo prova con mixer e 4 microfoni.
 - [ ] Decidere la licenza del programma (per ora: tutti i diritti riservati).
 

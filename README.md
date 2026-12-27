@@ -38,7 +38,7 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 ## Scaricare il programma
 Le versioni pronte da installare si trovano nella pagina **Releases** di questo progetto (Windows `.msi`/`.exe`, Mac `.dmg`, Linux `.AppImage`/`.deb`). Prima di scaricare, leggi la [Code signing policy](docs/CODE-SIGNING.md).
 
-Finché la firma non è attiva, Windows al primo avvio mostra «Windows ha protetto il PC»: premi *Ulteriori informazioni* e poi *Esegui comunque*. Sul Mac, la prima volta apri StarVoice con clic destro › *Apri*.
+Finché la firma non è attiva, Windows al primo avvio mostra «Windows ha protetto il PC»: premi *Ulteriori informazioni* e poi *Esegui comunque*. Sul Mac, la prima volta il sistema blocca StarVoice: apri *Impostazioni di Sistema › Privacy e sicurezza* e, in fondo, premi *Apri comunque*.
 
 Per aiuto, domande e canzoni: il forum di [UltraStar Italia](https://ultrastar.altervista.org).
 

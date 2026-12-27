@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>StarVoice usa il microfono per riconoscere la tua voce e darti il punteggio. La voce non viene registrata.</string>
+  <string>StarVoice usa il microfono per riconoscere la tua voce e darti il punteggio. La voce resta sul tuo computer: viene registrata solo se attivi «Riascolta l'esibizione».</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>StarVoice usa la rete di casa solo se colleghi il telefono come microfono o giochi sulla TV.</string>
   <key>NSCameraUsageDescription</key>
   <string>StarVoice può mostrare la webcam mentre canti. Le immagini restano sul tuo computer.</string>
 </dict>

@@ -8,6 +8,7 @@
 - 🛒 Preparato il pacchetto per il **Microsoft Store** (`docs/STORE.md`, `strumenti/msix/`).
 
 ### Correzioni
+- Mac: il programma ha una firma «di base» (senza Apple), così sui Mac con processore Apple non compare più «l'app è danneggiata» ma l'avviso normale da sbloccare. Testi del permesso del microfono aggiornati e aggiunto quello per la rete di casa.
 - La costruzione automatica su GitHub non partiva (mancava il comando «tauri» in `package.json`).
 
 ## 0.6.0 — 25 dicembre 2026
