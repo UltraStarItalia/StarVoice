@@ -11,7 +11,7 @@
 	function errore(t) { var el = $('errore'); el.textContent = t; el.hidden = !t; if (t) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 	function mostraSolo(id) { ['installa', 'modulo', 'lavoro', 'fatto'].forEach(function (s) { $(s).hidden = s !== id; }); }
 	var AUDIO = ['mp3', 'm4a', 'ogg', 'opus', 'flac', 'wav', 'aac', 'wma', 'mp4', 'mkv', 'webm', 'mov', 'avi'];
-	var occupato = false;
+	var occupato = false, ascoltando = false;
 
 	/* ---------------- motore ---------------- */
 	function controllaMotore() {
@@ -72,6 +72,7 @@
 	function scegliFile(p) {
 		var est = (p.split('.').pop() || '').toLowerCase();
 		if (AUDIO.indexOf(est) < 0) { avviso('Questo file non sembra audio o video: ' + nomeDa(p)); return; }
+		if (file !== p) { $('testoVoce').value = ''; $('esitoVoce').textContent = ''; }
 		file = p; bip('scegli');
 		var nome = nomeDa(p).replace(/\.[^.]+$/, '');
 		$('nomeFile').textContent = '🎵 ' + nomeDa(p);
@@ -84,7 +85,9 @@
 	}
 	function controllaModulo() {
 		var ok = file && $('artista').value.trim() && $('titolo').value.trim();
-		$('crea').disabled = !ok;
+		$('crea').disabled = !ok || ascoltando;
+		$('ascoltaVoce').disabled = !ok && !ascoltando;
+		$('ascoltaVoce').textContent = ascoltando ? '✋ Ferma' : '👂 Ascolta la voce';
 		$('crea').setAttribute('data-aiuto', !file ? 'Prima scegli il file della canzone' : !ok ? 'Scrivi artista e titolo' : 'Ci vogliono alcuni minuti: puoi lasciare il programma a lavorare');
 	}
 	['artista', 'titolo'].forEach(function (id) { $(id).addEventListener('input', controllaModulo); });
@@ -122,13 +125,17 @@
 			.then(function () { clearTimeout(t); b.disabled = false; });
 	};
 	$('lingua').value = leggi('svCreaLingua', 'it');
+	$('lingua2').value = leggi('svCreaLingua2', '');
+	$('separazione').value = leggi('svCreaSeparazione', 'demucs');
 	$('modello').value = leggi('svCreaModello', 'large-v3-turbo');
 
 	/* ---------------- al lavoro ---------------- */
-	var PESI = { audio: [0, 3], voce: [3, 40], parole: [43, 40], note: [83, 12], scrivo: [95, 5] };
-	var NOMI = { audio: 'Preparo l\'audio…', voce: 'Separo la voce dalla musica…', parole: 'Riconosco le parole…', note: 'Misuro le note…', scrivo: 'Scrivo il .txt…' };
+	var PESI = { audio: [0, 3], voce: [3, 32], parole: [35, 30], allineo: [65, 15], note: [80, 15], scrivo: [95, 5] };
+	var NOMI = { audio: 'Preparo l\'audio…', voce: 'Separo la voce dalla musica…', parole: 'Riconosco le parole…', allineo: 'Metto le sillabe a tempo…', note: 'Trovo le note…', scrivo: 'Scrivo il .txt…' };
 	var CONSIGLI = [
 		'💡 Il testo giusto incollato prima rende le parole perfette e le righe ordinate.',
+		'💡 Ogni sillaba viene messa a tempo ascoltando la voce lettera per lettera.',
+		'💡 Per un duetto scrivi [P1] e [P2] nel testo prima delle righe di ciascun cantante.',
 		'💡 Nella cartella trovi anche la voce da sola e la base senza voce: StarVoice le usa per abbassare il cantante.',
 		'💡 Le note d\'oro vengono messe sulle note lunghe e ferme, di solito a fine frase.',
 		'💡 Nell\'editor premi Spazio per ascoltare una riga e le frecce per spostare le note.',
@@ -152,22 +159,85 @@
 	ascolta('crea-avanza', function (e) {
 		var v = e.payload;
 		if (!v || !v.fase || !PESI[v.fase]) return;
+		if (ascoltando) {
+			var quota = { audio: [0, 3], voce: [3, 57], parole: [60, 40] }[v.fase] || [0, 0];
+			var t = window.SV_T || function (x) { return x; };
+			$('esitoVoce').textContent = t(v.msg || NOMI[v.fase].replace('…', '')) + '… ' + Math.floor(quota[0] + quota[1] * (v.pct || 0) / 100) + '%';
+			return;
+		}
 		segnaFase($('fasiCrea'), v.fase);
 		$('cosaFa').textContent = v.msg ? v.msg + '…' : NOMI[v.fase];
 		disegnaPct(PESI[v.fase][0] + PESI[v.fase][1] * (v.pct || 0) / 100);
 	});
+	function richiesta(soloTesto) {
+		var dove = cartelle[parseInt($('dove').value, 10)] || cartelle[0];
+		if (!dove) { errore('Prima scegli una cartella delle canzoni (dal menu: Impostazioni › Cartelle).'); return null; }
+		scrivi('svCreaDove', dove); scrivi('svCreaLingua', $('lingua').value); scrivi('svCreaModello', $('modello').value);
+		scrivi('svCreaLingua2', $('lingua2').value); scrivi('svCreaSeparazione', $('separazione').value);
+		var destra = document.querySelector('input[name="quale"]:checked').value === 'dx';
+		return {
+			ingresso: file, uscita: dove, artista: $('artista').value.trim(), titolo: $('titolo').value.trim(), anno: $('anno').value.trim(),
+			lingua: $('lingua').value, modello: $('modello').value, testo: soloTesto ? $('testo').value : $(destra ? 'testoVoce' : 'testo').value,
+			copertina: copertina, lingua2: $('lingua2').value === $('lingua').value ? '' : $('lingua2').value,
+			separazione: $('separazione').value, solo_testo: !!soloTesto
+		};
+	}
+	/* "Ascolta la voce": separa la voce e scrive le parole sentite, da confrontare con il testo online */
+	$('ascoltaVoce').onclick = function () {
+		if (ascoltando) { invoke('motore_annulla'); return; }
+		if (this.disabled) return;
+		errore('');
+		var rich = richiesta(true);
+		if (!rich) return;
+		ascoltando = true; occupato = true; controllaModulo();
+		$('esitoVoce').textContent = 'Comincio…';
+		invoke('crea_canzone', { richiesta: rich }).then(function (r) {
+			ascoltando = false; occupato = false; controllaModulo(); bip('scegli');
+			$('testoVoce').value = r.testo || '';
+			$('esitoVoce').textContent = r.testo ? '✓ Fatto. Correggilo se serve, poi confronta i due testi.' : 'Non ho sentito parole.';
+			if (r.testo && !$('testo').value.trim()) document.querySelector('input[name="quale"][value="dx"]').checked = true;
+			if ($('testo').value.trim() && r.testo) confronta();
+		}, function (e) {
+			ascoltando = false; occupato = false; controllaModulo();
+			$('esitoVoce').textContent = '';
+			if (String(e) !== 'Annullato.') errore('Non sono riuscito ad ascoltare la voce.\n' + e); else avviso('Ascolto fermato.');
+		});
+	};
+	/* confronto parola per parola (la sequenza comune più lunga) */
+	function parole(t) {
+		return t.split(/\n/).filter(function (r) { return !/^\s*\[.*\]\s*$/.test(r); }).join(' ')
+			.replace(/^\s*(P1\s*\+\s*P2|P[123]|Tutti)\s*:/gim, ' ').split(/\s+/).filter(Boolean);
+	}
+	function chiave(w) { return w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w']/g, ''); }
+	function esc(t) { return t.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+	function confronta() {
+		var a = parole($('testo').value), b = parole($('testoVoce').value);
+		if (!a.length || !b.length) { $('esitoConfronto').textContent = 'Servono tutti e due i testi.'; $('confronto').hidden = true; return; }
+		a = a.slice(0, 1500); b = b.slice(0, 1500);
+		var ka = a.map(chiave), kb = b.map(chiave), n = a.length, m = b.length;
+		var L = []; for (var i = 0; i <= n; i++) L.push(new Uint16Array(m + 1));
+		for (i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--) L[i][j] = ka[i] === kb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+		var out = [], diversi = 0; i = 0; j = 0;
+		while (i < n || j < m) {
+			if (i < n && j < m && ka[i] === kb[j]) { out.push(esc(a[i])); i++; j++; }
+			else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { out.push('<mark class="solo-dx">' + esc(b[j]) + '</mark>'); j++; diversi++; }
+			else { out.push('<mark class="solo-sx">' + esc(a[i]) + '</mark>'); i++; diversi++; }
+		}
+		$('confronto').innerHTML = '<div class="legenda"><span><mark class="solo-sx">blu</mark> solo nel testo online</span><span><mark class="solo-dx">rosa</mark> solo in quello sentito</span></div>' + out.join(' ');
+		$('confronto').hidden = false;
+		var uguali = Math.round(100 * L[0][0] / Math.max(n, m));
+		var t = window.SV_T || function (x) { return x; };
+		$('esitoConfronto').textContent = diversi ? t('Testi uguali') + ': ' + uguali + '% · ' + t('Parole diverse') + ': ' + diversi : t('✓ I due testi sono uguali');
+	}
+	$('confronta').onclick = confronta;
+
 	$('crea').onclick = function () {
 		if (this.disabled) return;
 		errore('');
 		var vu = $('videoUrl').value.trim();
 		if (vu && !/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)[A-Za-z0-9_-]{11}/.test(vu) && !/^[A-Za-z0-9_-]{11}$/.test(vu)) { errore('Il link del video non sembra un video di YouTube: correggilo o lascia il campo vuoto.'); return; }
-		var dove = cartelle[parseInt($('dove').value, 10)] || cartelle[0];
-		if (!dove) { errore('Prima scegli una cartella delle canzoni (dal menu: Impostazioni › Cartelle).'); return; }
-		scrivi('svCreaDove', dove); scrivi('svCreaLingua', $('lingua').value); scrivi('svCreaModello', $('modello').value);
-		var rich = {
-			ingresso: file, uscita: dove, artista: $('artista').value.trim(), titolo: $('titolo').value.trim(), anno: $('anno').value.trim(),
-			lingua: $('lingua').value, modello: $('modello').value, testo: $('testo').value, copertina: copertina
-		};
+		var rich = richiesta(false);
+		if (!rich) return;
 		occupato = true; ultimoPct = 0; disegnaPct(0); inizio = performance.now();
 		mostraSolo('lavoro'); segnaFase($('fasiCrea'), 'audio'); $('consiglio').textContent = CONSIGLI[0];
 		clearInterval(timer); timer = setInterval(orologio, 1000); orologio();
@@ -187,6 +257,8 @@
 		var min = Math.floor(r.sec / 60), sec = r.sec % 60;
 		var n = [['📝', r.righe, 'righe'], ['🎵', r.note, 'note'], ['⭐', r.oro, 'note d\'oro'], ['🥁', String(r.bpm).replace('.', ','), 'BPM'], ['⏱️', min + ':' + ('0' + sec).slice(-2), 'minuti di lavoro']];
 		if (r.incerte) n.push(['⚠️', r.incerte, 'note da controllare']);
+		if (r.duetto) n.push(['👥', '2', 'voci (duetto)']);
+		if (r.metodo === 'aligner') n.push(['🎯', '✓', 'sillabe a tempo']);
 		$('numeri').innerHTML = n.map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('');
 		/* link YouTube facoltativo: scritto nel .txt come #VIDEOURL */
 		var url = $('videoUrl').value.trim();
@@ -196,7 +268,9 @@
 		$('apri').onclick = function () { invoke('apri_cartella', { percorso: r.cartella }); };
 	}
 	$('altra').onclick = function () {
-		file = ''; copertina = ''; $('artista').value = $('titolo').value = $('anno').value = $('testo').value = $('videoUrl').value = '';
+		file = ''; copertina = ''; $('artista').value = $('titolo').value = $('anno').value = $('testo').value = $('testoVoce').value = $('videoUrl').value = '';
+		$('esitoVoce').textContent = $('esitoConfronto').textContent = ''; $('confronto').hidden = true;
+		document.querySelector('input[name="quale"][value="sx"]').checked = true;
 		$('nomeFile').textContent = 'Trascina qui il file della canzone'; $('infoFile').textContent = 'oppure clicca per sceglierlo · mp3, m4a, ogg, flac, wav, mp4, mkv, webm';
 		$('caduta').classList.remove('scelto'); $('nomeCopertina').textContent = ''; controllaModulo(); mostraSolo('modulo');
 	};

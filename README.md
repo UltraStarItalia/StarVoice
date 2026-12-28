@@ -57,13 +57,30 @@ Per pubblicare una versione: crea un tag che inizia con `v` (per esempio `v0.6.2
 ## Com'è fatto
 - `ui/` — interfaccia (HTML, CSS, JavaScript), con le traduzioni in `ui/js/lingue.js` (si genera da `strumenti/traduzioni*.tsv` con `python3 strumenti/costruisci_lingue.py`).
 - `src-tauri/src/` — il cuore in Rust: ricerca e lettura dei .txt (`canzoni.rs`), riconoscimento della nota (`intonazione.rs`), microfoni e registrazione (`microfoni.rs`), telefono come microfono (`telefono.rs`), gioco sulla TV (`tv.rs`), video (`video.rs`), registro (`registro.rs`).
-- `motore/crea.py` — il motore di Crea canzone (vedi sotto).
+- `motore/` — il motore di Crea canzone (vedi sotto).
 - `docs/` — novità, formato dei file .txt (`FORMATO-TXT.md`), analisi di UltraStar Deluxe e cose da fare.
 
 Il codice è scritto da zero: da UltraStar Deluxe abbiamo preso solo le idee (vedi `docs/ANALISI-USDX.md`).
 
 ## Motore di Crea canzone
-`motore/crea.py` (Python): Demucs per separare la voce, faster-whisper per le parole con i tempi, YIN per le note, pyphen per le sillabe. StarVoice lo installa da solo con `uv` nella cartella dati del programma (Python 3.11, torch 2.5.1). Prova senza modelli: `python motore/crea.py --ingresso canzone.wav --uscita out --prova-parole parole.json --senza-separazione`.
+Python, nella cartella `motore/`:
+- `crea.py` — il percorso completo: voce, parole, sillabe a tempo, note, .txt (anche duetti e canzoni in due lingue);
+- `allinea.py` — mette ogni sillaba al momento giusto con l'**aligner di Tune Studio** (allineamento forzato CTC, Viterbi scritto qui);
+- `note.py` — intonazione con **FCPE** e note con **GAME** di openvpi;
+- `roformer.py` — separazione migliore facoltativa con **Mel-Band RoFormer**;
+- `sillabe.py` — sillabe con pyphen, più le regole dell'inglese cantato;
+- `modelli.py` — scarica e controlla i modelli.
+
+Separazione normale con Demucs, parole con faster-whisper. Se un modello manca si usa il metodo di prima (tempi di Whisper, intonazione YIN). StarVoice installa tutto da solo con `uv` nella cartella dati del programma (Python 3.11, torch 2.5.1, onnxruntime). Prova senza modelli: `python motore/crea.py --ingresso canzone.wav --uscita out --prova-parole parole.json --senza-separazione`.
+
+**Modelli e licenze** (non fanno parte del codice di StarVoice, vengono scaricati dall'installazione):
+- aligner di Tune Studio (MMS di Meta addestrato sul canto) — CC BY-NC 4.0, solo uso non commerciale — https://huggingface.co/tuneperfect/tunestudio-aligner
+- FCPE — MIT — https://huggingface.co/tuneperfect/fcpe-onnx
+- GAME di openvpi — CC BY-NC-SA 4.0, solo uso non commerciale — https://github.com/openvpi/GAME
+- Mel-Band RoFormer di Kimberley Jensen (ONNX di audiojs) — MIT — https://huggingface.co/audiojs/mel-roformer
+- Demucs (MIT) e Whisper (MIT)
+
+Idee prese da Ultrastar Creator Tool di Reto Küpfer (https://github.com/retotito/UltrastarCreatorTool) e da ctc-forced-aligner (il "jolly" prima di ogni parola); il codice di StarVoice è scritto da zero.
 
 ## Code signing policy
 I programmi per Windows vengono firmati con un certificato gratuito per i progetti open source: vedi la [Code signing policy](docs/CODE-SIGNING.md).

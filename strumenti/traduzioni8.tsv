@@ -1,0 +1,58 @@
+Per ascoltare la canzone, separare la voce e riconoscere parole e note, StarVoice usa dei programmi di intelligenza artificiale gratuiti (Demucs, Whisper, FCPE, GAME e l'aligner di Tune Studio). Li scarica	To listen to the song, separate the voice and recognise words and notes, StarVoice uses free artificial intelligence programs (Demucs, Whisper, FCPE, GAME and the Tune Studio aligner). It downloads them	Pour écouter la chanson, séparer la voix et reconnaître les paroles et les notes, StarVoice utilise des programmes d'intelligence artificielle gratuits (Demucs, Whisper, FCPE, GAME et l'aligneur de Tune Studio). Il les télécharge	Para escuchar la canción, separar la voz y reconocer palabras y notas, StarVoice usa programas de inteligencia artificial gratuitos (Demucs, Whisper, FCPE, GAME y el alineador de Tune Studio). Los descarga	Um das Lied zu hören, die Stimme zu trennen und Wörter und Noten zu erkennen, nutzt StarVoice kostenlose KI-Programme (Demucs, Whisper, FCPE, GAME und den Aligner von Tune Studio). Es lädt sie
+15–40 minuti	15–40 minutes	15 à 40 minutes	15–40 minutos	15–40 Minuten
+6 GB	6 GB	6 Go	6 GB	6 GB
+di spazio (circa 10 GB con la scheda video NVIDIA).	of space (about 10 GB with an NVIDIA graphics card).	d'espace (environ 10 Go avec une carte graphique NVIDIA).	de espacio (unos 10 GB con una tarjeta gráfica NVIDIA).	Speicherplatz (etwa 10 GB mit einer NVIDIA-Grafikkarte).
+Demucs, Whisper e ONNX	Demucs, Whisper and ONNX	Demucs, Whisper et ONNX	Demucs, Whisper y ONNX	Demucs, Whisper und ONNX
+Modelli per voce, parole, note e sillabe	Models for voice, words, notes and syllables	Modèles pour la voix, les paroles, les notes et les syllabes	Modelos para voz, palabras, notas y sílabas	Modelle für Stimme, Wörter, Noten und Silben
+Seconda lingua	Second language	Deuxième langue	Segundo idioma	Zweite Sprache
+— Nessuna —	— None —	— Aucune —	— Ninguno —	— Keine —
+Solo se la canzone è cantata in due lingue: ogni frase viene ascoltata e divisa in sillabe nella sua lingua	Only if the song is sung in two languages: each line is listened to and split into syllables in its own language	Seulement si la chanson est chantée en deux langues : chaque phrase est écoutée et découpée en syllabes dans sa langue	Solo si la canción se canta en dos idiomas: cada frase se escucha y se divide en sílabas en su idioma	Nur wenn das Lied in zwei Sprachen gesungen wird: Jede Zeile wird in ihrer Sprache gehört und in Silben geteilt
+Separazione della voce	Voice separation	Séparation de la voix	Separación de la voz	Stimmtrennung
+Normale (Demucs)	Normal (Demucs)	Normale (Demucs)	Normal (Demucs)	Normal (Demucs)
+Migliore, più lenta (RoFormer)	Better, slower (RoFormer)	Meilleure, plus lente (RoFormer)	Mejor, más lenta (RoFormer)	Besser, langsamer (RoFormer)
+La separazione migliore è molto più pulita quando le voci si sovrappongono o ci sono cori, ma ci mette 2-3 volte la durata della canzone. La prima volta scarica 464 MB.	The better separation is much cleaner when voices overlap or there are backing vocals, but it takes 2-3 times the length of the song. The first time it downloads 464 MB.	La meilleure séparation est bien plus propre quand les voix se superposent ou qu'il y a des chœurs, mais elle prend 2 à 3 fois la durée de la chanson. La première fois, elle télécharge 464 Mo.	La mejor separación es mucho más limpia cuando las voces se superponen o hay coros, pero tarda 2-3 veces la duración de la canción. La primera vez descarga 464 MB.	Die bessere Trennung ist viel sauberer, wenn sich Stimmen überlagern oder es Chöre gibt, dauert aber 2-3 Mal so lang wie das Lied. Beim ersten Mal lädt sie 464 MB herunter.
+Il testo della canzone	The song lyrics	Les paroles de la chanson	La letra de la canción	Der Liedtext
+StarVoice mette ogni sillaba del testo al momento giusto sulla voce e va a capo dove vai a capo tu. Le righe tra parentesi quadre, tipo [Ritornello], vengono saltate.	StarVoice puts every syllable of the lyrics at the right moment on the voice and starts a new line where you do. Lines in square brackets, like [Chorus], are skipped.	StarVoice place chaque syllabe des paroles au bon moment sur la voix et passe à la ligne là où tu le fais. Les lignes entre crochets, comme [Refrain], sont ignorées.	StarVoice coloca cada sílaba de la letra en el momento justo sobre la voz y cambia de línea donde tú lo haces. Las líneas entre corchetes, como [Estribillo], se omiten.	StarVoice setzt jede Silbe des Textes zum richtigen Zeitpunkt auf die Stimme und bricht die Zeile dort um, wo du es tust. Zeilen in eckigen Klammern wie [Refrain] werden übersprungen.
+Duetto:	Duet:	Duo :	Dúo:	Duett:
+scrivi	write	écris	escribe	schreib
+prima delle righe del primo cantante,	before the lines of the first singer,	avant les lignes du premier chanteur,	antes de las líneas del primer cantante,	vor die Zeilen des ersten Sängers,
+per il secondo e	for the second one and	pour le second et	para el segundo y	für den zweiten und
+per le righe cantate insieme (oppure	for the lines sung together (or	pour les lignes chantées ensemble (ou	para las líneas cantadas juntas (o	für die gemeinsam gesungenen Zeilen (oder
+all'inizio della riga).	at the start of the line).	au début de la ligne).	al principio de la línea).	am Zeilenanfang).
+Testo online o incollato	Lyrics from online or pasted	Paroles en ligne ou collées	Letra de internet o pegada	Text aus dem Internet oder eingefügt
+Testo sentito dalla voce	Lyrics heard in the voice	Paroles entendues dans la voix	Letra oída en la voz	In der Stimme gehörter Text
+Ascolta la voce	Listen to the voice	Écouter la voix	Escuchar la voz	Stimme anhören
+Usa questo testo	Use these lyrics	Utiliser ces paroles	Usar esta letra	Diesen Text verwenden
+Prima scegli il file della canzone. Separa la voce e scrive le parole che sente: ci vogliono alcuni minuti, poi la creazione è più veloce.	First choose the song file. It separates the voice and writes the words it hears: it takes a few minutes, then creating the song is faster.	Choisis d'abord le fichier de la chanson. Il sépare la voix et écrit les mots qu'il entend : cela prend quelques minutes, puis la création est plus rapide.	Primero elige el archivo de la canción. Separa la voz y escribe las palabras que oye: tarda unos minutos y luego la creación es más rápida.	Wähle zuerst die Lieddatei. Es trennt die Stimme und schreibt die gehörten Wörter auf: Das dauert ein paar Minuten, danach geht das Erstellen schneller.
+Premi «Ascolta la voce»: qui compaiono le parole che StarVoice sente cantare. Puoi correggerle.	Press «Listen to the voice»: the words StarVoice hears being sung appear here. You can correct them.	Appuie sur «Écouter la voix» : les mots que StarVoice entend chanter apparaissent ici. Tu peux les corriger.	Pulsa «Escuchar la voz»: aquí aparecen las palabras que StarVoice oye cantar. Puedes corregirlas.	Drücke «Stimme anhören»: Hier erscheinen die Wörter, die StarVoice singen hört. Du kannst sie korrigieren.
+Confronta i due testi	Compare the two lyrics	Comparer les deux paroles	Comparar las dos letras	Beide Texte vergleichen
+Mostra le parole diverse tra i due testi	Shows the words that differ between the two lyrics	Montre les mots différents entre les deux paroles	Muestra las palabras distintas entre las dos letras	Zeigt die unterschiedlichen Wörter der beiden Texte
+Servono tutti e due i testi.	Both lyrics are needed.	Il faut les deux paroles.	Hacen falta las dos letras.	Beide Texte werden benötigt.
+✓ I due testi sono uguali	✓ The two lyrics are the same	✓ Les deux paroles sont identiques	✓ Las dos letras son iguales	✓ Die beiden Texte sind gleich
+solo nel testo online	only in the online lyrics	seulement dans les paroles en ligne	solo en la letra de internet	nur im Internet-Text
+solo in quello sentito	only in the heard lyrics	seulement dans celles entendues	solo en la oída	nur im gehörten Text
+blu	blue	bleu	azul	blau
+rosa	pink	rose	rosa	rosa
+Comincio…	Starting…	Je commence…	Empiezo…	Ich fange an…
+✓ Fatto. Correggilo se serve, poi confronta i due testi.	✓ Done. Correct it if needed, then compare the two lyrics.	✓ Terminé. Corrige-le si besoin, puis compare les deux paroles.	✓ Hecho. Corrígela si hace falta y luego compara las dos letras.	✓ Fertig. Korrigiere ihn bei Bedarf und vergleiche dann beide Texte.
+Non ho sentito parole.	I didn't hear any words.	Je n'ai entendu aucun mot.	No he oído palabras.	Ich habe keine Wörter gehört.
+Non sono riuscito ad ascoltare la voce.	I couldn't listen to the voice.	Je n'ai pas réussi à écouter la voix.	No he podido escuchar la voz.	Ich konnte die Stimme nicht anhören.
+Metto le sillabe a tempo	Putting syllables in time	Je cale les syllabes	Pongo las sílabas a tiempo	Ich setze die Silben in den Takt
+Metto le sillabe a tempo…	Putting syllables in time…	Je cale les syllabes…	Pongo las sílabas a tiempo…	Ich setze die Silben in den Takt…
+Trovo le note	Finding the notes	Je trouve les notes	Busco las notas	Ich finde die Noten
+Trovo le note…	Finding the notes…	Je trouve les notes…	Busco las notas…	Ich finde die Noten…
+voci (duetto)	voices (duet)	voix (duo)	voces (dúo)	Stimmen (Duett)
+sillabe a tempo	syllables in time	syllabes calées	sílabas a tiempo	Silben im Takt
+💡 Ogni sillaba viene messa a tempo ascoltando la voce lettera per lettera.	💡 Every syllable is put in time by listening to the voice letter by letter.	💡 Chaque syllabe est calée en écoutant la voix lettre par lettre.	💡 Cada sílaba se pone a tiempo escuchando la voz letra por letra.	💡 Jede Silbe wird in den Takt gesetzt, indem die Stimme Buchstabe für Buchstabe angehört wird.
+💡 Per un duetto scrivi [P1] e [P2] nel testo prima delle righe di ciascun cantante.	💡 For a duet, write [P1] and [P2] in the lyrics before each singer's lines.	💡 Pour un duo, écris [P1] et [P2] dans les paroles avant les lignes de chaque chanteur.	💡 Para un dúo, escribe [P1] y [P2] en la letra antes de las líneas de cada cantante.	💡 Für ein Duett schreib [P1] und [P2] vor die Zeilen jedes Sängers.
+Testi uguali	Same text	Texte identique	Texto igual	Gleicher Text
+Parole diverse	Different words	Mots différents	Palabras distintas	Andere Wörter
+Separo la voce dalla musica	Separating the voice from the music	Je sépare la voix de la musique	Separo la voz de la música	Ich trenne die Stimme von der Musik
+Riconosco le parole	Recognising the words	Je reconnais les paroles	Reconozco las palabras	Ich erkenne die Wörter
+Preparo l'audio	Preparing the audio	Je prépare l'audio	Preparo el audio	Ich bereite das Audio vor
+Ascolto la voce	Listening to the voice	J'écoute la voix	Escucho la voz	Ich höre die Stimme
+Controllo la lingua di ogni frase	Checking the language of each line	Je vérifie la langue de chaque phrase	Compruebo el idioma de cada frase	Ich prüfe die Sprache jeder Zeile
+Voce già separata	Voice already separated	Voix déjà séparée	Voz ya separada	Stimme bereits getrennt
+Parole già riconosciute	Words already recognised	Paroles déjà reconnues	Palabras ya reconocidas	Wörter bereits erkannt
+Ferma	Stop	Arrêter	Detener	Stopp
+Ascolto fermato.	Listening stopped.	Écoute arrêtée.	Escucha detenida.	Anhören gestoppt.

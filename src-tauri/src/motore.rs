@@ -1,5 +1,6 @@
 //! Motore di "Crea canzone": installa (una volta sola, in una cartella di StarVoice) Python,
-//! Demucs e Whisper con `uv`, poi lancia `crea.py` e passa all'interfaccia l'avanzamento.
+//! Demucs, Whisper, onnxruntime e i modelli (aligner, FCPE, GAME) con `uv`, poi lancia `crea.py`
+//! e passa all'interfaccia l'avanzamento.
 //! Niente installazioni nel sistema: per togliere tutto basta cancellare la cartella del motore.
 
 use serde_json::{json, Value};
@@ -9,14 +10,30 @@ use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager};
 
-const CREA_PY: &str = include_str!("../../motore/crea.py");
-const VERSIONE_MOTORE: u32 = 1;
+/// I file Python del motore, scritti nella sua cartella a ogni installazione e a ogni canzone.
+const SCRIPT: [(&str, &str); 6] = [
+    ("crea.py", include_str!("../../motore/crea.py")),
+    ("sillabe.py", include_str!("../../motore/sillabe.py")),
+    ("allinea.py", include_str!("../../motore/allinea.py")),
+    ("note.py", include_str!("../../motore/note.py")),
+    ("roformer.py", include_str!("../../motore/roformer.py")),
+    ("modelli.py", include_str!("../../motore/modelli.py")),
+];
+/// 2: aligner delle sillabe, FCPE e GAME (onnxruntime e i loro modelli)
+const VERSIONE_MOTORE: u32 = 2;
 const MODELLO_PREDEFINITO: &str = "large-v3-turbo";
 
 static IN_CORSO: Mutex<Option<u32>> = Mutex::new(None);
 
 pub fn cartella(app: &AppHandle) -> PathBuf {
     app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("StarVoice")).join("motore")
+}
+
+fn scrivi_script(dir: &Path) -> Result<(), String> {
+    for (nome, testo) in SCRIPT {
+        std::fs::write(dir.join(nome), testo).map_err(|e| format!("non riesco a scrivere {nome}: {e}"))?;
+    }
+    Ok(())
 }
 
 fn python(dir: &Path) -> PathBuf {
@@ -63,6 +80,7 @@ pub fn stato(app: &AppHandle) -> Value {
         "daAggiornare": pronto.is_some() && !ok,
         "cartella": dir.to_string_lossy(),
         "gpu": pronto.as_ref().map(|p| p["gpu"].as_bool().unwrap_or(false)).unwrap_or(false),
+        "roformer": dir.join("modelli").join("audiojs__mel-roformer").join("mel-roformer.fp16.onnx").exists(),
         "mb": if dir.exists() { dimensione(&dir) / 1_048_576 } else { 0 },
     })
 }
@@ -158,12 +176,13 @@ fn installa_passi(app: &AppHandle, gpu: bool) -> Result<(), String> {
     // 4. il resto
     let mut c = Command::new(&uv);
     c.args(["pip", "install", "--python"]).arg(&py)
-        .args(["demucs==4.0.1", "faster-whisper==1.1.1", "pyphen==0.17.2", "soundfile==0.12.1", "imageio-ffmpeg==0.5.1", if cfg!(all(target_os = "macos", target_arch = "x86_64")) { "numpy<2" } else { "numpy<2.2" }]);
+        .args(["demucs==4.0.1", "faster-whisper==1.1.1", "pyphen==0.17.2", "soundfile==0.12.1", "imageio-ffmpeg==0.5.1", "num2words==0.5.14"])
+        .args(if intel_mac { ["numpy<2", "onnxruntime==1.19.2"] } else { ["numpy<2.2", "onnxruntime==1.20.1"] });
     ambiente(&mut c, &dir);
     esegui(app, "librerie", c)?;
 
     // 5. i modelli, così la prima canzone non aspetta
-    std::fs::write(dir.join("crea.py"), CREA_PY).map_err(|e| e.to_string())?;
+    scrivi_script(&dir)?;
     let mut c = Command::new(&py);
     c.args(["-c", "from demucs.pretrained import get_model; get_model('htdemucs'); print('Modello della voce pronto')"]);
     ambiente(&mut c, &dir);
@@ -172,6 +191,11 @@ fn installa_passi(app: &AppHandle, gpu: bool) -> Result<(), String> {
     c.args(["-c", &format!("from faster_whisper import download_model; download_model('{}', cache_dir=r'{}'); print('Modello delle parole pronto')", MODELLO_PREDEFINITO, dir.join("hf").display())]);
     ambiente(&mut c, &dir);
     esegui(app, "modelli", c)?;
+    // intonazione (FCPE), note (GAME) e sillabe a tempo (aligner): circa 1,7 GB
+    let mut c = Command::new(&py);
+    c.arg(dir.join("modelli.py")).arg("--cartella").arg(dir.join("modelli"));
+    ambiente(&mut c, &dir);
+    esegui(app, "modelli", c).map_err(|e| format!("Non riesco a scaricare i modelli delle note e delle sillabe. Controlla la connessione e riprova.\n{}", e))?;
 
     // 6. pulizia: la cache dei pacchetti non serve più
     let _ = std::fs::remove_dir_all(dir.join("cache"));
@@ -209,6 +233,15 @@ pub struct Richiesta {
     pub modello: String,
     pub testo: String,
     pub copertina: String,
+    /// seconda lingua della canzone (facoltativa)
+    #[serde(default)]
+    pub lingua2: String,
+    /// "demucs" (normale) o "roformer" (migliore, più lenta)
+    #[serde(default)]
+    pub separazione: String,
+    /// solo voce e parole: restituisce il testo sentito, per confrontarlo
+    #[serde(default)]
+    pub solo_testo: bool,
 }
 
 /// Crea la canzone. Blocca finché non ha finito: chiamarla da un thread a parte.
@@ -216,7 +249,7 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
     let dir = cartella(app);
     let py = python(&dir);
     if !py.exists() { return Err("Il motore non è installato.".into()); }
-    std::fs::write(dir.join("crea.py"), CREA_PY).map_err(|e| e.to_string())?;
+    scrivi_script(&dir)?;
     let gpu = stato(app)["gpu"].as_bool().unwrap_or(false);
     let mut file_testo = String::new();
     if !r.testo.trim().is_empty() {
@@ -228,9 +261,12 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
     c.arg(dir.join("crea.py"))
         .args(["--ingresso", &r.ingresso, "--uscita", &r.uscita, "--artista", &r.artista, "--titolo", &r.titolo, "--anno", &r.anno])
         .args(["--lingua", &r.lingua, "--modello", if r.modello.is_empty() { MODELLO_PREDEFINITO } else { &r.modello }])
-        .args(["--testo", &file_testo, "--copertina", &r.copertina])
-        .arg("--modelli").arg(dir.join("hf"));
+        .args(["--testo", &file_testo, "--copertina", &r.copertina, "--lingua2", &r.lingua2])
+        .args(["--separazione", if r.separazione == "roformer" { "roformer" } else { "demucs" }])
+        .arg("--modelli").arg(dir.join("hf"))
+        .arg("--cartella-ai").arg(dir.join("modelli"));
     if gpu { c.arg("--gpu"); }
+    if r.solo_testo { c.arg("--solo-testo"); }
     ambiente(&mut c, &dir);
     c.stdout(Stdio::piped()).stderr(Stdio::piped()).stdin(Stdio::null());
     let mut figlio: Child = c.spawn().map_err(|e| format!("non riesco ad avviare il motore: {}", e))?;
@@ -241,7 +277,7 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
     let mut errore: Option<String> = None;
     for riga in BufReader::new(figlio.stdout.take().unwrap()).lines().map_while(Result::ok) {
         if let Ok(v) = serde_json::from_str::<Value>(&riga) {
-            if v.get("fatto").is_some() { fine = Some(v.clone()); }
+            if v.get("fatto").is_some() || v.get("testo").is_some() { fine = Some(v.clone()); }
             if let Some(e) = v.get("errore").and_then(|e| e.as_str()) { errore = Some(e.to_string()); }
             let _ = app.emit("crea-avanza", v);
         }

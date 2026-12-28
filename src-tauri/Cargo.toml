@@ -1,6 +1,6 @@
 [package]
 name = "starvoice"
-version = "0.6.2"
+version = "0.7.0"
 description = "StarVoice - il karaoke di UltraStar Italia"
 authors = ["UltraStar Italia"]
 license = "GPL-3.0-or-later"

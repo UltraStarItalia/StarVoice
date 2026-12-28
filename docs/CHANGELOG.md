@@ -1,5 +1,22 @@
 # StarVoice — novità di ogni versione
 
+## 0.7.0 — 28 dicembre 2026
+
+### Novità in Crea canzone
+- 🎯 **Sillabe a tempo con l'aligner**: ogni sillaba del testo viene messa sulla voce ascoltandola lettera per lettera (modello di Tune Studio). Prima i tempi venivano da Whisper e le sillabe erano divise in parti uguali.
+- 🎵 **Note più giuste**: l'intonazione si misura con **FCPE**, una rete fatta per il canto, e le note si trovano con **GAME** di openvpi, riga per riga. Meno errori di ottava e meno note "ballerine"; i vocalizzi su una sillaba diventano due note con "~".
+- 👂 **Due testi affiancati**: a sinistra il testo online o incollato, a destra quello sentito dalla voce (pulsante «Ascolta la voce»). «Confronta i due testi» colora le parole diverse; scegli quale usare. La voce separata e le parole restano pronte, così poi la creazione è più veloce.
+- ✨ **Separazione migliore facoltativa** (Mel-Band RoFormer): molto più pulita con voci sovrapposte e cori, più lenta. Il modello (464 MB) si scarica la prima volta che la scegli.
+- 👥 **Duetti**: nel testo scrivi `[P1]` o `[P1: Nome]`, `[P2]` e `[Tutti]` prima delle righe (oppure `P1:` all'inizio della riga): il .txt esce già come duetto, con i nomi.
+- 🌍 **Canzoni in due lingue**: nuova scelta «Seconda lingua». Ogni frase viene riconosciuta nella sua lingua (Whisper altrimenti la traduceva) e divisa in sillabe con le regole giuste.
+- 🇬🇧 **Sillabe inglesi come si cantano**: la "e" muta non fa sillaba ("time", "love"), "-es" e "-ed" solo dopo certi suoni ("wish-es", "want-ed"), le parole corte si dividono ("ba-by", "o-ver"). In italiano la vocale iniziale si stacca ("a-mo-re").
+- 🔢 I numeri nel testo si leggono come si cantano ("12" → "dodici") per metterli a tempo.
+
+### Da sapere
+- Il motore va **aggiornato** (pulsante «Installa il motore»): riparte da dove era e scarica circa 1,7 GB di modelli nuovi.
+- L'aligner e GAME sono gratuiti **solo per uso non commerciale** (StarVoice è gratuito, quindi va bene). Licenze nel `README.md`.
+- Se un modello manca o non va, Crea canzone usa il metodo di prima, senza fermarsi.
+
 ## 0.6.2 — 27 dicembre 2026
 
 ### Correzioni

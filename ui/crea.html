@@ -20,10 +20,10 @@
 	<!-- 1. il motore non c'è ancora -->
 	<section id="installa" class="passo" hidden>
 		<h2>Prima serve il "motore" 🧠</h2>
-		<p>Per ascoltare la canzone, separare la voce e riconoscere parole e note, StarVoice usa dei programmi di intelligenza artificiale gratuiti (Demucs e Whisper). Li scarica <b>una volta sola</b> in una sua cartella: non tocca il resto del computer e si toglie con un clic.</p>
+		<p>Per ascoltare la canzone, separare la voce e riconoscere parole e note, StarVoice usa dei programmi di intelligenza artificiale gratuiti (Demucs, Whisper, FCPE, GAME e l'aligner di Tune Studio). Li scarica <b>una volta sola</b> in una sua cartella: non tocca il resto del computer e si toglie con un clic.</p>
 		<ul class="punti-elenco">
-			<li>⏱️ Ci vogliono <b>10–30 minuti</b>, a seconda della connessione.</li>
-			<li>💾 Servono circa <b>4 GB</b> di spazio (circa 8 GB con la scheda video NVIDIA).</li>
+			<li>⏱️ Ci vogliono <b>15–40 minuti</b>, a seconda della connessione.</li>
+			<li>💾 Servono circa <b>6 GB</b> di spazio (circa 10 GB con la scheda video NVIDIA).</li>
 			<li>🌐 Serve internet solo per installare. Dopo funziona anche senza.</li>
 		</ul>
 		<label class="spunta grande-spunta" id="rigaGpu" title="Con una scheda video NVIDIA recente la canzone si crea 5-10 volte più in fretta. Se non sai cosa hai, lascia spento."><input type="checkbox" id="gpu"> ⚡ Ho una scheda video NVIDIA (più veloce)</label>
@@ -33,8 +33,8 @@
 				<li data-f="uv">Programma di installazione</li>
 				<li data-f="python">Python</li>
 				<li data-f="torch">PyTorch (la parte più grande)</li>
-				<li data-f="librerie">Demucs e Whisper</li>
-				<li data-f="modelli">Modelli per voce e parole</li>
+				<li data-f="librerie">Demucs, Whisper e ONNX</li>
+				<li data-f="modelli">Modelli per voce, parole, note e sillabe</li>
 			</ol>
 			<pre class="registro" id="registro"></pre>
 			<button id="annullaInstalla" title="Ferma l'installazione. Potrai riprenderla dopo.">Annulla</button>
@@ -57,6 +57,15 @@
 				<select id="lingua" title="Se la scegli tu il riconoscimento delle parole è più preciso">
 					<option value="">🔎 Riconosci da solo</option><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 Inglese</option><option value="es">🇪🇸 Spagnolo</option><option value="fr">🇫🇷 Francese</option><option value="de">🇩🇪 Tedesco</option><option value="pt">🇵🇹 Portoghese</option><option value="nl">🇳🇱 Olandese</option><option value="pl">🇵🇱 Polacco</option><option value="ro">🇷🇴 Rumeno</option>
 				</select></label>
+			<label>Seconda lingua
+				<select id="lingua2" title="Solo se la canzone è cantata in due lingue: ogni frase viene ascoltata e divisa in sillabe nella sua lingua">
+					<option value="">— Nessuna —</option><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 Inglese</option><option value="es">🇪🇸 Spagnolo</option><option value="fr">🇫🇷 Francese</option><option value="de">🇩🇪 Tedesco</option><option value="pt">🇵🇹 Portoghese</option><option value="nl">🇳🇱 Olandese</option><option value="pl">🇵🇱 Polacco</option><option value="ro">🇷🇴 Rumeno</option>
+				</select></label>
+			<label>Separazione della voce
+				<select id="separazione" title="La separazione migliore è molto più pulita quando le voci si sovrappongono o ci sono cori, ma ci mette 2-3 volte la durata della canzone. La prima volta scarica 464 MB.">
+					<option value="demucs" selected>⚡ Normale (Demucs)</option>
+					<option value="roformer">✨ Migliore, più lenta (RoFormer)</option>
+				</select></label>
 			<label>Precisione
 				<select id="modello" title="Più precisione = più tempo. &quot;Consigliata&quot; va bene quasi sempre.">
 					<option value="small">🐇 Veloce (parole meno precise)</option>
@@ -66,10 +75,25 @@
 			<label>Dove salvarla<select id="dove" title="La canzone finisce in una nuova cartella &quot;Artista - Titolo&quot; qui dentro"></select></label>
 		</div>
 		<details class="testo-giusto" id="dettTesto">
-			<summary title="Facoltativo ma consigliato: le parole saranno giuste e le righe andranno a capo dove le hai scritte">📝 Ho il testo giusto della canzone <small>(consigliato)</small></summary>
-			<p class="aiuto">Incolla il testo: StarVoice prende i tempi dalla voce e le parole da qui, e va a capo dove vai a capo tu. Le righe tra parentesi quadre, tipo [Ritornello], vengono saltate.</p>
-			<div class="azioni-sx stretto"><button id="cercaTesto" type="button" title="Cerca il testo per artista e titolo nell'archivio gratuito LRCLIB (serve internet)">🔎 Cerca il testo online</button><span id="esitoTesto" class="aiuto"></span></div>
-			<textarea id="testo" rows="9" placeholder="Prima riga del testo&#10;Seconda riga…"></textarea>
+			<summary title="Facoltativo ma consigliato: le parole saranno giuste e le righe andranno a capo dove le hai scritte">📝 Il testo della canzone <small>(consigliato)</small></summary>
+			<p class="aiuto">StarVoice mette ogni sillaba del testo al momento giusto sulla voce e va a capo dove vai a capo tu. Le righe tra parentesi quadre, tipo [Ritornello], vengono saltate.<br>
+			👥 <b>Duetto:</b> scrivi <code class="no-traduci">[P1]</code> o <code class="no-traduci">[P1: Nome]</code> prima delle righe del primo cantante, <code class="no-traduci">[P2]</code> per il secondo e <code class="no-traduci">[Tutti]</code> per le righe cantate insieme (oppure <code class="no-traduci">P1:</code> all'inizio della riga).</p>
+			<div class="due-testi">
+				<div class="colonna-testo">
+					<div class="titolo-testo">🌐 Testo online o incollato</div>
+					<div class="azioni-sx stretto"><button id="cercaTesto" type="button" title="Cerca il testo per artista e titolo nell'archivio gratuito LRCLIB (serve internet)">🔎 Cerca il testo online</button><span id="esitoTesto" class="aiuto"></span></div>
+					<textarea id="testo" rows="10" placeholder="Prima riga del testo&#10;Seconda riga…"></textarea>
+					<label class="spunta"><input type="radio" name="quale" value="sx" checked> Usa questo testo</label>
+				</div>
+				<div class="colonna-testo">
+					<div class="titolo-testo">👂 Testo sentito dalla voce</div>
+					<div class="azioni-sx stretto"><button id="ascoltaVoce" type="button" disabled title="Prima scegli il file della canzone. Separa la voce e scrive le parole che sente: ci vogliono alcuni minuti, poi la creazione è più veloce.">👂 Ascolta la voce</button><span id="esitoVoce" class="aiuto"></span></div>
+					<textarea id="testoVoce" rows="10" placeholder="Premi «Ascolta la voce»: qui compaiono le parole che StarVoice sente cantare. Puoi correggerle."></textarea>
+					<label class="spunta"><input type="radio" name="quale" value="dx"> Usa questo testo</label>
+				</div>
+			</div>
+			<div class="azioni-sx stretto"><button id="confronta" type="button" title="Mostra le parole diverse tra i due testi">🔍 Confronta i due testi</button><span id="esitoConfronto" class="aiuto"></span></div>
+			<div id="confronto" class="confronto" hidden></div>
 		</details>
 		<div class="riga-copertina">
 			<button id="sceltaCopertina" title="Un'immagine jpg o png da mostrare nella libreria">🖼️ Copertina (facoltativa)</button>
@@ -87,7 +111,8 @@
 				<li data-f="audio">Preparo l'audio</li>
 				<li data-f="voce">Separo la voce dalla musica</li>
 				<li data-f="parole">Riconosco le parole</li>
-				<li data-f="note">Misuro le note e divido le sillabe</li>
+				<li data-f="allineo">Metto le sillabe a tempo</li>
+				<li data-f="note">Trovo le note</li>
 				<li data-f="scrivo">Scrivo il .txt</li>
 			</ol>
 			<p class="aiuto" id="tempo"></p>

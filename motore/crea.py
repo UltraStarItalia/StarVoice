@@ -2,14 +2,16 @@
 """StarVoice - Crea canzone.
 
 Da un file audio (o video) a una canzone UltraStar (.txt) già a tempo:
-1. separa la voce dalla musica (Demucs)
-2. riconosce le parole e quando vengono dette (Whisper, versione faster-whisper)
-3. misura le note della voce (YIN, scritto qui)
-4. divide le parole in sillabe, calcola BPM e GAP, sceglie le note d'oro e il ritornello
-5. scrive il .txt con voce e base separate
+1. separa la voce dalla musica (Demucs, oppure Mel-Band RoFormer se si sceglie la separazione migliore)
+2. riconosce le parole (Whisper, versione faster-whisper), anche in due lingue
+3. mette ogni sillaba del testo al momento giusto (aligner di Tune Studio, vedi allinea.py)
+4. misura l'intonazione (FCPE) e trova le note (GAME), vedi note.py
+5. divide le parole in sillabe (sillabe.py), calcola BPM e GAP, sceglie le note d'oro e il ritornello
+6. scrive il .txt con voce e base separate, anche come duetto
 
+Se un modello manca, usa il metodo di prima (tempi di Whisper, intonazione con YIN).
 Scrive su stdout una riga JSON per ogni passo, che StarVoice mostra come barra di avanzamento.
-Codice scritto da zero per StarVoice (idee simili a UltraSinger, licenza MIT).
+Codice scritto da zero per StarVoice.
 """
 import argparse
 import difflib
@@ -25,7 +27,11 @@ import unicodedata
 
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sillabe import sillabe  # noqa: E402
+
 T0 = time.time()
+
 
 
 def avanza(fase, pct, msg=''):
@@ -75,6 +81,14 @@ def ha_video(ff, percorso):
 
 
 # ------------------------------------------------------------------ intonazione (YIN)
+def leggi_stereo(ff, percorso, sr=44100):
+    r = subprocess.run([ff, '-v', 'error', '-i', percorso, '-ac', '2', '-ar', str(sr), '-f', 'f32le', '-'],
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, **senza_finestra())
+    if r.returncode != 0:
+        errore('Non riesco a leggere ' + os.path.basename(percorso) + ': ' + r.stderr.decode('utf-8', 'replace')[-300:])
+    return np.frombuffer(r.stdout, dtype=np.float32).reshape(-1, 2).T.copy()
+
+
 def yin(x, sr=16000, finestra=1024, passo=160, fmin=70.0, fmax=1000.0, soglia=0.15):
     """Ritorna (midi per frame o 0, volume per frame). Un frame ogni 10 ms."""
     n = 1 + max(0, (len(x) - finestra) // passo)
@@ -178,41 +192,8 @@ def stima_bpm(x, sr=22050):
     return float(migliore)
 
 
-# ------------------------------------------------------------------ testo
-LINGUE_SILLABE = {'it': 'it_IT', 'en': 'en_US', 'es': 'es', 'fr': 'fr', 'de': 'de_DE', 'pt': 'pt_PT', 'nl': 'nl_NL',
-                  'pl': 'pl_PL', 'ro': 'ro_RO', 'sv': 'sv', 'hu': 'hu_HU', 'cs': 'cs_CZ', 'da': 'da_DK', 'ru': 'ru_RU', 'hr': 'hr_HR'}
 NOMI_LINGUE = {'it': 'Italian', 'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'pt': 'Portuguese', 'nl': 'Dutch',
                'pl': 'Polish', 'ro': 'Romanian', 'sv': 'Swedish', 'ru': 'Russian', 'ja': 'Japanese', 'ko': 'Korean', 'hu': 'Hungarian'}
-
-
-def sillabatore(lingua):
-    try:
-        import pyphen
-        return pyphen.Pyphen(lang=LINGUE_SILLABE.get(lingua, 'en_US'))
-    except Exception:
-        return None
-
-
-VOCALI = 'aeiouyàèéìíòóùúäöüâêîôûæœ'
-
-
-def sillabe(parola, syl):
-    """'sottovoce' -> ['sot','to','vo','ce'] (punteggiatura attaccata all'ultima)."""
-    m = re.match(r'^(\W*)(.*?)(\W*)$', parola, re.U)
-    pre, corpo, post = m.group(1), m.group(2), m.group(3)
-    if not corpo:
-        return [parola]
-    parti = None
-    if syl and len(corpo) > 3:
-        parti = syl.inserted(corpo, hyphen='\x00').split('\x00')
-    if not parti or len(parti) == 1:
-        # di riserva: una sillaba per gruppo di vocali
-        parti = re.findall(r'[^' + VOCALI + r']*[' + VOCALI + r']+(?:[^' + VOCALI + r']*$)?', corpo, re.I) or [corpo]
-        if ''.join(parti) != corpo:
-            parti = [corpo]
-    parti[0] = pre + parti[0]
-    parti[-1] = parti[-1] + post
-    return parti
 
 
 def normalizza(p):
@@ -220,33 +201,81 @@ def normalizza(p):
     return re.sub(r'[^\w]', '', ''.join(c for c in p if not unicodedata.combining(c)))
 
 
-def allinea_testo(parole_w, testo):
-    """Il testo scritto dall'utente comanda: prende i tempi da Whisper e le parole (e gli a capo) dal testo."""
-    righe = [r.strip() for r in testo.splitlines() if r.strip() and not re.match(r'^\[.*\]$', r.strip())]
-    giuste = []
-    for i, r in enumerate(righe):
-        for j, p in enumerate(r.split()):
-            giuste.append({'w': p, 'fine_riga': j == len(r.split()) - 1, 'riga': i})
-    if not giuste or not parole_w:
-        return None
+# ------------------------------------------------------------------ il testo e chi canta
+_CHI = {'p1': '1', '1': '1', 'p2': '2', '2': '2', 'p3': 'tutti', 'p1+p2': 'tutti', 'p1 + p2': 'tutti', 'p1&p2': 'tutti',
+        'tutti': 'tutti', 'entrambi': 'tutti', 'insieme': 'tutti', 'both': 'tutti', 'all': 'tutti'}
+
+
+def leggi_testo(testo):
+    """Le righe del testo con chi le canta. Per i duetti:
+    una riga "[P1]" (o "[P1: Nome]"), "[P2]", "[Tutti]" vale per le righe che seguono;
+    oppure "P1: parole..." all'inizio della riga. Le altre righe tra parentesi quadre ([Ritornello]) si saltano.
+    Ritorna (righe, nomi) con righe = [{'testo', 'chi'}] e nomi = {'1': 'Nome', '2': 'Nome'}."""
+    righe, nomi, chi = [], {}, 'tutti'
+    for r in testo.splitlines():
+        r = r.strip()
+        if not r:
+            continue
+        m = re.match(r'^\[\s*([^\]:]+?)\s*(?::\s*([^\]]*))?\]$', r)
+        if m:
+            k = m.group(1).strip().lower()
+            if k in _CHI:
+                chi = _CHI[k]
+                if m.group(2) and chi in ('1', '2'):
+                    nomi[chi] = m.group(2).strip()
+            continue
+        m = re.match(r'^(P1\s*\+\s*P2|P[123]|Tutti)\s*:\s*(.+)$', r, re.I)
+        riga_chi = chi
+        if m:
+            riga_chi = _CHI.get(re.sub(r'\s+', '', m.group(1).lower()).replace('p1+p2', 'p1+p2'), 'tutti')
+            r = m.group(2).strip()
+        if r:
+            righe.append({'testo': r, 'chi': riga_chi})
+    return righe, nomi
+
+
+def righe_da_parole(parole):
+    """Il testo sentito da Whisper diviso in righe alle pause (per chi non ha il testo)."""
+    righe, att = [], []
+    for i, p in enumerate(parole):
+        att.append(p)
+        dopo = parole[i + 1] if i + 1 < len(parole) else None
+        lung = p['e'] - att[0]['s']
+        if dopo is None or dopo['s'] - p['e'] > 0.7 or (lung > 4.2 and dopo['s'] - p['e'] > 0.25) or lung > 7 or len(att) >= 10:
+            righe.append(att)
+            att = []
+    out = []
+    for r in righe:
+        t = ' '.join(p['w'] for p in r)
+        out.append(t[:1].upper() + t[1:])
+    return out
+
+
+def tempi_da_whisper(parole_w, parole_t):
+    """Per ogni parola del testo: (inizio, fine, lingua) presi dalle parole sentite da Whisper che le corrispondono.
+    Le parole che Whisper non ha sentito vanno negli spazi vuoti tra le vicine."""
+    if not parole_t:
+        return []
     a = [normalizza(p['w']) for p in parole_w]
-    b = [normalizza(p['w']) for p in giuste]
-    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
-    out = [None] * len(giuste)
-    for tag, i1, i2, j1, j2 in sm.get_opcodes():
-        if tag == 'equal':
-            for k in range(j2 - j1):
-                out[j1 + k] = (parole_w[i1 + k]['s'], parole_w[i1 + k]['e'])
-        elif tag == 'replace' or (tag == 'delete'):
-            if tag == 'delete':
-                continue
-            s, e = parole_w[i1]['s'], parole_w[i2 - 1]['e']
-            lun = [max(1, len(b[j])) for j in range(j1, j2)]
-            tot, acc = sum(lun), 0
-            for k, j in enumerate(range(j1, j2)):
-                out[j] = (s + (e - s) * acc / tot, s + (e - s) * (acc + lun[k]) / tot)
-                acc += lun[k]
-    # parole del testo che Whisper non ha sentito: le metto negli spazi vuoti tra le vicine
+    b = [normalizza(p) for p in parole_t]
+    out = [None] * len(parole_t)
+    lingua = [None] * len(parole_t)
+    if parole_w:
+        sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag == 'equal':
+                for k in range(j2 - j1):
+                    w = parole_w[i1 + k]
+                    out[j1 + k] = (w['s'], w['e'])
+                    lingua[j1 + k] = w.get('lingua')
+            elif tag == 'replace':
+                s, e = parole_w[i1]['s'], parole_w[i2 - 1]['e']
+                lun = [max(1, len(b[j])) for j in range(j1, j2)]
+                tot, acc = sum(lun), 0
+                for k, j in enumerate(range(j1, j2)):
+                    out[j] = (s + (e - s) * acc / tot, s + (e - s) * (acc + lun[k]) / tot)
+                    lingua[j] = parole_w[min(i2 - 1, i1 + k)].get('lingua')
+                    acc += lun[k]
     for j in range(len(out)):
         if out[j] is None:
             k0 = j
@@ -258,18 +287,62 @@ def allinea_testo(parole_w, testo):
                 dopo = prima + 0.12 * (k0 - j)
             passo = (dopo - prima) / (k0 - j)
             for q in range(j, k0):
-                out[q] = (prima + passo * (q - j), prima + passo * (q - j + 0.9))
-    risultato = []
-    for g, t in zip(giuste, out):
-        risultato.append({'w': g['w'], 's': t[0], 'e': max(t[1], t[0] + 0.08), 'fine_riga': g['fine_riga'], 'p': 1.0})
-    return risultato
+                out[q] = (max(0.0, prima + passo * (q - j)), max(0.0, prima + passo * (q - j + 0.9)))
+    return [(s, max(e, s + 0.08), l) for (s, e), l in zip(out, lingua)]
+
+
+def prepara_righe(righe_t, parole_w, lingua, lingua2):
+    """Le righe del testo pronte per l'allineamento: parole, sillabe nella lingua della riga, tempi di riserva."""
+    tutte = [w for r in righe_t for w in r['testo'].split()]
+    tempi = tempi_da_whisper(parole_w, tutte)
+    righe, k = [], 0
+    for r in righe_t:
+        ws = r['testo'].split()
+        tt = tempi[k:k + len(ws)]
+        k += len(ws)
+        lr = lingua
+        if lingua2:
+            voti = [t[2] for t in tt if t[2]]
+            if voti:
+                lr = max(set(voti), key=voti.count)
+        parole = []
+        for w, t in zip(ws, tt):
+            parole.append({'w': w, 'sillabe': sillabe(w, lr), 's': t[0], 'e': t[1]})
+        if parole:
+            righe.append({'chi': r['chi'], 'lingua': lr, 'parole': parole})
+    return righe
 
 
 # ------------------------------------------------------------------ dal canto alle note
-def costruisci(parole, midi, vol, bpm, lingua, durata_s, usa_righe_testo=False):
-    syl = sillabatore(lingua)
+def tempi_sillabe_di_riserva(p, m_lisce, vol, fps=100.0):
+    """Senza aligner: le sillabe in parti proporzionali alla lunghezza, spostate dove cambia la nota."""
+    s, e = p['s'], p['e']
+    parti = p['sillabe']
+    n = len(parti)
+    frame = lambda x: int(max(0, min(len(m_lisce) - 1, x * fps)))
+    pesi = np.array([max(1, len(re.sub(r'\W', '', x))) for x in parti], dtype=float)
+    conf = [s] + list(s + (e - s) * np.cumsum(pesi)[:-1] / pesi.sum()) + [e]
+    for i in range(1, n):
+        raggio = 0.35 * (e - s) / n
+        f0, f1 = frame(conf[i] - raggio), frame(conf[i] + raggio)
+        if f1 - f0 > 3:
+            seg = m_lisce[f0:f1 + 1]
+            d = np.abs(np.diff(seg)) * (seg[1:] > 0) * (seg[:-1] > 0)
+            if d.max() >= 0.8:
+                conf[i] = (f0 + int(np.argmax(d)) + 1) / fps
+            else:
+                v = vol[f0:f1 + 1]
+                if len(v) and v.min() < 0.5 * v.mean():
+                    conf[i] = (f0 + int(np.argmin(v))) / fps
+    return [(conf[i], conf[i + 1]) for i in range(n)]
+
+
+def costruisci(righe_in, midi, vol, bpm, altezze_game=None):
+    """righe_in: [{'chi', 'parole': [{'w', 'sillabe', 's', 'e', 'tempi' (facoltativo)}]}].
+    altezze_game: {(riga, parola, sillaba): (altezza, seconda altezza, quando)} se GAME ha trovato le note."""
+    prima = next(p for r in righe_in for p in r['parole'])
     msb = 60000.0 / (bpm * 4)          # millisecondi per battuta UltraStar
-    gap = int(round(parole[0]['s'] * 1000))
+    gap = int(round(max(0.0, (prima['tempi'][0][0] if prima.get('tempi') else prima['s'])) * 1000))
     fps = 100.0
     beat = lambda s: int(round((s * 1000 - gap) / msb))
     m_lisce = mediana_mobile(midi, 7)
@@ -284,49 +357,44 @@ def costruisci(parole, midi, vol, bpm, lingua, durata_s, usa_righe_testo=False):
             return None, 0.0, 0.0
         return float(np.median(voc)), float(np.std(voc)), len(voc) / max(1, len(seg))
 
-    note = []   # {b, l, t(midi), testo, oro, riga, stab}
-    for k, p in enumerate(parole):
-        s, e = p['s'], p['e']
-        if k + 1 < len(parole):
-            e = min(e, parole[k + 1]['s'] - 0.02)
-        e = max(e, s + 0.06)
-        parti = sillabe(p['w'].strip(), syl)
-        n = len(parti)
-        # confini delle sillabe: in parti proporzionali alla lunghezza, spostati dove cambia la nota
-        pesi = np.array([max(1, len(re.sub(r'\W', '', x))) for x in parti], dtype=float)
-        conf = [s] + list(s + (e - s) * np.cumsum(pesi)[:-1] / pesi.sum()) + [e]
-        for i in range(1, n):
-            raggio = 0.35 * (e - s) / n
-            f0, f1 = frame(conf[i] - raggio), frame(conf[i] + raggio)
-            if f1 - f0 > 3:
-                seg = m_lisce[f0:f1 + 1]
-                d = np.abs(np.diff(seg)) * (seg[1:] > 0) * (seg[:-1] > 0)
-                if d.max() >= 0.8:
-                    conf[i] = (f0 + int(np.argmax(d)) + 1) / fps
-                else:
-                    v = vol[f0:f1 + 1]
-                    if len(v) and v.min() < 0.5 * v.mean():
-                        conf[i] = (f0 + int(np.argmin(v))) / fps
-        for i in range(n):
-            a, b = conf[i], conf[i + 1]
-            t, dev, voc = tono(a, b)
-            testo = parti[i] + (' ' if i == n - 1 else '')
-            note.append({'s': a, 'e': b, 't': t, 'dev': dev, 'voc': voc, 'testo': testo, 'fine_parola': i == n - 1,
-                         'fine_riga': p.get('fine_riga', False) and i == n - 1, 'parola': k})
-            # vocalizzo: la sillaba lunga cambia nota verso la fine -> nota in più con "~"
-            if b - a > 0.6 and t is not None:
-                coda_t, _, cv = tono(a + (b - a) * 0.55, b)
-                testa_t, _, _ = tono(a, a + (b - a) * 0.45)
-                if coda_t is not None and testa_t is not None and abs(coda_t - testa_t) >= 1.6 and cv > 0.6:
-                    ultima = note[-1]
-                    meta = a + (b - a) * 0.5
-                    ultima['e'], ultima['t'] = meta, testa_t
-                    ultima['testo'], resto = ultima['testo'].rstrip(), ultima['testo'][len(ultima['testo'].rstrip()):]
-                    note.append({'s': meta, 'e': b, 't': coda_t, 'dev': 0.5, 'voc': cv, 'testo': '~' + resto,
-                                 'fine_parola': ultima['fine_parola'], 'fine_riga': ultima['fine_riga'], 'parola': k})
-                    ultima['fine_parola'] = ultima['fine_riga'] = False
+    righe = []
+    n_parola = 0
+    for ir, r in enumerate(righe_in):
+        riga = []
+        for ip, p in enumerate(r['parole']):
+            tempi = p.get('tempi') or tempi_sillabe_di_riserva(p, m_lisce, vol)
+            n = len(p['sillabe'])
+            for i, (a, b) in enumerate(tempi):
+                t, dev, voc = tono(a, b)
+                g = (altezze_game or {}).get((ir, ip, i))
+                if g and g[0] is not None:
+                    t = g[0]
+                    voc = max(voc, 0.8)
+                testo = p['sillabe'][i] + (' ' if i == n - 1 else '')
+                x = {'s': a, 'e': b, 't': t, 'dev': dev, 'voc': voc, 'testo': testo, 'fine_parola': i == n - 1, 'parola': n_parola}
+                riga.append(x)
+                # vocalizzo: la sillaba lunga cambia nota verso la fine -> nota in più con "~"
+                if g and g[1] is not None and g[2] and a + 0.1 < g[2] < b - 0.1:
+                    x['e'], resto = g[2], ''
+                    x['testo'], resto = x['testo'].rstrip(), x['testo'][len(x['testo'].rstrip()):]
+                    riga.append({'s': g[2], 'e': b, 't': g[1], 'dev': 0.5, 'voc': 0.8, 'testo': '~' + resto,
+                                 'fine_parola': x['fine_parola'], 'parola': n_parola})
+                    x['fine_parola'] = False
+                elif not g and b - a > 0.6 and t is not None:
+                    coda_t, _, cv = tono(a + (b - a) * 0.55, b)
+                    testa_t, _, _ = tono(a, a + (b - a) * 0.45)
+                    if coda_t is not None and testa_t is not None and abs(coda_t - testa_t) >= 1.6 and cv > 0.6:
+                        meta = a + (b - a) * 0.5
+                        x['e'], x['t'] = meta, testa_t
+                        x['testo'], resto = x['testo'].rstrip(), x['testo'][len(x['testo'].rstrip()):]
+                        riga.append({'s': meta, 'e': b, 't': coda_t, 'dev': 0.5, 'voc': cv, 'testo': '~' + resto,
+                                     'fine_parola': x['fine_parola'], 'parola': n_parola})
+                        x['fine_parola'] = False
+            n_parola += 1
+        if riga:
+            righe.append({'chi': r.get('chi', 'tutti'), 'note': riga})
 
-    # note senza intonazione: prendono quella delle vicine
+    note = [x for r in righe for x in r['note']]
     noti = [x['t'] for x in note if x['t'] is not None]
     if not noti:
         errore('Non ho sentito una voce intonata: controlla che il file abbia il cantato.')
@@ -356,36 +424,16 @@ def costruisci(parole, midi, vol, bpm, lingua, durata_s, usa_righe_testo=False):
             x['b'] = p['b'] + 1
         if p['b'] + p['l'] > x['b']:
             p['l'] = max(1, x['b'] - p['b'])
-        if p['b'] + p['l'] == x['b'] and p['l'] > 2 and not p['testo'].startswith('~'):
+        if p['b'] + p['l'] == x['b'] and p['l'] > 2 and not x['testo'].startswith('~') and not p['testo'].startswith('~'):
             p['l'] -= 1   # un attimo di respiro tra le sillabe, come nei .txt fatti a mano
-
-    # righe
-    righe, att = [], []
-    for i, x in enumerate(note):
-        att.append(x)
-        if i == len(note) - 1:
-            break
-        nx = note[i + 1]
-        pausa = nx['s'] - x['e']
-        lung = x['e'] - att[0]['s']
-        parole_riga = len({y['parola'] for y in att})
-        if usa_righe_testo:
-            spezza = x['fine_riga']
-        else:
-            spezza = x['fine_parola'] and (pausa > 0.55 or (lung > 4.2 and pausa > 0.12) or lung > 7 or parole_riga >= 10)
-        if spezza:
-            righe.append(att)
-            att = []
-    if att:
-        righe.append(att)
 
     # note d'oro: lunghe, ferme e ben intonate (circa 1 su 14), meglio se a fine riga
     candidate = []
     for r in righe:
-        for j, x in enumerate(r):
+        for j, x in enumerate(r['note']):
             dur = x['e'] - x['s']
             if x['l'] >= 3 and dur >= 0.35 and not x.get('incerta'):
-                punti = dur * (1.0 / (1.0 + x['dev'])) * x['voc'] * (1.35 if j == len(r) - 1 else 1.0)
+                punti = dur * (1.0 / (1.0 + x['dev'])) * x['voc'] * (1.35 if j == len(r['note']) - 1 else 1.0)
                 candidate.append((punti, id(x)))
     candidate.sort(reverse=True)
     quante = max(1, int(round(len(note) / 14.0))) if candidate else 0
@@ -397,7 +445,7 @@ def costruisci(parole, midi, vol, bpm, lingua, durata_s, usa_righe_testo=False):
 
 def trova_ritornello(righe, msb, gap):
     """La sequenza più lunga di righe uguali che si ripete (almeno 2 righe e ~25 secondi)."""
-    chiavi = [normalizza(''.join(x['testo'] for x in r)) for r in righe]
+    chiavi = [normalizza(''.join(x['testo'] for x in r['note'])) for r in righe]
     n, migliore = len(chiavi), None
     for i in range(n):
         for j in range(i + 1, n):
@@ -405,7 +453,7 @@ def trova_ritornello(righe, msb, gap):
             while j + k < n and i + k < j and chiavi[i + k] == chiavi[j + k] and chiavi[i + k]:
                 k += 1
             if k >= 2:
-                inizio, fine = righe[i][0]['b'], righe[i + k - 1][-1]['b'] + righe[i + k - 1][-1]['l']
+                inizio, fine = righe[i]['note'][0]['b'], righe[i + k - 1]['note'][-1]['b'] + righe[i + k - 1]['note'][-1]['l']
                 sec = (fine - inizio) * msb / 1000
                 if migliore is None or (k, sec) > (migliore[0], migliore[3]):
                     migliore = (k, inizio, fine, sec)
@@ -415,27 +463,173 @@ def trova_ritornello(righe, msb, gap):
     return inizio, fine
 
 
-def scrivi_txt(percorso, intest, dati):
+def scrivi_txt(percorso, intest, dati, nomi=None):
     linee = ['#' + k + ':' + str(v) for k, v in intest if v not in (None, '')]
     righe = dati['righe']
-    for ir, r in enumerate(righe):
-        for x in r:
-            tipo = '*' if x['oro'] else ':'
-            testo = x['testo']
-            if x is r[-1]:
-                testo = testo.rstrip()
-            linee.append('%s %d %d %d %s' % (tipo, x['b'], x['l'], x['tono'], testo))
-        if ir < len(righe) - 1:
-            fine = r[-1]['b'] + r[-1]['l']
-            dopo = righe[ir + 1][0]['b']
-            linee.append('- %d' % (fine + max(0, (dopo - fine) // 2) if dopo - fine > 2 else fine))
+    duetto = any(r['chi'] in ('1', '2') for r in righe)
+    if duetto:
+        nomi = nomi or {}
+        i = next((k for k, l in enumerate(linee) if l.startswith('#GAP:')), len(linee))
+        linee[i + 1:i + 1] = ['#P1:' + nomi.get('1', 'Voce 1'), '#P2:' + nomi.get('2', 'Voce 2')]
+
+    def voce(lista):
+        for ir, r in enumerate(lista):
+            nn = r['note']
+            for x in nn:
+                testo = x['testo'].rstrip() if x is nn[-1] else x['testo']
+                linee.append('%s %d %d %d %s' % ('*' if x['oro'] else ':', x['b'], x['l'], x['tono'], testo))
+            if ir < len(lista) - 1:
+                fine = nn[-1]['b'] + nn[-1]['l']
+                dopo = lista[ir + 1]['note'][0]['b']
+                linee.append('- %d' % (fine + (dopo - fine) // 2 if dopo - fine > 2 else min(fine, dopo)))
+    if not duetto:
+        voce(righe)
+    else:
+        linee.append('P1')
+        voce([r for r in righe if r['chi'] != '2'])
+        linee.append('P2')
+        voce([r for r in righe if r['chi'] != '1'])
     linee.append('E')
     with open(percorso, 'w', encoding='utf-8', newline='\r\n') as f:
         f.write('\n'.join(linee) + '\n')
+    return duetto
 
 
 def pulisci_nome(s):
     return re.sub(r'[\\/:*?"<>|]+', ' ', s).strip().rstrip('.') or 'Canzone'
+
+
+# ------------------------------------------------------------------ parole (Whisper)
+def carica_whisper(a):
+    try:
+        from faster_whisper import WhisperModel
+    except Exception as e:
+        errore('Il motore non è installato bene (Whisper): ' + str(e))
+    prove = [('cuda', 'float16'), ('cpu', 'int8')] if a.gpu else [('cpu', 'int8')]
+    ultimo = None
+    for dev, ct in prove:
+        try:
+            return WhisperModel(a.modello, device=dev, compute_type=ct, download_root=a.modelli or None,
+                                cpu_threads=max(1, (os.cpu_count() or 4) - 1))
+        except Exception as e:
+            ultimo = e
+    errore('Non riesco a caricare il modello delle parole: ' + str(ultimo))
+
+
+def _trascrivi(modello, audio, lingua, prompt, durata, inizio=0.0, avanza_parole=True):
+    segmenti, info = modello.transcribe(audio, language=lingua or None, word_timestamps=True, vad_filter=True,
+                                        vad_parameters={'min_silence_duration_ms': 700}, beam_size=5,
+                                        condition_on_previous_text=False, initial_prompt=prompt)
+    out, segs = [], []
+    for sg in segmenti:
+        ws = []
+        for w in (sg.words or []):
+            if w.word.strip():
+                ws.append({'w': w.word.strip(), 's': inizio + float(w.start), 'e': inizio + float(w.end), 'p': float(w.probability)})
+        if ws:
+            segs.append(ws)
+            out.extend(ws)
+        if avanza_parole:
+            avanza('parole', 3 + 77 * min(1.0, sg.end / max(1.0, durata)))
+    return out, segs, info
+
+
+def _probabilita_lingue(modello, pezzo):
+    """{lingua: probabilità} per un pezzo di voce."""
+    try:
+        _, _, tutte = modello.detect_language(pezzo)
+        return dict(tutte)
+    except Exception:
+        _, info = modello.transcribe(pezzo, language=None, beam_size=1, without_timestamps=True)
+        return dict(info.all_language_probs or [(info.language, info.language_probability)])
+
+
+def trascrivi(modello, v16, lingua, lingua2, prompt, durata):
+    """Le parole sentite, ognuna con la sua lingua. Con due lingue, ogni frase va nella lingua più probabile
+    tra le due e viene riascoltata in quella lingua (Whisper altrimenti traduce le frasi dell'altra lingua)."""
+    parole, segs, info = _trascrivi(modello, v16, lingua, prompt, durata)
+    l1 = lingua or info.language
+    for w in parole:
+        w['lingua'] = l1
+    if not lingua2 or lingua2 == l1 or not segs:
+        return parole, l1
+    nuove = []
+    for k, ws in enumerate(segs):
+        s, e = max(0.0, ws[0]['s'] - 0.15), min(durata, ws[-1]['e'] + 0.15)
+        pezzo = v16[int(s * 16000):int(e * 16000)]
+        if len(pezzo) < 16000:
+            pezzo = np.pad(pezzo, (0, 16000 - len(pezzo)))
+        pr = _probabilita_lingue(modello, pezzo)
+        if pr.get(lingua2, 0) > pr.get(l1, 0):
+            altre, _, _ = _trascrivi(modello, pezzo, lingua2, None, durata, inizio=s, avanza_parole=False)
+            for w in altre:
+                w['lingua'] = lingua2
+            nuove.extend(altre if altre else ws)
+        else:
+            nuove.extend(ws)
+        avanza('parole', 80 + 20 * (k + 1) / len(segs), 'Controllo la lingua di ogni frase')
+    return nuove, l1
+
+
+# ------------------------------------------------------------------ cache del lavoro (per "Ascolta la voce")
+def chiave_file(p):
+    st = os.stat(p)
+    return '%s|%d|%d' % (os.path.abspath(p), st.st_size, int(st.st_mtime))
+
+
+def leggi_json(p):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def scrivi_json(p, v):
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(v, f, ensure_ascii=False)
+
+
+# ------------------------------------------------------------------ voce e base
+def separa_demucs(a, wav, lavoro):
+    cmd = [sys.executable, '-m', 'demucs', '--two-stems=vocals', '-n', 'htdemucs', '-o', lavoro, '-d', 'cuda' if a.gpu else 'cpu', wav]
+    pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **senza_finestra())
+    buf, coda = b'', []
+    while True:
+        c = pr.stdout.read(1)
+        if not c:
+            break
+        if c in (b'\r', b'\n'):
+            riga = buf.decode('utf-8', 'replace'); buf = b''
+            coda = (coda + [riga])[-20:]
+            m = re.search(r'(\d+)%\|', riga)
+            if m:
+                avanza('voce', int(m.group(1)))
+        else:
+            buf += c
+    if pr.wait() != 0:
+        if a.gpu:
+            errore('La separazione con la scheda video non è riuscita. Riprova togliendo "Usa la scheda video".\n' + '\n'.join(coda[-5:]))
+        errore('La separazione della voce non è riuscita.\n' + '\n'.join(coda[-5:]))
+    d = os.path.join(lavoro, 'htdemucs', 'mix')
+    return os.path.join(d, 'vocals.wav'), os.path.join(d, 'no_vocals.wav')
+
+
+def separa_roformer(a, ff, wav, lavoro):
+    import modelli
+    import roformer
+    import soundfile as sf
+    avanza('voce', 0, 'Separazione migliore: preparo il modello')
+    p = modelli.scarica_hf(a.cartella_ai, modelli.ROFORMER, lambda t: avanza('voce', 0, t))
+    stereo = leggi_stereo(ff, wav, 44100)
+    avanza('voce', 1, 'Separo la voce (modo migliore, ci vuole un po\' di più)')
+    voce, base = roformer.separa(p, stereo, lambda pct: avanza('voce', pct))
+    d = os.path.join(lavoro, 'roformer')
+    os.makedirs(d, exist_ok=True)
+    vw, bw = os.path.join(d, 'vocals.wav'), os.path.join(d, 'no_vocals.wav')
+    sf.write(vw, voce.T, 44100, subtype='FLOAT')
+    sf.write(bw, base.T, 44100, subtype='FLOAT')
+    return vw, bw
 
 
 # ------------------------------------------------------------------ principale
@@ -446,18 +640,23 @@ def main():
     ap.add_argument('--artista', default='')
     ap.add_argument('--titolo', default='')
     ap.add_argument('--lingua', default='')
+    ap.add_argument('--lingua2', default='', help='seconda lingua della canzone (facoltativa)')
     ap.add_argument('--modello', default='large-v3-turbo')
     ap.add_argument('--testo', default='', help='file con il testo giusto (facoltativo)')
     ap.add_argument('--copertina', default='')
     ap.add_argument('--anno', default='')
     ap.add_argument('--gpu', action='store_true')
-    ap.add_argument('--modelli', default='')
+    ap.add_argument('--modelli', default='', help='cartella dei modelli di Whisper')
+    ap.add_argument('--cartella-ai', default='', help='cartella dei modelli aligner, FCPE, GAME, RoFormer')
+    ap.add_argument('--separazione', default='demucs', choices=['demucs', 'roformer'])
+    ap.add_argument('--solo-testo', action='store_true', help='solo voce e parole: restituisce il testo sentito')
     ap.add_argument('--prova-parole', default='', help='solo per le prove: parole già pronte in JSON')
     ap.add_argument('--senza-separazione', action='store_true', help='solo per le prove')
     a = ap.parse_args()
-
     if not os.path.isfile(a.ingresso):
         errore('Il file non esiste: ' + a.ingresso)
+    if not a.cartella_ai:
+        a.cartella_ai = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'modelli')
     nome = os.path.splitext(os.path.basename(a.ingresso))[0]
     if not (a.artista and a.titolo) and ' - ' in nome:
         aa, tt = nome.split(' - ', 1)
@@ -468,10 +667,179 @@ def main():
     os.makedirs(dest, exist_ok=True)
     lavoro = os.path.join(dest, '.starvoice-lavoro')
     os.makedirs(lavoro, exist_ok=True)
+    chiave = {'ingresso': chiave_file(a.ingresso), 'separazione': 'nessuna' if a.senza_separazione else a.separazione}
+    if leggi_json(os.path.join(lavoro, 'chiave.json')) != chiave:
+        shutil.rmtree(lavoro, ignore_errors=True)
+        os.makedirs(lavoro, exist_ok=True)
+        scrivi_json(os.path.join(lavoro, 'chiave.json'), chiave)
     ff = ffmpeg_exe()
+    import modelli
+    ai = modelli.stato(a.cartella_ai)
 
     # 1. audio
     avanza('audio', 2, 'Preparo l\'audio')
+    wav = os.path.join(lavoro, 'mix.wav')
+    if not os.path.isfile(wav):
+        esegui([ff, '-v', 'error', '-y', '-i', a.ingresso, '-vn', '-ac', '2', '-ar', '44100', wav])
+    avanza('audio', 100)
+
+    # 2. voce e base
+    voce_wav, base_wav = wav, None
+    fatta = leggi_json(os.path.join(lavoro, 'voce.json'))
+    if fatta and os.path.isfile(fatta['voce']) and os.path.isfile(fatta['base']):
+        voce_wav, base_wav = fatta['voce'], fatta['base']
+        avanza('voce', 100, 'Voce già separata')
+    elif not a.senza_separazione:
+        avanza('voce', 0, 'Separo la voce dalla musica')
+        if a.separazione == 'roformer':
+            try:
+                voce_wav, base_wav = separa_roformer(a, ff, wav, lavoro)
+            except Exception as e:
+                avanza('voce', 0, 'La separazione migliore non va (' + str(e)[:120] + '): uso quella normale')
+                voce_wav, base_wav = separa_demucs(a, wav, lavoro)
+        else:
+            voce_wav, base_wav = separa_demucs(a, wav, lavoro)
+        scrivi_json(os.path.join(lavoro, 'voce.json'), {'voce': voce_wav, 'base': base_wav})
+        avanza('voce', 100)
+    v16 = leggi_mono(ff, voce_wav, 16000)
+    durata = len(v16) / 16000.0
+
+    # 3. parole
+    prompt = None
+    testo_utente = ''
+    if a.testo and os.path.isfile(a.testo):
+        with open(a.testo, encoding='utf-8', errors='replace') as f:
+            testo_utente = f.read()
+        prompt = ' '.join(re.sub(r'^\s*\[.*\]\s*$|^\s*(P1\s*\+\s*P2|P[123]|Tutti)\s*:', '', testo_utente, flags=re.M | re.I).split())[:600] or None
+    if a.prova_parole:
+        with open(a.prova_parole, encoding='utf-8') as f:
+            parole_w = json.load(f)
+        lingua = a.lingua or 'it'
+    else:
+        cache_p = os.path.join(lavoro, 'parole.json')
+        chiave_p = {'modello': a.modello, 'lingua': a.lingua, 'lingua2': a.lingua2}
+        c = leggi_json(cache_p)
+        if c and c.get('chiave') == chiave_p:
+            parole_w, lingua = c['parole'], c['lingua']
+            avanza('parole', 100, 'Parole già riconosciute')
+        else:
+            avanza('parole', 0, 'Riconosco le parole (la prima volta scarico il modello)')
+            modello = carica_whisper(a)
+            avanza('parole', 3, 'Ascolto la voce')
+            try:
+                parole_w, lingua = trascrivi(modello, v16, a.lingua, a.lingua2, prompt, durata)
+            except Exception as e:
+                if not a.gpu:
+                    errore('Il riconoscimento delle parole non è riuscito: ' + str(e))
+                avanza('parole', 3, 'La scheda video non va: continuo con il processore (più lento)')
+                a.gpu = False
+                modello = carica_whisper(a)
+                parole_w, lingua = trascrivi(modello, v16, a.lingua, a.lingua2, prompt, durata)
+            del modello
+            scrivi_json(cache_p, {'chiave': chiave_p, 'parole': parole_w, 'lingua': lingua})
+        if not parole_w and not testo_utente:
+            errore('Non ho riconosciuto parole: forse la canzone è strumentale o la voce è troppo bassa.')
+    avanza('parole', 100)
+    if a.solo_testo:
+        print(json.dumps({'testo': '\n'.join(righe_da_parole(parole_w)), 'lingua': lingua, 'sec': round(time.time() - T0)},
+                         ensure_ascii=False), flush=True)
+        return
+
+    # 4. il testo, chi canta, le sillabe
+    if testo_utente.strip():
+        righe_t, nomi = leggi_testo(testo_utente)
+    else:
+        righe_t, nomi = [{'testo': r, 'chi': 'tutti'} for r in righe_da_parole(parole_w)], {}
+    if not righe_t:
+        errore('Il testo è vuoto.')
+    righe = prepara_righe(righe_t, parole_w, lingua, a.lingua2)
+
+    # 5. ogni sillaba al suo posto
+    metodo = 'whisper'
+    if ai['aligner']:
+        try:
+            import allinea
+            import onnxruntime as ort
+            avanza('allineo', 0, 'Metto le sillabe a tempo (la prima volta carico il modello)')
+            lettere, vuoto, n_classi = allinea.carica_vocabolario(modelli.percorso_hf(a.cartella_ai, modelli.ALIGNER_VOCAB))
+            emi_p = os.path.join(lavoro, 'emissioni.npy')
+            if os.path.isfile(emi_p):
+                lp = np.load(emi_p)
+            else:
+                opz = ort.SessionOptions()
+                opz.log_severity_level = 3
+                ses = ort.InferenceSession(modelli.percorso_hf(a.cartella_ai, modelli.ALIGNER), opz, providers=['CPUExecutionProvider'])
+                lp = allinea.emissioni(ses, v16, lambda pct: avanza('allineo', 5 + 85 * pct / 100, 'Ascolto ogni lettera'))
+                del ses
+                np.save(emi_p, lp)
+            avanza('allineo', 92, 'Cerco il posto di ogni sillaba')
+            allinea.allinea(righe, lp, v16, lettere, vuoto, n_classi)
+            metodo = 'aligner'
+        except Exception as e:
+            for r in righe:
+                for p in r['parole']:
+                    p.pop('tempi', None)
+            avanza('allineo', 0, 'Uso i tempi di Whisper (' + str(e)[:120] + ')')
+    avanza('allineo', 100)
+
+    # 6. intonazione e note
+    avanza('note', 5, 'Misuro l\'intonazione')
+    usato_fcpe = False
+    if ai['fcpe']:
+        try:
+            import note as nt
+            midi = nt.intonazione_fcpe(modelli.percorso_hf(a.cartella_ai, modelli.FCPE), v16)
+            vol = nt.volume_10ms(v16)
+            n = min(len(midi), len(vol))
+            midi, vol = midi[:n], vol[:n]
+            usato_fcpe = True
+        except Exception as e:
+            avanza('note', 5, 'Uso il metodo semplice per l\'intonazione (' + str(e)[:100] + ')')
+    if not usato_fcpe:
+        midi, vol = yin(v16)
+    if metodo != 'aligner':
+        m_lisce = mediana_mobile(midi, 7)
+        for r in righe:
+            for p in r['parole']:
+                p['tempi'] = tempi_sillabe_di_riserva(p, m_lisce, vol)
+    altezze = None
+    if ai['game']:
+        try:
+            import note as nt
+            gm = nt.Game(modelli.cartella_game(a.cartella_ai), modelli.lingue_game(a.cartella_ai))
+            v44 = leggi_mono(ff, voce_wav, 44100)
+            altezze = {}
+            for ir, r in enumerate(righe):
+                if not all(p.get('tempi') for p in r['parole']):
+                    continue
+                ts = [t for p in r['parole'] for t in p['tempi']]
+                s0, e0 = max(0.0, ts[0][0] - 0.2), min(durata, ts[-1][1] + 0.2)
+                inizi = [t[0] - s0 for p in r['parole'] for t in p['tempi']]
+                trovate = gm.note(nt.pezzo(v44, 44100, s0, e0), inizi, r.get('lingua', ''))
+                sill = [(t[0] - s0, t[1] - s0) for p in r['parole'] for t in p['tempi']]
+                alt = nt.altezze_da_note(trovate, sill)
+                k = 0
+                for ip, p in enumerate(r['parole']):
+                    for i in range(len(p['tempi'])):
+                        h1, h2, q = alt[k]
+                        altezze[(ir, ip, i)] = (h1, h2, q + s0 if q is not None else None)
+                        k += 1
+                avanza('note', 10 + 70 * (ir + 1) / len(righe), 'Trovo le note (riga %d di %d)' % (ir + 1, len(righe)))
+            if not altezze:
+                altezze = None
+        except Exception as e:
+            altezze = None
+            avanza('note', 80, 'Uso il metodo semplice per le note (' + str(e)[:100] + ')')
+    avanza('note', 82, 'Calcolo il tempo')
+    mix22 = leggi_mono(ff, wav, 22050)
+    bpm = stima_bpm(mix22)
+    avanza('note', 92, 'Divido le sillabe')
+    dati = costruisci(righe, midi, vol, bpm, altezze)
+    rit = trova_ritornello(dati['righe'], dati['msb'], dati['gap'])
+    avanza('note', 100)
+
+    # 7. scrittura
+    avanza('scrivo', 10, 'Salvo audio, voce e base')
     mp3 = os.path.join(dest, base + '.mp3')
     if os.path.abspath(a.ingresso) != os.path.abspath(mp3):
         if a.ingresso.lower().endswith('.mp3'):
@@ -483,116 +851,16 @@ def main():
         video = base + os.path.splitext(a.ingresso)[1].lower()
         if os.path.abspath(a.ingresso) != os.path.abspath(os.path.join(dest, video)):
             shutil.copyfile(a.ingresso, os.path.join(dest, video))
-    wav = os.path.join(lavoro, 'mix.wav')
-    esegui([ff, '-v', 'error', '-y', '-i', a.ingresso, '-vn', '-ac', '2', '-ar', '44100', wav])
-    avanza('audio', 100)
-
-    # 2. voce e base
-    voce_wav, base_wav = wav, None
-    if not a.senza_separazione:
-        avanza('voce', 0, 'Separo la voce dalla musica')
-        cmd = [sys.executable, '-m', 'demucs', '--two-stems=vocals', '-n', 'htdemucs', '-o', lavoro, '-d', 'cuda' if a.gpu else 'cpu', wav]
-        pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **senza_finestra())
-        buf, coda = b'', []
-        while True:
-            c = pr.stdout.read(1)
-            if not c:
-                break
-            if c in (b'\r', b'\n'):
-                riga = buf.decode('utf-8', 'replace'); buf = b''
-                coda = (coda + [riga])[-20:]
-                m = re.search(r'(\d+)%\|', riga)
-                if m:
-                    avanza('voce', int(m.group(1)))
-            else:
-                buf += c
-        if pr.wait() != 0:
-            if a.gpu:
-                errore('La separazione con la scheda video non è riuscita. Riprova togliendo "Usa la scheda video".\n' + '\n'.join(coda[-5:]))
-            errore('La separazione della voce non è riuscita.\n' + '\n'.join(coda[-5:]))
-        uscita_d = os.path.join(lavoro, 'htdemucs', 'mix')
-        voce_wav, base_wav = os.path.join(uscita_d, 'vocals.wav'), os.path.join(uscita_d, 'no_vocals.wav')
+    if base_wav:
         esegui([ff, '-v', 'error', '-y', '-i', voce_wav, '-c:a', 'libmp3lame', '-b:a', '192k', os.path.join(dest, base + ' [voce].mp3')])
         esegui([ff, '-v', 'error', '-y', '-i', base_wav, '-c:a', 'libmp3lame', '-b:a', '256k', os.path.join(dest, base + ' [base].mp3')])
-        avanza('voce', 100)
-
-    v16 = leggi_mono(ff, voce_wav, 16000)
-    durata = len(v16) / 16000.0
-
-    # 3. parole
-    if a.prova_parole:
-        with open(a.prova_parole, encoding='utf-8') as f:
-            parole = json.load(f)
-        lingua = a.lingua or 'it'
-    else:
-        avanza('parole', 0, 'Riconosco le parole (la prima volta scarico il modello)')
-        try:
-            from faster_whisper import WhisperModel
-        except Exception as e:
-            errore('Il motore non è installato bene (Whisper): ' + str(e))
-        modello = None
-        prove = [('cuda', 'float16'), ('cpu', 'int8')] if a.gpu else [('cpu', 'int8')]
-        for dev, ct in prove:
-            try:
-                modello = WhisperModel(a.modello, device=dev, compute_type=ct, download_root=a.modelli or None, cpu_threads=max(1, (os.cpu_count() or 4) - 1))
-                break
-            except Exception as e:
-                ultimo = e
-        if modello is None:
-            errore('Non riesco a caricare il modello delle parole: ' + str(ultimo))
-        avanza('parole', 3, 'Ascolto la voce')
-        prompt = None
-        if a.testo and os.path.isfile(a.testo):
-            with open(a.testo, encoding='utf-8', errors='replace') as f:
-                prompt = ' '.join(f.read().split())[:600]
-        def trascrivi(m):
-            segmenti, info = m.transcribe(v16, language=a.lingua or None, word_timestamps=True, vad_filter=True,
-                                          vad_parameters={'min_silence_duration_ms': 700}, beam_size=5,
-                                          condition_on_previous_text=False, initial_prompt=prompt)
-            out = []
-            for sg in segmenti:
-                for w in (sg.words or []):
-                    if w.word.strip():
-                        out.append({'w': w.word.strip(), 's': float(w.start), 'e': float(w.end), 'p': float(w.probability)})
-                avanza('parole', 3 + 97 * min(1.0, sg.end / max(1.0, durata)))
-            return out, info
-        try:
-            parole, info = trascrivi(modello)
-        except Exception as e:
-            if not a.gpu:
-                errore('Il riconoscimento delle parole non è riuscito: ' + str(e))
-            avanza('parole', 3, 'La scheda video non va: continuo con il processore (più lento)')
-            modello = WhisperModel(a.modello, device='cpu', compute_type='int8', download_root=a.modelli or None)
-            parole, info = trascrivi(modello)
-        lingua = a.lingua or info.language
-        if not parole:
-            errore('Non ho riconosciuto parole: forse la canzone è strumentale o la voce è troppo bassa.')
-    usa_righe = False
-    if a.testo and os.path.isfile(a.testo):
-        with open(a.testo, encoding='utf-8', errors='replace') as f:
-            allineate = allinea_testo(parole, f.read())
-        if allineate:
-            parole, usa_righe = allineate, True
-    avanza('parole', 100)
-
-    # 4. note
-    avanza('note', 5, 'Misuro le note')
-    midi, vol = yin(v16)
-    avanza('note', 60, 'Calcolo il tempo')
-    mix22 = leggi_mono(ff, wav, 22050)
-    bpm = stima_bpm(mix22)
-    avanza('note', 80, 'Divido le sillabe')
-    dati = costruisci(parole, midi, vol, bpm, lingua, durata, usa_righe)
-    rit = trova_ritornello(dati['righe'], dati['msb'], dati['gap'])
-    avanza('note', 100)
-
-    # 5. scrittura
-    avanza('scrivo', 30, 'Scrivo il .txt')
+    avanza('scrivo', 70, 'Scrivo il .txt')
     copertina = ''
     if a.copertina and os.path.isfile(a.copertina):
         copertina = base + ' [CO]' + os.path.splitext(a.copertina)[1].lower()
         shutil.copyfile(a.copertina, os.path.join(dest, copertina))
-    intest = [('TITLE', a.titolo), ('ARTIST', a.artista), ('LANGUAGE', NOMI_LINGUE.get(lingua, lingua)), ('YEAR', a.anno),
+    lingue = [lingua] + ([a.lingua2] if a.lingua2 and a.lingua2 != lingua and any(r.get('lingua') == a.lingua2 for r in righe) else [])
+    intest = [('TITLE', a.titolo), ('ARTIST', a.artista), ('LANGUAGE', ', '.join(NOMI_LINGUE.get(l, l) for l in lingue)), ('YEAR', a.anno),
               ('CREATOR', 'StarVoice (automatico, da controllare)'), ('MP3', base + '.mp3'), ('COVER', copertina), ('VIDEO', video),
               ('VOCALS', base + ' [voce].mp3' if base_wav else ''), ('INSTRUMENTAL', base + ' [base].mp3' if base_wav else ''),
               ('BPM', ('%.2f' % bpm).rstrip('0').rstrip('.').replace('.', ',')), ('GAP', dati['gap'])]
@@ -602,13 +870,14 @@ def main():
     txt = os.path.join(dest, base + '.txt')
     if os.path.exists(txt):
         shutil.copyfile(txt, txt + '.bak')
-    scrivi_txt(txt, intest, dati)
+    duetto = scrivi_txt(txt, intest, dati, nomi)
     shutil.rmtree(lavoro, ignore_errors=True)
-    note = dati['note']
-    print(json.dumps({'fatto': txt, 'cartella': dest, 'righe': len(dati['righe']), 'note': len(note),
-                      'oro': sum(1 for x in note if x['oro']), 'parole': len(parole), 'bpm': round(bpm, 2),
-                      'incerte': sum(1 for x in note if x.get('incerta')), 'lingua': lingua, 'ritornello': bool(rit),
-                      'separata': bool(base_wav), 'sec': round(time.time() - T0)}, ensure_ascii=False), flush=True)
+    note_tutte = dati['note']
+    print(json.dumps({'fatto': txt, 'cartella': dest, 'righe': len(dati['righe']), 'note': len(note_tutte),
+                      'oro': sum(1 for x in note_tutte if x['oro']), 'parole': sum(len(r['parole']) for r in righe), 'bpm': round(bpm, 2),
+                      'incerte': sum(1 for x in note_tutte if x.get('incerta')), 'lingua': lingua, 'ritornello': bool(rit),
+                      'separata': bool(base_wav), 'duetto': duetto, 'metodo': metodo, 'fcpe': usato_fcpe, 'game': bool(altezze),
+                      'sec': round(time.time() - T0)}, ensure_ascii=False), flush=True)
 
 
 if __name__ == '__main__':

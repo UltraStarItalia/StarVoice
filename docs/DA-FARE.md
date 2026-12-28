@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.6.2** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.7.0** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Repository pubblico su GitHub: https://github.com/UltraStarItalia/StarVoice (organizzazione UltraStarItalia, licenza GPL-3.0).
@@ -12,6 +12,15 @@ Versione attuale: **0.6.2** — novità in `docs/CHANGELOG.md`, formato dei file
 - [x] Provare: scegliere la cartella delle canzoni, aprire una canzone, attivare il microfono, cantare.
 - [ ] Mandare il programma a chi lo prova con mixer e 4 microfoni.
 - [ ] Decidere la licenza del programma (per ora: tutti i diritti riservati).
+
+## Da provare nella 0.7.0 (Gabriele)
+- [ ] Crea canzone › **Installa il motore** di nuovo (aggiorna e scarica i modelli nuovi, circa 1,7 GB).
+- [ ] Crea una canzone con il testo incollato e controlla nell'editor se le sillabe sono a tempo (nella schermata finale deve comparire «🎯 sillabe a tempo»).
+- [ ] Prova «👂 Ascolta la voce» e «🔍 Confronta i due testi», poi crea la canzone con uno dei due testi.
+- [ ] Prova un **duetto** con `[P1: Nome]`, `[P2: Nome]` e `[Tutti]` nel testo.
+- [ ] Prova una canzone in **due lingue** (es. italiano e inglese) con «Seconda lingua».
+- [ ] Prova la **separazione migliore (RoFormer)** su una canzone con cori.
+- [ ] Una canzone in inglese: controlla le sillabe ("time", "baby", "wanted").
 
 ## Da provare (Gabriele)
 - [ ] Menu › **Crea canzone** › Installa il motore (10–30 minuti, circa 4 GB). Con scheda NVIDIA prova anche la spunta "scheda video".
