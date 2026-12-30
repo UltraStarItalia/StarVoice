@@ -227,7 +227,14 @@
 	function schermoIntero(attivo) { if (window.__TAURI__) return window.__TAURI__.core.invoke('schermo_intero', { attivo: attivo === undefined ? null : attivo }); return Promise.resolve(false); }
 	/* F11 o Alt+Invio: schermo intero (come nei giochi) */
 	document.addEventListener('keydown', function (e) { if (e.key === 'F11' || (e.key === 'Enter' && e.altKey)) { e.preventDefault(); e.stopPropagation(); schermoIntero(); } }, true);
-	function sblocca() { if (actx && actx.state === 'suspended') actx.resume(); }
+	var statoAudioScritto = false;
+	function scrivi(livello, testo) { var c_ = window.__TAURI__ && window.__TAURI__.core; if (c_) c_.invoke('log_scrivi', { livello: livello, testo: (location.pathname.split('/').pop() || 'index.html') + ': ' + testo }).catch(function () {}); }
+	function sblocca() {
+		if (actx && actx.state === 'suspended') actx.resume().then(function () {
+			/* una volta per pagina: se l'audio resta fermo lo scrivo nel log, aiuta a capire chi non sente niente */
+			if (!statoAudioScritto && actx.state !== 'running') { statoAudioScritto = true; scrivi('AVVISO', 'audio fermo dopo il clic (stato ' + actx.state + ', ' + actx.sampleRate + ' Hz)'); }
+		}).catch(function (e) { if (!statoAudioScritto) { statoAudioScritto = true; scrivi('AVVISO', 'audio non si sblocca: ' + e); } });
+	}
 	document.addEventListener('keydown', sblocca, true); document.addEventListener('pointerdown', sblocca, true);
 
 	/* onda luminosa dove clicchi su un pulsante */

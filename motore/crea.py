@@ -506,10 +506,28 @@ def carica_whisper(a):
     except Exception as e:
         errore('Il motore non è installato bene (Whisper): ' + str(e))
     prove = [('cuda', 'float16'), ('cpu', 'int8')] if a.gpu else [('cpu', 'int8')]
+    quale = a.modello
+    gia = None
+    try:
+        # già scaricato dalle versioni precedenti (cartella di Hugging Face)?
+        from faster_whisper.utils import download_model
+        gia = download_model(a.modello, cache_dir=a.modelli or None, local_files_only=True)
+    except Exception:
+        gia = None
+    if gia:
+        quale = gia
+    elif a.cartella_ai:
+        import modelli
+        # il modello in una cartella normale, scaricato da noi (va anche se l'antivirus blocca Python)
+        try:
+            quale = modelli.scarica_whisper(a.cartella_ai, a.modello, lambda t: avanza('parole', 0, t))
+        except Exception as e:
+            print('Avviso: ' + str(e), file=sys.stderr, flush=True)
+            quale = a.modello
     ultimo = None
     for dev, ct in prove:
         try:
-            return WhisperModel(a.modello, device=dev, compute_type=ct, download_root=a.modelli or None,
+            return WhisperModel(quale, device=dev, compute_type=ct, download_root=a.modelli or None,
                                 cpu_threads=max(1, (os.cpu_count() or 4) - 1))
         except Exception as e:
             ultimo = e
@@ -592,6 +610,12 @@ def scrivi_json(p, v):
 
 # ------------------------------------------------------------------ voce e base
 def separa_demucs(a, wav, lavoro):
+    if os.environ.get('TORCH_HOME'):
+        import modelli
+        try:
+            modelli.scarica_demucs(os.environ['TORCH_HOME'], lambda t: avanza('voce', 0, t))
+        except Exception as e:
+            print('Avviso: ' + str(e), file=sys.stderr, flush=True)
     cmd = [sys.executable, '-m', 'demucs', '--two-stems=vocals', '-n', 'htdemucs', '-o', lavoro, '-d', 'cuda' if a.gpu else 'cpu', wav]
     pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **senza_finestra())
     buf, coda = b'', []

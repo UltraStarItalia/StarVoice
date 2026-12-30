@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.7.0** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.7.1** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Repository pubblico su GitHub: https://github.com/UltraStarItalia/StarVoice (organizzazione UltraStarItalia, licenza GPL-3.0).
@@ -12,6 +12,11 @@ Versione attuale: **0.7.0** — novità in `docs/CHANGELOG.md`, formato dei file
 - [x] Provare: scegliere la cartella delle canzoni, aprire una canzone, attivare il microfono, cantare.
 - [ ] Mandare il programma a chi lo prova con mixer e 4 microfoni.
 - [ ] Decidere la licenza del programma (per ora: tutti i diritti riservati).
+
+## Da provare nella 0.7.1 (Gabriele e il tester)
+- [ ] Installazione del motore sul PC del tester (quello con l'errore WinError 10013): deve arrivare alla fine.
+- [ ] Microfono USB: la barra del volume e le note devono muoversi come col telefono.
+- [ ] Assistenza › Prova l'audio: i due suoni si sentono? Se no, mandare il log.
 
 ## Da provare nella 0.7.0 (Gabriele)
 - [ ] Crea canzone › **Installa il motore** di nuovo (aggiorna e scarica i modelli nuovi, circa 1,7 GB).

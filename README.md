@@ -2,7 +2,7 @@
 
 Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windows, Mac e Linux**, fatto dalla community di [UltraStar Italia](https://ultrastar.altervista.org).
 
-**Versione attuale: 0.7.0** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+**Versione attuale: 0.7.1** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Cosa fa
 

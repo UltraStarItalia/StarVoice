@@ -1,5 +1,12 @@
 # StarVoice — novità di ogni versione
 
+## 0.7.1 — 30 dicembre 2026
+
+### Correzioni
+- 📥 **Installazione del motore**: se Windows, il firewall o l'antivirus bloccano gli scaricamenti di Python (errore «WinError 10013»), i modelli si scaricano con curl, che è già dentro Windows. Anche Demucs e Whisper ora passano da qui. Se un file resta a metà, al nuovo tentativo riparte da dove era.
+- 🎤 **Microfoni USB deboli**: molti microfoni dicono di avere due canali ma ne usano uno solo; prima venivano mescolati e la voce arrivava a metà. Ora si usa il canale dove c'è la voce. In più c'è il **volume automatico** per i microfoni del PC: se la voce arriva debole viene alzata (fino a 8 volte) senza alzare il rumore di fondo. Il telefono non cambia.
+- 🔊 **Prova dell'audio** in Assistenza: due suoni di prova per capire se l'audio di StarVoice arriva alle casse, con i dati che finiscono nel log. Se l'audio resta bloccato, adesso viene scritto nel log.
+
 ## 0.7.0 — 28 dicembre 2026
 
 ### Novità in Crea canzone

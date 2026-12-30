@@ -355,7 +355,7 @@
 				carta.classList.add('suona');
 				var v = 0; timerSfuma = setInterval(function () { v += 0.05; lettore.volume = Math.min(0.7, v); if (v >= 0.7) clearInterval(timerSfuma); }, 40);
 				timerAnt = setTimeout(fermaAnteprima, 15000);
-			}).catch(function () {});
+			}).catch(function (e) { var c_ = window.__TAURI__ && window.__TAURI__.core; if (c_ && !String(e).match(/AbortError/)) c_.invoke('log_scrivi', { livello: 'AVVISO', testo: 'libreria: anteprima non parte: ' + e }).catch(function () {}); });
 		};
 	}
 	$('griglia').addEventListener('mouseover', function (e) {

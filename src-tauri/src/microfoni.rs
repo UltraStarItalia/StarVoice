@@ -384,7 +384,45 @@ impl Registrazione {
     }
 }
 
+/// Volume automatico per i microfoni del PC (i telefoni lo fanno già da soli):
+/// se la voce arriva debole la alza, fino a 8 volte, senza alzare troppo il rumore di fondo.
+struct Volume {
+    attivo: bool,
+    /// il punto più forte della voce negli ultimi secondi di canto
+    picco: f32,
+    /// il rumore di fondo (il punto più forte quando nessuno canta)
+    rumore: f32,
+    guadagno: f32,
+}
+
+impl Volume {
+    fn nuovo(attivo: bool) -> Volume { Volume { attivo, picco: 0.3, rumore: f32::MAX, guadagno: 1.0 } }
+    /// `p`: il punto più forte del pezzo appena arrivato. Ritorna il guadagno da usare.
+    fn aggiorna(&mut self, p: f32) -> f32 {
+        if !self.attivo { return 1.0; }
+        if p < self.rumore { self.rumore = p.max(0.0001); } else { self.rumore = (self.rumore * 1.0002).min(p); }
+        if p > (self.rumore * 4.0).max(0.002) { self.picco = p.max(self.picco * 0.998); }
+        // voce a circa 0,3; il rumore alzato non deve superare la soglia normale
+        let tetto = (0.006 / self.rumore).max(1.0);
+        let voluto = (0.3 / self.picco.max(0.0001)).clamp(1.0, 8.0).min(tetto);
+        self.guadagno += (voluto - self.guadagno) * 0.05;
+        self.guadagno
+    }
+}
+
+/// Il canale con più suono (molti microfoni USB dicono di avere due canali ma ne usano uno solo:
+/// mescolarli dimezzava la voce).
+fn canale_migliore(q: &[VecDeque<f32>], da: usize, a: usize) -> usize {
+    let mut meglio = (0usize, -1.0f32);
+    for (c, cq) in q.iter().enumerate() {
+        let e: f32 = (da..a).map(|i| cq[i] * cq[i]).sum();
+        if e > meglio.1 { meglio = (c, e); }
+    }
+    meglio.0
+}
+
 struct Giocatore {
+    volume: Volume,
     a: Assegnazione,
     chiave: String,
     rilevatore: Rilevatore,
@@ -449,7 +487,8 @@ fn ciclo(rx: std::sync::mpsc::Receiver<Comando>) {
                     }
                     let freq = ingressi[&chiave].frequenza as f32;
                     let letti = ingressi[&chiave].buffer.lock().map(|b| b.scritti).unwrap_or(0);
-                    giocatori.push(Giocatore { a: asg, chiave, rilevatore: Rilevatore::new(freq), filtro: Filtro::default(), campioni: Vec::new(), letti, nuovo: Instant::now() });
+                    let pc = !chiave.starts_with("telefono:");
+                    giocatori.push(Giocatore { volume: Volume::nuovo(pc), a: asg, chiave, rilevatore: Rilevatore::new(freq), filtro: Filtro::default(), campioni: Vec::new(), letti, nuovo: Instant::now() });
                 }
                 app = Some(a);
             }
@@ -520,14 +559,12 @@ fn ciclo(rx: std::sync::mpsc::Receiver<Comando>) {
                 if len < finestra {
                     continue;
                 }
-                let canale = g.a.canale;
-                let valore = |i: usize| -> f32 {
-                    if canale >= 0 && (canale as usize) < ing.canali {
-                        b.q[canale as usize][i]
-                    } else {
-                        b.q.iter().map(|q| q[i]).sum::<f32>() / ing.canali as f32
-                    }
+                let canale = if g.a.canale >= 0 && (g.a.canale as usize) < ing.canali {
+                    g.a.canale as usize
+                } else {
+                    canale_migliore(&b.q, len - finestra, len)
                 };
+                let valore = |i: usize| -> f32 { b.q[canale][i] };
                 for i in len - finestra..len {
                     g.campioni.push(valore(i));
                 }
@@ -542,6 +579,13 @@ fn ciclo(rx: std::sync::mpsc::Receiver<Comando>) {
                     g.nuovo = Instant::now();
                 }
                 g.letti = b.scritti;
+            }
+            // volume automatico (solo microfoni del PC)
+            let picco = g.campioni.iter().fold(0.0f32, |m, v| m.max(v.abs()));
+            let k = g.volume.aggiorna(picco);
+            if k > 1.01 {
+                for v in g.campioni.iter_mut() { *v = (*v * k).clamp(-1.0, 1.0); }
+                for v in nuovi.iter_mut() { *v = (*v * k).clamp(-1.0, 1.0); }
             }
             if registra {
                 if let Some(t) = reg.as_mut().and_then(|r| r.tracce.iter_mut().find(|t| t.g == g.a.giocatore)) {
@@ -583,6 +627,32 @@ fn ciclo(rx: std::sync::mpsc::Receiver<Comando>) {
 #[cfg(test)]
 mod prove_registrazione {
     use super::*;
+
+    #[test]
+    fn volume_automatico() {
+        let mut v = Volume::nuovo(true);
+        // rumore di fondo basso, poi voce debole (0,03): il guadagno sale verso 8 ma non oltre
+        for _ in 0..200 { v.aggiorna(0.0005); }
+        let mut k = 1.0;
+        // si canta con qualche respiro in mezzo
+        for i in 0..2000 { k = v.aggiorna(if i % 40 < 37 { 0.03 } else { 0.0005 }); }
+        assert!(k > 6.0 && k <= 8.0, "{k}");
+        // voce normale (0,4): torna a 1
+        for i in 0..3000 { k = v.aggiorna(if i % 40 < 37 { 0.4 } else { 0.0005 }); }
+        assert!(k < 1.1, "{k}");
+        // stanza rumorosa (0,01 senza voce): non alza il rumore
+        let mut v = Volume::nuovo(true);
+        for _ in 0..3000 { k = v.aggiorna(0.01); }
+        assert!(k < 1.1, "{k}");
+        // telefono: niente
+        assert_eq!(Volume::nuovo(false).aggiorna(0.01), 1.0);
+    }
+
+    #[test]
+    fn canale_con_la_voce() {
+        let q = vec![VecDeque::from(vec![0.0f32; 10]), VecDeque::from(vec![0.5f32; 10])];
+        assert_eq!(canale_migliore(&q, 0, 10), 1);
+    }
 
     #[test]
     fn traccia_con_pezzi_e_silenzio() {

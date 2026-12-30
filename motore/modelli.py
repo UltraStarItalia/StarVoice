@@ -6,6 +6,9 @@
 - GAME di openvpi: trasforma la voce in note (CC BY-NC-SA 4.0, uso non commerciale)  https://github.com/openvpi/GAME
 - Mel-Band RoFormer: separazione della voce più pulita, facoltativa (MIT)  https://huggingface.co/audiojs/mel-roformer
 
+Tutti i file si scaricano con scarica_url: prima con Python e, se Windows o l'antivirus bloccano Python
+(errore 10013), con curl, che è già dentro Windows 10 e 11 (e su Mac e Linux).
+
 Ogni file viene controllato (dimensione e, dove la conosciamo, impronta SHA-256): se non è quello giusto non si usa.
 Uso dall'installazione:  python modelli.py --cartella <cartella dei modelli> [--roformer]
 Scritto da zero per StarVoice.
@@ -15,6 +18,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import urllib.request
 import zipfile
@@ -32,6 +36,154 @@ GAME_ZIP = {'url': 'https://github.com/openvpi/GAME/releases/download/v1.0.3/GAM
             'cartella': 'GAME-1.0.3-large-onnx'}
 GAME_FILE = {'encoder.onnx': 80398908, 'segmenter.onnx': 159935922, 'estimator.onnx': 153459702,
              'dur2bd.onnx': 2632, 'bd2dur.onnx': 4569}
+
+
+# Demucs (separazione della voce): il modello htdemucs, dove lo cerca torch (TORCH_HOME/hub/checkpoints)
+DEMUCS = {'url': 'https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th',
+          'file': '955717e8-8726e21a.th', 'sha256_inizio': '8726e21a'}
+# Whisper (parole): i file che servono a faster-whisper
+WHISPER_FILE = ('config.json', 'preprocessor_config.json', 'model.bin', 'tokenizer.json', 'vocabulary.')
+AGENTE = 'StarVoice (https://github.com/UltraStarItalia/StarVoice)'
+
+
+def _curl():
+    """curl del sistema (in Windows c'è dalla versione 1803 di Windows 10)."""
+    if os.name == 'nt':
+        p = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32', 'curl.exe')
+        if os.path.isfile(p):
+            return p
+    return shutil.which('curl')
+
+
+def _con_python(url, dest, totale, avanza, nome):
+    req = urllib.request.Request(url, headers={'User-Agent': AGENTE})
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest, 'wb') as f:
+        totale = totale or int(r.headers.get('Content-Length') or 0)
+        fatti, ultimo = 0, -1
+        while True:
+            blocco = r.read(1 << 20)
+            if not blocco:
+                break
+            f.write(blocco)
+            fatti += len(blocco)
+            if avanza and totale:
+                pct = int(100 * fatti / totale)
+                if pct // 10 != ultimo:
+                    ultimo = pct // 10
+                    avanza('%s: %d%%' % (nome, pct))
+
+
+def _con_curl(url, dest, avanza, nome):
+    c = _curl()
+    if not c:
+        raise RuntimeError('curl non trovato')
+    if avanza:
+        avanza(nome + ': scarico con curl…')
+    # -C - riprende un file a metà; --retry riprova da solo se la connessione cade
+    r = subprocess.run([c, '-L', '--fail', '--silent', '--show-error', '--retry', '3', '-C', '-', '-A', AGENTE,
+                        '-o', dest, url], capture_output=True, text=True,
+                       creationflags=0x08000000 if os.name == 'nt' else 0)
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or '').strip() or 'curl ha dato errore %d' % r.returncode)
+
+
+def scarica_url(url, dest, totale=None, avanza=None, nome=None):
+    """Scarica url in dest (prima in dest.parziale, poi lo rinomina). Ritorna dest."""
+    nome = nome or os.path.basename(dest)
+    os.makedirs(os.path.dirname(dest) or '.', exist_ok=True)
+    tmp = dest + '.parziale'
+    try:
+        if os.path.exists(tmp) and _curl():
+            raise OSError('file a metà: lo riprendo con curl')
+        _con_python(url, tmp, totale, avanza, nome)
+    except Exception as e1:
+        try:
+            _con_curl(url, tmp, avanza, nome)
+        except Exception as e2:
+            raise RuntimeError('Non riesco a scaricare %s.\nCon Python: %s\nCon curl: %s\n'
+                               'Se hai un antivirus o un firewall, controlla che non blocchi StarVoice.' % (nome, e1, e2))
+    if totale and os.path.getsize(tmp) != totale:
+        os.remove(tmp)
+        raise RuntimeError('Il file ' + nome + ' scaricato non è completo. Riprova.')
+    os.replace(tmp, dest)
+    return dest
+
+
+def _leggi_json(url):
+    p = os.path.join(os.environ.get('TEMP') or os.environ.get('TMPDIR') or '/tmp', 'sv-%d.json' % os.getpid())
+    try:
+        scarica_url(url, p, nome='elenco dei file')
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    finally:
+        try:
+            os.remove(p)
+        except OSError:
+            pass
+
+
+def demucs_pronto(torch_home):
+    return os.path.isfile(os.path.join(torch_home, 'hub', 'checkpoints', DEMUCS['file']))
+
+
+def scarica_demucs(torch_home, avanza=None):
+    dest = os.path.join(torch_home, 'hub', 'checkpoints', DEMUCS['file'])
+    if os.path.isfile(dest):
+        return dest
+    if avanza:
+        avanza('Scarico il modello della voce (Demucs, circa 80 MB)')
+    scarica_url(DEMUCS['url'], dest, avanza=avanza, nome='Demucs')
+    if not impronta(dest).startswith(DEMUCS['sha256_inizio']):
+        os.remove(dest)
+        raise RuntimeError('Il modello Demucs scaricato non è quello giusto.')
+    return dest
+
+
+def repo_whisper(nome):
+    if '/' in nome:
+        return nome
+    try:
+        from faster_whisper.utils import _MODELS
+        return _MODELS.get(nome) or 'Systran/faster-whisper-' + nome
+    except Exception:
+        return 'Systran/faster-whisper-' + nome
+
+
+def cartella_whisper(base, nome):
+    return os.path.join(base, 'whisper', repo_whisper(nome).replace('/', '__'))
+
+
+def whisper_pronto(base, nome):
+    c = cartella_whisper(base, nome)
+    return os.path.isfile(os.path.join(c, 'model.bin')) and os.path.isfile(os.path.join(c, 'pronto.txt'))
+
+
+def scarica_whisper(base, nome, avanza=None):
+    """Scarica un modello di faster-whisper in una cartella normale e ritorna la cartella."""
+    c = cartella_whisper(base, nome)
+    if whisper_pronto(base, nome):
+        return c
+    repo = repo_whisper(nome)
+    elenco = _leggi_json('https://huggingface.co/api/models/%s/tree/main' % repo)
+    voci = [v for v in elenco if v.get('type') == 'file' and
+            any(v['path'] == n or (n.endswith('.') and v['path'].startswith(n)) for n in WHISPER_FILE)]
+    if not any(v['path'] == 'model.bin' for v in voci):
+        raise RuntimeError('Il modello ' + nome + ' non si trova su Hugging Face.')
+    for v in voci:
+        dest = os.path.join(c, v['path'])
+        if os.path.isfile(dest) and os.path.getsize(dest) == v.get('size'):
+            continue
+        if avanza and v.get('size', 0) > 10 << 20:
+            avanza('Scarico il modello delle parole (%d MB)' % (v['size'] // 1048576))
+        scarica_url('https://huggingface.co/%s/resolve/main/%s' % (repo, v['path']), dest,
+                    totale=v.get('size'), avanza=avanza, nome=v['path'])
+        oid = (v.get('lfs') or {}).get('oid')
+        if oid and impronta(dest) != oid:
+            os.remove(dest)
+            raise RuntimeError('Il file ' + v['path'] + ' del modello delle parole non è quello giusto.')
+    with open(os.path.join(c, 'pronto.txt'), 'w') as f:
+        f.write(repo)
+    return c
 
 
 def impronta(percorso):
@@ -59,15 +211,11 @@ def scarica_hf(base, m, avanza=None):
     p = percorso_hf(base, m)
     if p:
         return p
-    from huggingface_hub import hf_hub_download
-    dest = _cartella_hf(base, m)
-    os.makedirs(dest, exist_ok=True)
+    p = os.path.join(_cartella_hf(base, m), m['file'])
     if avanza:
         avanza('Scarico ' + m['file'] + (' (%d MB)' % (m['bytes'] // 1048576) if 'bytes' in m else ''))
-    p = hf_hub_download(m['repo'], m['file'], revision=m['rev'], local_dir=dest)
-    if 'bytes' in m and os.path.getsize(p) != m['bytes']:
-        os.remove(p)
-        raise RuntimeError('Il file ' + m['file'] + ' scaricato non è quello giusto (dimensione diversa).')
+    scarica_url('https://huggingface.co/%s/resolve/%s/%s' % (m['repo'], m['rev'], m['file']), p,
+                totale=m.get('bytes'), avanza=avanza, nome=m['file'])
     if 'sha256' in m and impronta(p) != m['sha256']:
         os.remove(p)
         raise RuntimeError('Il file ' + m['file'] + ' scaricato non è quello giusto (impronta diversa).')
@@ -88,21 +236,10 @@ def scarica_game(base, avanza=None):
         return cartella_game(base)
     c = cartella_game(base)
     os.makedirs(c, exist_ok=True)
-    zipp = os.path.join(base, 'game.zip.parziale')
+    zipp = os.path.join(base, 'game.zip')
     if avanza:
         avanza('Scarico GAME (%d MB)' % (GAME_ZIP['bytes'] // 1048576))
-    with urllib.request.urlopen(GAME_ZIP['url'], timeout=60) as r, open(zipp, 'wb') as f:
-        fatti, ultimo = 0, -1
-        while True:
-            blocco = r.read(1 << 20)
-            if not blocco:
-                break
-            f.write(blocco)
-            fatti += len(blocco)
-            pct = int(100 * fatti / GAME_ZIP['bytes'])
-            if avanza and pct // 10 != ultimo:
-                ultimo = pct // 10
-                avanza('GAME: %d%%' % pct)
+    scarica_url(GAME_ZIP['url'], zipp, totale=GAME_ZIP['bytes'], avanza=avanza, nome='GAME')
     if os.path.getsize(zipp) != GAME_ZIP['bytes'] or impronta(zipp) != GAME_ZIP['sha256']:
         os.remove(zipp)
         raise RuntimeError('Il pacchetto GAME scaricato non è quello giusto.')
@@ -141,9 +278,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cartella', required=True)
     ap.add_argument('--roformer', action='store_true', help='scarica anche il modello della separazione migliore')
+    ap.add_argument('--torch', default='', help='TORCH_HOME: scarica anche il modello di Demucs')
+    ap.add_argument('--whisper', default='', help='nome del modello di Whisper da scaricare')
     a = ap.parse_args()
     os.makedirs(a.cartella, exist_ok=True)
     scrivi = lambda t: print(t, flush=True)
+    if a.torch:
+        scarica_demucs(a.torch, scrivi)
+        scrivi('Modello della voce pronto')
+    if a.whisper:
+        try:  # già scaricato con le versioni precedenti?
+            from faster_whisper.utils import download_model
+            download_model(a.whisper, cache_dir=os.environ.get('HF_HOME') or None, local_files_only=True)
+        except Exception:
+            scarica_whisper(a.cartella, a.whisper, scrivi)
+        scrivi('Modello delle parole pronto')
     scarica_hf(a.cartella, FCPE, scrivi)
     scrivi('Modello dell\'intonazione pronto')
     scarica_game(a.cartella, scrivi)

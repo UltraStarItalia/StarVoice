@@ -181,21 +181,15 @@ fn installa_passi(app: &AppHandle, gpu: bool) -> Result<(), String> {
     ambiente(&mut c, &dir);
     esegui(app, "librerie", c)?;
 
-    // 5. i modelli, così la prima canzone non aspetta
+    // 5. i modelli, così la prima canzone non aspetta: Demucs (voce), Whisper (parole),
+    //    FCPE (intonazione), GAME (note) e aligner (sillabe a tempo), circa 3 GB.
+    //    Li scarica modelli.py: se l'antivirus blocca Python, usa curl di Windows.
     scrivi_script(&dir)?;
     let mut c = Command::new(&py);
-    c.args(["-c", "from demucs.pretrained import get_model; get_model('htdemucs'); print('Modello della voce pronto')"]);
+    c.arg(dir.join("modelli.py")).arg("--cartella").arg(dir.join("modelli"))
+        .arg("--torch").arg(dir.join("torch")).arg("--whisper").arg(MODELLO_PREDEFINITO);
     ambiente(&mut c, &dir);
-    esegui(app, "modelli", c)?;
-    let mut c = Command::new(&py);
-    c.args(["-c", &format!("from faster_whisper import download_model; download_model('{}', cache_dir=r'{}'); print('Modello delle parole pronto')", MODELLO_PREDEFINITO, dir.join("hf").display())]);
-    ambiente(&mut c, &dir);
-    esegui(app, "modelli", c)?;
-    // intonazione (FCPE), note (GAME) e sillabe a tempo (aligner): circa 1,7 GB
-    let mut c = Command::new(&py);
-    c.arg(dir.join("modelli.py")).arg("--cartella").arg(dir.join("modelli"));
-    ambiente(&mut c, &dir);
-    esegui(app, "modelli", c).map_err(|e| format!("Non riesco a scaricare i modelli delle note e delle sillabe. Controlla la connessione e riprova.\n{}", e))?;
+    esegui(app, "modelli", c).map_err(|e| format!("Non riesco a scaricare i modelli. Controlla la connessione e che l'antivirus o il firewall non blocchino StarVoice, poi riprova.\n{}", e))?;
 
     // 6. pulizia: la cache dei pacchetti non serve più
     let _ = std::fs::remove_dir_all(dir.join("cache"));
