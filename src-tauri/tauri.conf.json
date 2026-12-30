@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "StarVoice",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "identifier": "org.ultrastaritalia.starvoice",
   "build": {
     "frontendDist": "../ui"
@@ -50,6 +50,18 @@
     "macOS": {
       "infoPlist": "Info.plist",
       "signingIdentity": "-"
+    },
+    "createUpdaterArtifacts": false
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJDNzAwM0NDMkQ2NzBCNjAKUldSZ0MyY3R6QU53dkt2NUxhVUFDUzlBaEVEUWlCVU9ya3lySUUwcFlnZGpEbFVxUnltSzEzR0kK",
+      "endpoints": [
+        "https://github.com/UltraStarItalia/StarVoice/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

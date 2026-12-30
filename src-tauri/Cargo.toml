@@ -1,6 +1,6 @@
 [package]
 name = "starvoice"
-version = "0.7.1"
+version = "0.8.0"
 description = "StarVoice - il karaoke di UltraStar Italia"
 authors = ["UltraStar Italia"]
 license = "GPL-3.0-or-later"
@@ -31,6 +31,7 @@ qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 if-addrs = "0.13"
 # canzoni nuove senza riavviare: osserva le cartelle
 notify = { version = "6", default-features = false, features = ["macos_fsevent"] }
+tauri-plugin-updater = "2"
 
 # anche in prova ("npm run dev") il riconoscimento della voce deve andare veloce
 [profile.dev]

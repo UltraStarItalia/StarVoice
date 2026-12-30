@@ -1,5 +1,13 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.0 — 30 dicembre 2026
+
+### Novità
+- ⬆️ **Aggiornamento automatico**: quando si apre, StarVoice guarda su GitHub se è uscita una versione nuova, la scarica in sottofondo e controlla che sia firmata da UltraStar Italia. Quando è pronta, il menu propone «Aggiorna e riavvia» (oppure «Più tardi»). Non riguarda la versione del Microsoft Store, che si aggiorna dallo Store. Come funziona e come si prepara la chiave delle firme: `docs/AGGIORNAMENTI.md`.
+
+### Da sapere
+- Chi ha una versione precedente installa a mano la 0.8.0 una volta sola: da lì in poi gli aggiornamenti arrivano da soli.
+
 ## 0.7.1 — 30 dicembre 2026
 
 ### Correzioni

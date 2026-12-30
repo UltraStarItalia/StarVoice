@@ -204,4 +204,22 @@
 		});
 		segna();
 	})();
+
+	/* ---------- aggiornamento automatico: StarVoice lo scarica da solo all'avvio, qui si sceglie quando installarlo ---------- */
+	(function () {
+		var c = window.__TAURI__ && window.__TAURI__.core, ev = window.__TAURI__ && window.__TAURI__.event;
+		if (!c) return;
+		var T = window.SV_T || function (x) { return x; }, rimandato = false;
+		function mostra(s) {
+			if (!s || !s.pronto || rimandato) return;
+			$('aggVersione').textContent = s.versione; $('aggiornamento').hidden = false;
+		}
+		c.invoke('aggiornamento_stato').then(mostra).catch(function () {});
+		if (ev) ev.listen('aggiornamento', function (e) { mostra(e.payload); });
+		$('aggDopo').onclick = function () { rimandato = true; $('aggiornamento').hidden = true; };
+		$('aggOra').onclick = function () {
+			var b = this; b.disabled = true; b.textContent = '⏳ ' + T('Installo…');
+			c.invoke('aggiornamento_installa').catch(function (e) { b.disabled = false; b.textContent = '⚠️ ' + e; });
+		};
+	})();
 })();

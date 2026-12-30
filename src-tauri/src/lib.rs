@@ -1,5 +1,6 @@
 //! StarVoice - il karaoke di UltraStar Italia (programma per Windows, Mac e Linux)
 
+mod aggiorna;
 mod analisi;
 mod canzoni;
 mod controllo;
@@ -353,15 +354,23 @@ fn esegui_per_tv(app: &tauri::AppHandle, cmd: &str, a: serde_json::Value) -> Res
     }
 }
 
+#[tauri::command]
+fn aggiornamento_stato() -> serde_json::Value { aggiorna::stato() }
+
+#[tauri::command]
+fn aggiornamento_installa(app: tauri::AppHandle) -> Result<(), String> { aggiorna::installa(&app) }
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             use tauri::Manager;
             if let Ok(dir) = app.path().app_log_dir() {
                 registro::avvia(&dir, &app.package_info().version.to_string());
             }
+            aggiorna::controlla(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -412,7 +421,9 @@ pub fn run() {
             registra_inizia,
             registra_pausa,
             registra_fine,
-            esibizione_salva
+            esibizione_salva,
+            aggiornamento_stato,
+            aggiornamento_installa
         ])
         .build(tauri::generate_context!())
         .expect("errore all'avvio di StarVoice")

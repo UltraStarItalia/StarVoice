@@ -1,6 +1,9 @@
 # Costruisce il programma StarVoice per Windows, Mac e Linux.
 # Parte da solo quando si pubblica una versione (tag che inizia con "v", es. v0.1.0)
 # oppure a mano dalla scheda "Actions" di GitHub (pulsante "Run workflow").
+# Aggiornamento automatico: se nei Secrets del repository c'è TAURI_SIGNING_PRIVATE_KEY (e, se l'hai messa,
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD), i programmi vengono firmati per l'aggiornamento e nella Release
+# compare latest.json, il file che StarVoice controlla all'avvio (vedi docs/AGGIORNAMENTI.md).
 # Su Windows crea anche il pacchetto MSIX per il Microsoft Store, se nelle variabili del repository
 # ci sono MSIX_NOME, MSIX_EDITORE e MSIX_NOME_EDITORE (vedi strumenti/msix/crea-msix.ps1).
 name: Costruisci StarVoice
@@ -57,13 +60,15 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           releaseName: 'StarVoice ${{ github.ref_name }}'
           releaseBody: 'Scarica il file per il tuo sistema qui sotto: Windows (.msi o .exe), Mac (.dmg), Linux (.AppImage o .deb).'
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.argomenti }}
+          args: ${{ matrix.argomenti }} ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && format('--config {0}/src-tauri/aggiornamenti.conf.json', github.workspace) || '' }}
 
       - name: Programmi pronti (se avviato a mano)
         if: github.ref_type != 'tag'

@@ -1,8 +1,10 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.7.1** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.0** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
+- [ ] Aggiornamento automatico: crea la chiave delle firme e mettila nei Secrets di GitHub (passi in `docs/AGGIORNAMENTI.md`), poi dimmi «fatto» e metto io la chiave pubblica nel programma.
+- [ ] Copia `costruisci.yml (da sostituire in .github-workflows)` sopra `.github\workflows\costruisci.yml`.
 - [x] Repository pubblico su GitHub: https://github.com/UltraStarItalia/StarVoice (organizzazione UltraStarItalia, licenza GPL-3.0).
 - [x] Prima versione pubblicata in Releases: v0.6.1 (il Mac si aggiunge quando GitHub ha un Mac libero: *Re-run failed jobs*).
 - [x] Verifica in due passaggi su GitHub attiva.

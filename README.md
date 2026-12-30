@@ -2,7 +2,7 @@
 
 Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windows, Mac e Linux**, fatto dalla community di [UltraStar Italia](https://ultrastar.altervista.org).
 
-**Versione attuale: 0.7.1** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+**Versione attuale: 0.8.0** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Cosa fa
 
@@ -39,6 +39,8 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 Le versioni pronte da installare si trovano nella pagina **Releases** di questo progetto (Windows `.msi`/`.exe`, Mac `.dmg`, Linux `.AppImage`/`.deb`). Prima di scaricare, leggi la [Code signing policy](docs/CODE-SIGNING.md).
 
 Finché la firma non è attiva, Windows al primo avvio mostra «Windows ha protetto il PC»: premi *Ulteriori informazioni* e poi *Esegui comunque*. Sul Mac, la prima volta il sistema blocca StarVoice: apri *Impostazioni di Sistema › Privacy e sicurezza* e, in fondo, premi *Apri comunque*.
+
+Dalla versione 0.8.0 StarVoice si **aggiorna da solo**: all'avvio scarica la versione nuova e propone «Aggiorna e riavvia» (dettagli in [`docs/AGGIORNAMENTI.md`](docs/AGGIORNAMENTI.md)).
 
 Per aiuto, domande e canzoni: il forum di [UltraStar Italia](https://ultrastar.altervista.org).
 
