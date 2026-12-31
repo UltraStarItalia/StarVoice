@@ -173,10 +173,19 @@
 		$('arco').style.strokeDasharray = c; $('arco').style.strokeDashoffset = c * (1 - ultimoPct / 100);
 		$('perc').textContent = Math.floor(ultimoPct) + '%';
 	}
+	var restoLiscio = 0;
 	function orologio() {
 		var s = Math.round((performance.now() - inizio) / 1000), t = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
 		var stima = '';
-		if (ultimoPct > 8 && ultimoPct < 99) { var resto = s * (100 - ultimoPct) / ultimoPct; stima = ' · mancano circa ' + (resto > 90 ? Math.round(resto / 60) + ' minuti' : Math.max(10, Math.round(resto / 10) * 10) + ' secondi'); }
+		/* tempo che manca: da quanto è servito finora per arrivare alla percentuale attuale, ammorbidito per non saltare */
+		if (ultimoPct >= 2 && ultimoPct < 99 && s >= 15) {
+			var resto = s * (100 - ultimoPct) / ultimoPct;
+			restoLiscio = restoLiscio ? Math.max(0, restoLiscio - 1) * 0.85 + resto * 0.15 : resto;
+			var r = restoLiscio, fine = new Date(Date.now() + r * 1000);
+			var quando = ('0' + fine.getHours()).slice(-2) + ':' + ('0' + fine.getMinutes()).slice(-2);
+			stima = ' · ' + tr('mancano circa') + ' ' + (r > 90 ? Math.round(r / 60) + ' min' : Math.max(10, Math.round(r / 10) * 10) + ' s') +
+				' · ' + tr('finisce verso le') + ' ' + quando;
+		}
 		$('tempo').textContent = '⏱️ ' + t + stima;
 		if (s % 12 === 0) $('consiglio').textContent = CONSIGLI[(s / 12) % CONSIGLI.length];
 	}
@@ -262,7 +271,7 @@
 		if (vu && !/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)[A-Za-z0-9_-]{11}/.test(vu) && !/^[A-Za-z0-9_-]{11}$/.test(vu)) { errore('Il link del video non sembra un video di YouTube: correggilo o lascia il campo vuoto.'); return; }
 		var rich = richiesta(false);
 		if (!rich) return;
-		occupato = true; ultimoPct = 0; disegnaPct(0); inizio = performance.now();
+		occupato = true; ultimoPct = 0; restoLiscio = 0; disegnaPct(0); inizio = performance.now();
 		mostraSolo('lavoro'); segnaFase($('fasiCrea'), 'audio'); $('consiglio').textContent = CONSIGLI[0];
 		clearInterval(timer); timer = setInterval(orologio, 1000); orologio();
 		invoke('crea_canzone', { richiesta: rich }).then(finito, function (e) {

@@ -4,7 +4,8 @@
 
 ### Correzioni
 - 📶 Avanzamento dell'installazione: i GB scaricati venivano contati due volte su alcuni PC Windows (il traffico passa anche dalle schede di rete virtuali). Ora conta solo la scheda di rete principale, e il numero dei GB scaricati non supera mai il totale.
-- 🎵 Crea canzone: cliccando sul riquadro non si apriva più la finestra per scegliere l'mp3 (errore della 0.8.1). Ora si apre di nuovo.
+- ⏱️ Crea canzone: oltre al tempo passato mostra quanto manca (si aggiorna man mano) e l'ora in cui finisce, già dal 2%.
+- 🎵 Crea canzone: cliccando sul riquadro non si apriva più la finestra per scegliere l'mp3, la copertina o la cartella (errore della 0.8.1). Ora si apre di nuovo.
 
 ## 0.8.1 — 31 dicembre 2026
 
