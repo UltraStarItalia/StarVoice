@@ -1482,6 +1482,13 @@ html.tv .riga-piccoli .riquadro.piccolo b{font-size:clamp(15px,1.25vw,18px)}
 .toast.aggiornamento[hidden]{display:none}
 .toast.aggiornamento .agg-pulsanti{display:flex;gap:8px}
 .toast.aggiornamento .agg-pulsanti button{height:42px;display:inline-flex;align-items:center}
+.novita{max-height:55vh;overflow:auto;text-align:left;padding-right:6px}
+.novita h3{margin:18px 0 6px;font-size:20px;color:#fff}
+.novita h3:first-child{margin-top:0}
+.novita h4{margin:10px 0 4px;font-size:15px;color:#c4b5fd}
+.novita ul{margin:0 0 6px;padding-left:20px}
+.novita li{margin:4px 0;line-height:1.45}
+.finestra .azioni-sx form{display:inline}
 
 /* Crea canzone: avanzamento dello scaricamento del motore */
 .scaricamento{margin:0 0 12px;display:grid;gap:6px;font-size:13px;color:var(--testo-tenue,#c7c2e8)}

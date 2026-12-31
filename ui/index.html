@@ -170,10 +170,18 @@
 	<div class="azioni-sx"><button id="esciSi" class="primario">⏻ Esci</button><button id="esciNo" autofocus>Resta</button></div>
 </dialog>
 
+<dialog id="finestraNovita" class="finestra">
+	<h2>📋 Cosa c'è di nuovo</h2>
+	<p class="aiuto" id="novitaDa"></p>
+	<div id="novitaTesto" class="novita" data-no-traduci></div>
+	<div class="azioni-sx"><button type="button" class="primario" id="novitaAggiorna">⬆️ Aggiorna e riavvia</button><form method="dialog"><button>Chiudi</button></form></div>
+</dialog>
+
 <div class="toast aggiornamento" id="aggiornamento" hidden role="status">
 	<span class="agg-testo">🎉 <span>È pronta la nuova versione di StarVoice:</span> <b id="aggVersione" data-no-traduci></b></span>
 	<span class="agg-pulsanti">
 		<button type="button" class="primario" id="aggOra">⬆️ Aggiorna e riavvia</button>
+		<button type="button" id="aggNovita" title="Cosa cambia con la nuova versione (anche le versioni che hai saltato)">📋 Novità</button>
 		<button type="button" id="aggDopo">Più tardi</button>
 	</span>
 </div>

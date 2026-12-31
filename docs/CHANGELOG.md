@@ -1,5 +1,10 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.9 — 31 dicembre 2026
+
+### Aggiornamenti
+- 📋 **Pulsante «Novità» nell'avviso di aggiornamento**: mostra cosa cambia con la nuova versione. Se hai saltato qualche versione, le vedi tutte, dalla tua a quella nuova. Le novità arrivano da GitHub, quindi serve internet.
+
 ## 0.8.8 — 31 dicembre 2026
 
 ### Crea canzone ed editor

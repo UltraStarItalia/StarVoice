@@ -40,11 +40,12 @@ pub fn controlla(app: AppHandle) {
         match up.check().await {
             Ok(Some(u)) => {
                 crate::registro::info(&format!("Aggiornamenti: c'è la versione {}, la scarico", u.version));
-                imposta(&app, json!({ "versione": u.version, "pronto": false }));
+                let attuale = app.package_info().version.to_string();
+                imposta(&app, json!({ "versione": u.version, "attuale": attuale, "pronto": false }));
                 match u.download(|_, _| {}, || {}).await {
                     Ok(dati) => {
                         crate::registro::info(&format!("Aggiornamenti: versione {} scaricata e controllata", u.version));
-                        let v = json!({ "versione": u.version, "pronto": true, "note": u.body.clone().unwrap_or_default() });
+                        let v = json!({ "versione": u.version, "attuale": attuale, "pronto": true, "note": u.body.clone().unwrap_or_default() });
                         *PRONTO.lock().unwrap() = Some((u, dati));
                         imposta(&app, v);
                     }
@@ -61,7 +62,7 @@ pub fn controlla(app: AppHandle) {
     });
 }
 
-/// Per il menu: null, oppure { versione, pronto, note }.
+/// Per il menu: null, oppure { versione, attuale, pronto, note }.
 pub fn stato() -> Value {
     STATO.lock().unwrap().clone().unwrap_or(Value::Null)
 }

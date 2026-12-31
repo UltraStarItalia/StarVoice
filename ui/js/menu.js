@@ -54,7 +54,7 @@
 		if (best) best.focus();
 	}
 	document.addEventListener('keydown', function (e) {
-		if ($('comeSiGioca').open || $('finestraEsci').open || $('finestraLingua').open) return;
+		if ($('comeSiGioca').open || $('finestraEsci').open || $('finestraLingua').open || $('finestraNovita').open) return;
 		var k = e.key;
 		var suMusica = document.activeElement && document.activeElement.closest && document.activeElement.closest('#musica');
 		if (suMusica && (k === 'ArrowRight' || k === 'ArrowLeft')) { e.preventDefault(); volume(window.SV.volumeMusica() + (k === 'ArrowRight' ? 5 : -5)); bip('muovi'); return; }
@@ -212,11 +212,47 @@
 		var T = window.SV_T || function (x) { return x; }, rimandato = false;
 		function mostra(s) {
 			if (!s || !s.pronto || rimandato) return;
-			$('aggVersione').textContent = s.versione; $('aggiornamento').hidden = false;
+			ultimo = s; $('aggVersione').textContent = s.versione; $('aggiornamento').hidden = false;
 		}
 		c.invoke('aggiornamento_stato').then(mostra).catch(function () {});
 		if (ev) ev.listen('aggiornamento', function (e) { mostra(e.payload); });
 		$('aggDopo').onclick = function () { rimandato = true; $('aggiornamento').hidden = true; };
+		/* novità: il changelog preso da GitHub, solo le versioni dopo quella installata (anche se ne hai saltate) */
+		var ultimo = null;
+		function numeri(v) { return String(v || '').replace(/^v/, '').split('.').map(function (n) { return parseInt(n, 10) || 0; }); }
+		function dopo(a, b) { var x = numeri(a), y = numeri(b); for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+		function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+		function riga(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>'); }
+		function disegna(md, attuale, nuova) {
+			var out = [], dentro = false, lista = false;
+			md.split(/\r?\n/).forEach(function (l) {
+				var v = l.match(/^##\s+(\d+\.\d+\.\d+)(.*)$/);
+				if (v) {
+					if (lista) { out.push('</ul>'); lista = false; }
+					dentro = (!attuale || dopo(v[1], attuale)) && (!nuova || !dopo(v[1], nuova));
+					if (dentro) out.push('<h3>' + esc(v[1] + v[2]) + '</h3>');
+					return;
+				}
+				if (!dentro) return;
+				var h = l.match(/^###\s+(.*)$/), p = l.match(/^\s*[-*]\s+(.*)$/);
+				if (h) { if (lista) { out.push('</ul>'); lista = false; } out.push('<h4>' + riga(h[1]) + '</h4>'); }
+				else if (p) { if (!lista) { out.push('<ul>'); lista = true; } out.push('<li>' + riga(p[1]) + '</li>'); }
+			});
+			if (lista) out.push('</ul>');
+			return out.join('');
+		}
+		$('aggNovita').onclick = function () {
+			var s = ultimo || {};
+			if (!s.attuale && window.__TAURI__.app) { window.__TAURI__.app.getVersion().then(function (v) { s.attuale = v; ultimo = s; $('aggNovita').onclick(); }).catch(function () {}); if (!s.provato) { s.provato = true; return; } }
+			$('novitaDa').textContent = s.attuale ? T('Dalla versione') + ' ' + s.attuale + ' ' + T('alla') + ' ' + s.versione : '';
+			$('novitaTesto').innerHTML = '<p>⏳ ' + esc(T('Carico le novità…')) + '</p>';
+			$('finestraNovita').showModal();
+			fetch('https://raw.githubusercontent.com/UltraStarItalia/StarVoice/main/docs/CHANGELOG.md', { cache: 'no-store' })
+				.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+				.then(function (md) { var h = disegna(md, s.attuale, s.versione); $('novitaTesto').innerHTML = h || '<p>' + esc(T('Nessuna novità trovata per questa versione.')) + '</p>'; })
+				.catch(function () { $('novitaTesto').innerHTML = '<p>' + esc(T('Non riesco a caricare le novità: controlla la connessione a internet.')) + '</p>'; });
+		};
+		$('novitaAggiorna').onclick = function () { $('finestraNovita').close(); $('aggOra').click(); };
 		$('aggOra').onclick = function () {
 			var b = this; b.disabled = true; b.textContent = '⏳ ' + T('Installo…');
 			c.invoke('aggiornamento_installa').catch(function (e) { b.disabled = false; b.textContent = '⚠️ ' + e; });
