@@ -1,5 +1,10 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.10 — 31 dicembre 2026
+
+### Canto
+- 🖼️ **La copertina non viene più tagliata**: quando una canzone non ha il video e usa la copertina (quadrata), ora si vede intera al centro, con dietro la stessa immagine ingrandita e sfocata. Le immagini di sfondo larghe (16:9) continuano a riempire tutto lo schermo.
+
 ## 0.8.9 — 31 dicembre 2026
 
 ### Aggiornamenti

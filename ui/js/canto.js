@@ -330,7 +330,26 @@
 		var a = document.createElement('div'); a.className = 'avviso-video'; a.textContent = (window.SV_T ? SV_T(t) : t);
 		a.setAttribute('data-no-traduci', ''); palco.appendChild(a); setTimeout(function () { a.classList.add('via'); }, 5000); setTimeout(function () { a.remove(); }, 5800);
 	}
-	function sfondoFisso() { if (D.info.sfondo || D.info.copertina) schermo.style.background = 'center/cover no-repeat url("' + file(D.info.sfondo || D.info.copertina) + '")'; }
+	/* immagine al posto del video: se è larga (16:9) riempie lo schermo; se è quadrata o stretta (di solito la copertina)
+	   si vede intera al centro, con dietro la stessa immagine ingrandita e sfocata, così non viene tagliata */
+	function sfondoFisso() {
+		var src = D.info.sfondo || D.info.copertina; if (!src) return;
+		var u = file(src), img = new Image();
+		function applica(larga) {
+			tutti('#yt > .sfondo-img').forEach(function (e) { e.remove(); });
+			schermo.classList.toggle('copertina-intera', !larga);
+			if (larga) { schermo.style.background = 'center/cover no-repeat url("' + u + '")'; return; }
+			schermo.style.background = '#000';
+			['sfocata', 'intera'].forEach(function (tipo) {
+				var d = document.createElement('div'); d.className = 'sfondo-img ' + tipo; d.style.backgroundImage = 'url("' + u + '")';
+				schermo.insertBefore(d, schermo.firstChild && tipo === 'intera' ? schermo.firstChild.nextSibling : schermo.firstChild);
+			});
+		}
+		img.onload = function () { applica(img.naturalWidth / img.naturalHeight >= 1.5); };
+		img.onerror = function () { applica(true); };
+		img.src = u;
+	}
+	function togliSfondo() { tutti('#yt > .sfondo-img').forEach(function (e) { e.remove(); }); schermo.classList.remove('copertina-intera'); }
 	function caricaApiYoutube() {
 		return new Promise(function (ok, ko) {
 			if (window.YT && window.YT.Player) return ok();
@@ -363,7 +382,7 @@
 						vOn.pronto = true; try { vOn.p.mute(); vOn.p.setPlaybackRate(audio.playbackRate || 1); } catch (e) {}
 						var f = schermo.querySelector('.yt-online iframe'); if (f) { f.setAttribute('tabindex', '-1'); f.setAttribute('allow', 'autoplay; encrypted-media'); }
 						if (!audio.paused) { vOn.p.seekTo(Math.max(0, audio.currentTime + VIDEOGAP), true); vOn.p.playVideo(); }
-						schermo.style.background = '#000';
+						togliSfondo(); schermo.style.background = '#000';
 					},
 					onError: function (e) {
 						var c = e && e.data;
@@ -379,7 +398,7 @@
 		var DA_CONVERTIRE = /\.(avi|divx|xvid|wmv|flv|mpe?g|vob|3gp|asf|rm|rmvb|ogm|ogv|m2ts|ts)$/i;
 		var preparaVideo = function () {
 			if (video.dataset.prepara) return; video.dataset.prepara = '1';
-			if (D.info.sfondo || D.info.copertina) schermo.style.background = 'center/cover no-repeat url("' + file(D.info.sfondo || D.info.copertina) + '")';
+			sfondoFisso();
 			invoke('video_pronto', { percorso: D.info.video }).then(function (pronto) {
 				if (pronto) { video.src = file(pronto); return; }
 				return invoke('video_stato', { peso: false }).then(function (st) {
@@ -437,7 +456,7 @@
 		video.addEventListener('error', function () { if (!video.dataset.prepara) preparaVideo(); });
 		if (DA_CONVERTIRE.test(D.info.video)) preparaVideo(); else video.src = file(D.info.video);
 	} else if (D.info.sfondo || D.info.copertina) {
-		schermo.style.background = 'center/cover no-repeat url("' + file(D.info.sfondo || D.info.copertina) + '")';
+		sfondoFisso();
 	}
 	function aggiornaVolume() {
 		var f = (typeof fattore === 'number' ? fattore : 1) * (voce ? parseInt($('generale').value, 10) / 100 : 1);

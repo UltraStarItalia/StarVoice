@@ -282,6 +282,11 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .naz a.attivo small{color:#e9e2ff}
 .griglia{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 #yt video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#yt video,#yt .yt-online{z-index:1}
+#yt .sfondo-img{position:absolute;inset:0;background-position:center;background-repeat:no-repeat;z-index:0;pointer-events:none}
+#yt .sfondo-img.sfocata{background-size:cover;filter:blur(28px) brightness(.75) saturate(1.2);transform:scale(1.15)}
+#yt .sfondo-img.intera{background-size:contain}
+.palco.dietro.solo-immagine #yt.copertina-intera{filter:brightness(var(--luce,.7));transform:none}
 .vol[hidden]{display:none}
 
 .giocatore .nome{width:130px;background:var(--s2);border:1px solid var(--bordo);border-radius:8px;color:var(--c);font-weight:700;padding:6px 8px;font-size:13px}
