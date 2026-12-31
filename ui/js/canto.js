@@ -904,7 +904,16 @@
 	if (window.ResizeObserver) new ResizeObserver(dimensiona).observe(cv); else dimensiona();
 	var scintille = [];
 	function arrot(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
-	function trovaRiga(righe, b) { for (var i = 0; i < righe.length; i++) { if (b < righe[i].a + 3) return i; } return righe.length - 1; }
+	/* riga da mostrare: si resta sulla riga finita per 3 battute (per vedere l'ultima nota), ma se la riga dopo
+	   comincia prima si passa subito: nelle canzoni con le righe attaccate la pagina nuova arriva in tempo */
+	function trovaRiga(righe, b) {
+		for (var i = 0; i < righe.length; i++) {
+			var limite = righe[i].a + 3, dopo = righe[i + 1];
+			if (dopo) limite = Math.min(limite, Math.max(righe[i].a, dopo.da - 1));
+			if (b < limite) return i;
+		}
+		return righe.length - 1;
+	}
 
 	function disegnaCorsia(g, b, Y0, H, W, sung) {
 		var r = g.righe[g.idx], sulVideo = OPZ.layout === 'dietro';

@@ -111,6 +111,9 @@
 	/* ================= scrittura ================= */
 	function scriviTxt() {
 		metti('GAP', Math.round(GAP));
+		/* chi salva dall'editor ha controllato la canzone: via l'avviso «automatico, da controllare» lasciato da Crea canzone */
+		var autore = intest('CREATOR');
+		if (/\(\s*automatico,\s*da controllare\s*\)/i.test(autore)) metti('CREATOR', autore.replace(/\s*\(\s*automatico,\s*da controllare\s*\)/i, '').trim() || 'StarVoice');
 		var duetto = S.righe.some(function (r) { return r.chi !== 'tutti'; });
 		['P1', 'P2', 'DUETSINGERP1', 'DUETSINGERP2'].forEach(function (k) { metti(k, ''); });
 		if (duetto) { metti('P1', $('hP1').value.trim() || 'Voce 1'); metti('P2', $('hP2').value.trim() || 'Voce 2'); }

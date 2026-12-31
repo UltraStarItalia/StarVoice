@@ -1,5 +1,15 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.12 — 31 dicembre 2026
+
+### Editor
+- ✅ **Via «automatico, da controllare» dopo il controllo**: le canzoni fatte con Crea canzone hanno `#CREATOR:StarVoice (automatico, da controllare)`. Quando le salvi dall'editor la scritta tra parentesi sparisce e resta `#CREATOR:StarVoice`.
+
+## 0.8.11 — 31 dicembre 2026
+
+### Canto
+- ⏩ **Cambio riga in tempo nelle canzoni con le righe attaccate**: prima la riga finita restava sullo schermo ancora 3 battute anche se la riga dopo era già cominciata, e le prime sillabe arrivavano prima della pagina nuova. Ora, se la riga dopo comincia subito, la pagina cambia appena finisce l'ultima nota (al massimo 1 battuta prima della riga nuova).
+
 ## 0.8.10 — 31 dicembre 2026
 
 ### Canto
