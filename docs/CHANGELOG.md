@@ -1,10 +1,19 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.3 — 31 dicembre 2026
+
+### Correzioni
+- 🧠 Crea canzone si fermava alla fine con «No module named 'requests'»: a faster-whisper mancava una libreria (le versioni nuove di huggingface_hub non la portano più). Ora si installa, e chi ha già il motore viene sistemato da solo alla prossima canzone (pochi secondi, serve internet). In più il controllo di Whisper si fa all'inizio: se qualcosa non va, l'errore arriva subito e non dopo mezz'ora.
+
+### Novità
+- 📚 **Rifare una canzone che hai già**: in Crea canzone, «Parti da una canzone che hai già» prende l'mp3, il titolo, la copertina e il testo dal .txt di una canzone della libreria (anche i duetti) e rifà sillabe a tempo e note. La nuova versione va nella cartella «Artista - Titolo (StarVoice)»: l'originale non viene toccato. Per piccole correzioni resta l'editor (✏️ nella libreria).
+- 📁 **Motore dove vuoi**: prima di installarlo si può scegliere un altro disco o un'altra cartella (per esempio se C: è quasi pieno). StarVoice ci crea la cartella `StarVoice-motore`, mostra lo spazio libero e avvisa se non basta. Per spostarlo dopo: disinstalla e reinstalla.
+- ⏱️ Crea canzone: oltre al tempo passato mostra quanto manca (si aggiorna man mano) e l'ora in cui finisce, già dal 2%.
+
 ## 0.8.2 — 31 dicembre 2026
 
 ### Correzioni
 - 📶 Avanzamento dell'installazione: i GB scaricati venivano contati due volte su alcuni PC Windows (il traffico passa anche dalle schede di rete virtuali). Ora conta solo la scheda di rete principale, e il numero dei GB scaricati non supera mai il totale.
-- ⏱️ Crea canzone: oltre al tempo passato mostra quanto manca (si aggiorna man mano) e l'ora in cui finisce, già dal 2%.
 - 🎵 Crea canzone: cliccando sul riquadro non si apriva più la finestra per scegliere l'mp3, la copertina o la cartella (errore della 0.8.1). Ora si apre di nuovo.
 
 ## 0.8.1 — 31 dicembre 2026

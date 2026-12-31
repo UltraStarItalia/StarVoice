@@ -26,6 +26,13 @@
 			<li>💾 Servono circa <b>6 GB</b> di spazio (circa 10 GB con la scheda video NVIDIA).</li>
 			<li>🌐 Serve internet solo per installare. Dopo funziona anche senza.</li>
 		</ul>
+		<div class="dove-motore" id="doveMotore">
+			<span class="dove-testo">📁 <span>Dove lo installo:</span> <b id="doveCartella" data-no-traduci></b> <small id="doveLibero" data-no-traduci></small></span>
+			<span class="dove-pulsanti">
+				<button type="button" id="doveCambia" title="Scegli un altro disco o un'altra cartella, per esempio se C: è quasi pieno">📂 Cambia…</button>
+				<button type="button" id="doveNormale" hidden title="Torna alla cartella normale di StarVoice">↩️ Cartella normale</button>
+			</span>
+		</div>
 		<label class="spunta grande-spunta" id="rigaGpu" title="Con una scheda video NVIDIA recente la canzone si crea 5-10 volte più in fretta. Se non sai cosa hai, lascia spento."><input type="checkbox" id="gpu"> ⚡ Ho una scheda video NVIDIA (più veloce)</label>
 		<div class="azioni-sx"><button id="vaiInstalla" class="primario grande">⬇️ Installa il motore</button></div>
 		<div id="installazione" class="installazione" hidden>
@@ -47,6 +54,11 @@
 
 	<!-- 2. scelta del file -->
 	<section id="modulo" class="passo" hidden>
+		<div class="rifai-riga">
+			<button type="button" id="rifaiApri" title="Prendi l'mp3, il titolo e il testo da una canzone della libreria e rifai tempi e note. L'originale non viene toccato.">📚 Parti da una canzone che hai già</button>
+			<span class="aiuto" id="rifaiInfo" hidden></span>
+			<button type="button" id="rifaiTogli" hidden title="Torna a creare una canzone nuova">✖️ Annulla</button>
+		</div>
 		<div class="caduta" id="caduta" tabindex="0" title="Trascina qui un mp3 (o un video), oppure clicca per sceglierlo">
 			<div class="caduta-icona">🎵</div>
 			<b id="nomeFile">Trascina qui il file della canzone</b>
@@ -144,6 +156,14 @@
 		<button id="disinstalla" title="Cancella il motore e libera lo spazio. Le canzoni create restano.">🗑️ Disinstalla il motore</button>
 	</footer>
 </main>
+
+<dialog id="finestraRifai" class="finestra">
+	<h2>📚 Quale canzone vuoi rifare?</h2>
+	<p class="aiuto">StarVoice prende l'audio e il testo della canzone e rifà le sillabe a tempo e le note. La nuova versione va in una cartella a parte: l'originale resta com'è.</p>
+	<input id="rifaiCerca" class="cerca-rifai" placeholder="Cerca per titolo o artista…" spellcheck="false">
+	<div class="lista-rifai" id="rifaiLista"></div>
+	<div class="azioni-sx"><button type="button" id="rifaiChiudi">Chiudi</button></div>
+</dialog>
 <div id="toast" class="toast" hidden></div>
 <script src="js/lingue.js"></script>
 <script src="js/traduci.js"></script>

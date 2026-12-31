@@ -20,13 +20,67 @@ const SCRIPT: [(&str, &str); 6] = [
     ("modelli.py", include_str!("../../motore/modelli.py")),
 ];
 /// 2: aligner delle sillabe, FCPE e GAME (onnxruntime e i loro modelli)
-const VERSIONE_MOTORE: u32 = 2;
+/// 3: requests e huggingface_hub 0.x, che servono a faster-whisper (la 2 si sistema da sola, vedi ripara)
+const VERSIONE_MOTORE: u32 = 3;
+/// librerie aggiunte nella versione 3
+const LIBRERIE_V3: [&str; 2] = ["requests==2.32.3", "huggingface_hub<1.0"];
 const MODELLO_PREDEFINITO: &str = "large-v3-turbo";
 
 static IN_CORSO: Mutex<Option<u32>> = Mutex::new(None);
 
+fn base(app: &AppHandle) -> PathBuf {
+    app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("StarVoice"))
+}
+
+/// Il file dove si ricorda la cartella scelta per il motore (se non è quella normale).
+fn file_dove(app: &AppHandle) -> PathBuf { base(app).join("motore-dove.txt") }
+
+/// Nome della cartella che StarVoice crea dentro la cartella scelta (così non tocca gli altri file).
+const SOTTOCARTELLA: &str = "StarVoice-motore";
+
 pub fn cartella(app: &AppHandle) -> PathBuf {
-    app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("StarVoice")).join("motore")
+    if let Ok(t) = std::fs::read_to_string(file_dove(app)) {
+        let t = t.trim();
+        if !t.is_empty() { return PathBuf::from(t); }
+    }
+    base(app).join("motore")
+}
+
+/// Spazio libero sul disco che contiene `p` (in byte), se si riesce a saperlo.
+fn spazio_libero(p: &Path) -> Option<u64> {
+    let mut q = p.to_path_buf();
+    while !q.exists() { if !q.pop() { return None; } }
+    let q = std::fs::canonicalize(&q).unwrap_or(q);
+    let q = q.to_string_lossy().trim_start_matches(r"\\?\").to_lowercase();
+    let dischi = sysinfo::Disks::new_with_refreshed_list().ok()?;
+    dischi.iter()
+        .filter(|d| q.starts_with(&d.mount_point().to_string_lossy().to_lowercase().to_string()))
+        .max_by_key(|d| d.mount_point().as_os_str().len())
+        .map(|d| d.available_space())
+}
+
+/// Sceglie dove installare il motore: `dentro` è la cartella scelta (ci crea StarVoice-motore),
+/// vuota per tornare a quella normale. Solo quando il motore non è installato.
+pub fn scegli_cartella(app: &AppHandle, dentro: &str) -> Result<Value, String> {
+    if IN_CORSO.lock().unwrap().is_some() { return Err("Aspetta che finisca l'installazione.".into()); }
+    let ora = cartella(app);
+    if ora.join("venv").exists() || ora.join("pronto.json").exists() {
+        return Err("Il motore è già installato qui. Per spostarlo, prima disinstallalo.".into());
+    }
+    if dentro.trim().is_empty() {
+        let _ = std::fs::remove_file(file_dove(app));
+        return Ok(stato(app));
+    }
+    let dir = Path::new(dentro.trim()).join(SOTTOCARTELLA);
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Non riesco a creare la cartella {}: {e}", dir.display()))?;
+    let prova = dir.join(".prova-scrittura");
+    std::fs::write(&prova, b"ok").map_err(|_| format!("In {} non si può scrivere: scegli un'altra cartella.", dir.display()))?;
+    let _ = std::fs::remove_file(prova);
+    std::fs::create_dir_all(base(app)).map_err(|e| e.to_string())?;
+    std::fs::write(file_dove(app), dir.to_string_lossy().as_bytes()).map_err(|e| e.to_string())?;
+    // la cartella vuota del motore vecchio non serve più
+    let _ = std::fs::remove_dir(&ora);
+    Ok(stato(app))
 }
 
 fn scrivi_script(dir: &Path) -> Result<(), String> {
@@ -74,11 +128,14 @@ fn ambiente(cmd: &mut Command, dir: &Path) {
 pub fn stato(app: &AppHandle) -> Value {
     let dir = cartella(app);
     let pronto: Option<Value> = std::fs::read_to_string(dir.join("pronto.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
-    let ok = pronto.as_ref().map(|p| p["versione"].as_u64() == Some(VERSIONE_MOTORE as u64)).unwrap_or(false) && python(&dir).exists();
+    // la versione 2 va bene lo stesso: le manca solo una libreria piccola, che crea() aggiunge da sola
+    let ok = pronto.as_ref().map(|p| matches!(p["versione"].as_u64(), Some(v) if v == 2 || v == VERSIONE_MOTORE as u64)).unwrap_or(false) && python(&dir).exists();
     json!({
         "installato": ok,
         "daAggiornare": pronto.is_some() && !ok,
         "cartella": dir.to_string_lossy(),
+        "predefinita": !file_dove(app).exists(),
+        "liberi": spazio_libero(&dir),
         "gpu": pronto.as_ref().map(|p| p["gpu"].as_bool().unwrap_or(false)).unwrap_or(false),
         "roformer": dir.join("modelli").join("audiojs__mel-roformer").join("mel-roformer.fp16.onnx").exists(),
         "mb": if dir.exists() { dimensione(&dir) / 1_048_576 } else { 0 },
@@ -237,6 +294,7 @@ fn installa_passi(app: &AppHandle, gpu: bool) -> Result<(), String> {
     let mut c = Command::new(&uv);
     c.args(["pip", "install", "--python"]).arg(&py)
         .args(["demucs==4.0.1", "faster-whisper==1.1.1", "pyphen==0.17.2", "soundfile==0.12.1", "imageio-ffmpeg==0.5.1", "num2words==0.5.14"])
+        .args(LIBRERIE_V3)
         .args(if intel_mac { ["numpy<2", "onnxruntime==1.19.2"] } else { ["numpy<2.2", "onnxruntime==1.20.1"] });
     ambiente(&mut c, &dir);
     esegui(app, "librerie", c)?;
@@ -260,6 +318,10 @@ fn installa_passi(app: &AppHandle, gpu: bool) -> Result<(), String> {
 pub fn disinstalla(app: &AppHandle) -> Result<(), String> {
     annulla();
     let dir = cartella(app);
+    // per sicurezza: fuori dalla cartella normale cancello solo una cartella creata da StarVoice
+    if file_dove(app).exists() && dir.file_name().map(|n| n != SOTTOCARTELLA).unwrap_or(true) {
+        return Err(format!("La cartella {} non sembra quella del motore: cancellala a mano.", dir.display()));
+    }
     if dir.exists() { std::fs::remove_dir_all(&dir).map_err(|e| e.to_string())?; }
     Ok(())
 }
@@ -296,13 +358,32 @@ pub struct Richiesta {
     /// solo voce e parole: restituisce il testo sentito, per confrontarlo
     #[serde(default)]
     pub solo_testo: bool,
+    /// nome della cartella da creare (vuoto: "Artista - Titolo"); serve per rifare una canzone senza toccare l'originale
+    #[serde(default)]
+    pub nome_cartella: String,
 }
 
 /// Crea la canzone. Blocca finché non ha finito: chiamarla da un thread a parte.
+/// Motore installato con la versione 2: aggiunge le librerie che mancavano (pochi secondi) e lo segna come 3.
+fn ripara(app: &AppHandle, dir: &Path) -> Result<(), String> {
+    let pronto: Value = match std::fs::read_to_string(dir.join("pronto.json")).ok().and_then(|t| serde_json::from_str(&t).ok()) { Some(v) => v, None => return Ok(()) };
+    if pronto["versione"].as_u64() != Some(2) { return Ok(()); }
+    let uv = uv(dir).ok_or("Il motore va reinstallato: manca il programma di installazione.")?;
+    let mut c = Command::new(&uv);
+    c.args(["pip", "install", "--python"]).arg(python(dir)).args(LIBRERIE_V3);
+    ambiente(&mut c, dir);
+    esegui(app, "audio", c).map_err(|e| format!("Non riesco a sistemare il motore (serve internet una volta). {e}"))?;
+    let gpu = pronto["gpu"].as_bool().unwrap_or(false);
+    std::fs::write(dir.join("pronto.json"), json!({ "versione": VERSIONE_MOTORE, "gpu": gpu }).to_string()).map_err(|e| e.to_string())?;
+    crate::registro::info("Motore sistemato: aggiunte requests e huggingface_hub.");
+    Ok(())
+}
+
 pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
     let dir = cartella(app);
     let py = python(&dir);
     if !py.exists() { return Err("Il motore non è installato.".into()); }
+    ripara(app, &dir)?;
     scrivi_script(&dir)?;
     let gpu = stato(app)["gpu"].as_bool().unwrap_or(false);
     let mut file_testo = String::new();
@@ -321,6 +402,7 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
         .arg("--cartella-ai").arg(dir.join("modelli"));
     if gpu { c.arg("--gpu"); }
     if r.solo_testo { c.arg("--solo-testo"); }
+    if !r.nome_cartella.trim().is_empty() { c.arg("--nome-cartella").arg(r.nome_cartella.trim()); }
     ambiente(&mut c, &dir);
     c.stdout(Stdio::piped()).stderr(Stdio::piped()).stdin(Stdio::null());
     let mut figlio: Child = c.spawn().map_err(|e| format!("non riesco ad avviare il motore: {}", e))?;

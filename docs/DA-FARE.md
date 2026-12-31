@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.2** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.3** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [ ] Aggiornamento automatico: crea la chiave delle firme e mettila nei Secrets di GitHub (passi in `docs/AGGIORNAMENTI.md`), poi dimmi «fatto» e metto io la chiave pubblica nel programma.

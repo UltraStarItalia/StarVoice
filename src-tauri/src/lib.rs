@@ -122,6 +122,9 @@ fn motore_installa(app: tauri::AppHandle, gpu: bool) { motore::installa(app, gpu
 fn motore_disinstalla(app: tauri::AppHandle) -> Result<(), String> { motore::disinstalla(&app) }
 
 #[tauri::command]
+fn motore_cartella(app: tauri::AppHandle, dentro: String) -> Result<serde_json::Value, String> { motore::scegli_cartella(&app, &dentro) }
+
+#[tauri::command]
 fn motore_annulla() { motore::annulla(); }
 
 #[tauri::command]
@@ -387,6 +390,7 @@ pub fn run() {
             motore_stato,
             motore_installa,
             motore_disinstalla,
+            motore_cartella,
             motore_annulla,
             crea_canzone,
             apri_cartella,

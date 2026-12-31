@@ -661,6 +661,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ingresso', required=True)
     ap.add_argument('--uscita', required=True, help='cartella delle canzoni: dentro crea "Artista - Titolo"')
+    ap.add_argument('--nome-cartella', default='', help='nome della cartella da creare al posto di "Artista - Titolo"')
     ap.add_argument('--artista', default='')
     ap.add_argument('--titolo', default='')
     ap.add_argument('--lingua', default='')
@@ -687,7 +688,8 @@ def main():
         a.artista, a.titolo = a.artista or aa.strip(), a.titolo or tt.strip()
     a.artista, a.titolo = a.artista or 'Sconosciuto', a.titolo or nome
     base = pulisci_nome(a.artista + ' - ' + a.titolo)
-    dest = os.path.join(a.uscita, base)
+    cartella_nome = pulisci_nome(a.nome_cartella) if a.nome_cartella else base
+    dest = os.path.join(a.uscita, cartella_nome)
     os.makedirs(dest, exist_ok=True)
     lavoro = os.path.join(dest, '.starvoice-lavoro')
     os.makedirs(lavoro, exist_ok=True)
@@ -696,6 +698,12 @@ def main():
         shutil.rmtree(lavoro, ignore_errors=True)
         os.makedirs(lavoro, exist_ok=True)
         scrivi_json(os.path.join(lavoro, 'chiave.json'), chiave)
+    # controllo subito che Whisper si carichi: meglio un errore adesso che dopo mezz'ora di separazione
+    try:
+        import importlib
+        importlib.import_module('faster_whisper.utils')
+    except Exception as e:
+        errore('Il motore non è installato bene (Whisper): ' + str(e) + '. Riprova: StarVoice prova a sistemarlo da solo.')
     ff = ffmpeg_exe()
     import modelli
     ai = modelli.stato(a.cartella_ai)

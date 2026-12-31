@@ -17,12 +17,35 @@
 	function controllaMotore() {
 		return invoke('motore_stato').then(function (s) {
 			$('piede').hidden = !s.installato;
+			mostraDove(s);
 			$('statoMotore').textContent = s.installato ? '🧠 Motore installato' + (s.gpu ? ' (scheda video)' : '') + ' · ' + (s.mb / 1024).toFixed(1).replace('.', ',') + ' GB' : '';
 			if (s.daAggiornare) avviso('Il motore va aggiornato: reinstallalo con il pulsante qui sotto.');
 			mostraSolo(s.installato ? 'modulo' : 'installa');
 			return s;
 		});
 	}
+	/* dove installare il motore (per esempio su un altro disco se C: è pieno) */
+	function gb(b) { return (b / 1073741824).toFixed(b < 10737418240 ? 1 : 0).replace('.', ',') + ' GB'; }
+	function mostraDove(s) {
+		$('doveCartella').textContent = s.cartella;
+		$('doveNormale').hidden = !!s.predefinita;
+		var servono = $('gpu').checked ? 10 : 6, l = $('doveLibero');
+		if (s.liberi != null) {
+			l.textContent = '· ' + tr('liberi') + ' ' + gb(s.liberi);
+			l.classList.toggle('poco', s.liberi < servono * 1073741824);
+			if (s.liberi < servono * 1073741824) l.textContent += ' ⚠️ ' + tr('non bastano');
+		} else l.textContent = '';
+	}
+	$('doveCambia').onclick = function () {
+		T.dialog.open({ directory: true, title: 'Dove installare il motore di Crea canzone' }).then(function (p) {
+			if (!p) return;
+			invoke('motore_cartella', { dentro: p }).then(function (s) { errore(''); mostraDove(s); avviso('Il motore andrà in ' + s.cartella); }, function (e) { errore(String(e)); });
+		});
+	};
+	$('doveNormale').onclick = function () {
+		invoke('motore_cartella', { dentro: '' }).then(function (s) { errore(''); mostraDove(s); }, function (e) { errore(String(e)); });
+	};
+	$('gpu').addEventListener('change', function () { invoke('motore_stato').then(mostraDove).catch(function () {}); });
 	if (/Mac/i.test(navigator.platform)) $('rigaGpu').hidden = true;
 	var fasiInstalla = ['uv', 'python', 'torch', 'librerie', 'modelli'];
 	function segnaFase(lista, fase) {
@@ -115,6 +138,71 @@
 		$('crea').setAttribute('data-aiuto', !file ? 'Prima scegli il file della canzone' : !ok ? 'Scrivi artista e titolo' : 'Ci vogliono alcuni minuti: puoi lasciare il programma a lavorare');
 	}
 	['artista', 'titolo'].forEach(function (id) { $(id).addEventListener('input', controllaModulo); });
+	/* ---------- rifare una canzone che c'è già (mp3 + txt della libreria) ---------- */
+	var rifai = null, librCrea = [];
+	/* il testo di una canzone UltraStar: le sillabe unite in parole e righe, con [P1]/[P2] nei duetti */
+	function testoDaTxt(txt) {
+		var righe = [], riga = '', cantante = '', duetto = /^P\s*[12]\s*$/m.test(txt);
+		function chiudi() { var r = riga.replace(/\s+/g, ' ').trim(); if (r) righe.push(r); riga = ''; }
+		txt.split(/\r?\n/).forEach(function (l) {
+			if (/^P\s*([12])\s*$/.test(l)) {
+				chiudi(); var c = l.replace(/\D/g, '');
+				if (c !== cantante) { cantante = c; righe.push('[P' + c + ']'); }
+				return;
+			}
+			if (l[0] === '-') { chiudi(); return; }
+			var m = /^[:*FRG] +-?\d+ +\d+ +-?\d+ ?(.*)$/.exec(l);
+			if (!m) return;
+			var sill = m[1].replace(/~/g, '');
+			riga += sill;
+		});
+		chiudi();
+		return (duetto ? righe : righe.filter(function (r) { return !/^\[P[12]\]$/.test(r); })).join('\n');
+	}
+	var LINGUE = { italian: 'it', italiano: 'it', english: 'en', inglese: 'en', spanish: 'es', 'español': 'es', spagnolo: 'es', french: 'fr', 'français': 'fr', francese: 'fr', german: 'de', deutsch: 'de', tedesco: 'de', portuguese: 'pt', 'português': 'pt', portoghese: 'pt' };
+	function elencoRifai() {
+		var q = $('rifaiCerca').value.trim().toLowerCase(), l = $('rifaiLista');
+		var trovate = librCrea.filter(function (c) { return c.audio && (!q || (c.artista + ' ' + c.titolo).toLowerCase().indexOf(q) >= 0); })
+			.sort(function (a, b) { return (a.artista + a.titolo).localeCompare(b.artista + b.titolo); }).slice(0, 200);
+		l.innerHTML = '';
+		if (!trovate.length) { l.innerHTML = '<p class="aiuto">' + (librCrea.length ? tr('Nessuna canzone trovata.') : tr('La libreria è vuota: prima scegli la cartella delle canzoni.')) + '</p>'; return; }
+		trovate.forEach(function (c) {
+			var b = document.createElement('button'); b.type = 'button'; b.className = 'voce-rifai';
+			var t = document.createElement('b'); t.textContent = c.titolo; var a = document.createElement('span'); a.textContent = c.artista + (c.anno ? ' · ' + c.anno : '') + (c.duetto ? ' · ' + tr('duetto') : '');
+			b.appendChild(t); b.appendChild(a); b.onclick = function () { scegliRifai(c); };
+			l.appendChild(b);
+		});
+	}
+	function scegliRifai(c) {
+		invoke('leggi_canzone', { percorso: c.percorso }).then(function (r) {
+			var info = r.info || c;
+			if (!info.audio) { errore('Questa canzone non ha il file audio.'); return; }
+			$('finestraRifai').close();
+			$('artista').value = info.artista || ''; $('titolo').value = info.titolo || ''; $('anno').value = /^\d{4}$/.test(info.anno || '') ? info.anno : '';
+			file = ''; scegliFile(info.audio);
+			$('testo').value = testoDaTxt(r.txt || ''); $('dettTesto').open = true;
+			var lg = LINGUE[(info.lingua || '').trim().toLowerCase()]; if (lg && $('lingua').querySelector('option[value="' + lg + '"]')) $('lingua').value = lg;
+			if (info.copertina) { copertina = info.copertina; $('nomeCopertina').textContent = nomeDa(info.copertina); }
+			rifai = { cartella: (info.artista + ' - ' + info.titolo + ' (StarVoice)') };
+			$('rifaiInfo').textContent = '🔁 ' + tr('Rifaccio') + ' «' + info.artista + ' - ' + info.titolo + '»: ' + tr('la nuova versione va nella cartella') + ' «' + rifai.cartella + '».';
+			$('rifaiInfo').hidden = false; $('rifaiTogli').hidden = false;
+			controllaModulo(); errore('');
+		}, function (e) { errore('Non riesco a leggere la canzone: ' + e); });
+	}
+	$('rifaiApri').onclick = function () {
+		(window.SV ? window.SV.leggiLibreria() : Promise.resolve([])).then(function (l) {
+			librCrea = l || []; $('rifaiCerca').value = ''; elencoRifai(); $('finestraRifai').showModal(); $('rifaiCerca').focus();
+		});
+	};
+	$('rifaiCerca').addEventListener('input', elencoRifai);
+	$('rifaiChiudi').onclick = function () { $('finestraRifai').close(); };
+	$('rifaiTogli').onclick = function () {
+		rifai = null; $('rifaiInfo').hidden = true; this.hidden = true;
+		$('testo').value = ''; $('artista').value = ''; $('titolo').value = ''; $('anno').value = '';
+		file = ''; copertina = ''; $('nomeCopertina').textContent = ''; $('caduta').classList.remove('scelto');
+		$('nomeFile').textContent = tr('Trascina qui il file della canzone'); controllaModulo();
+	};
+
 	$('caduta').onclick = function () {
 		T.dialog.open({ multiple: false, title: 'Scegli la canzone', filters: [{ name: 'Audio e video', extensions: AUDIO }] }).then(function (p) { if (p) scegliFile(p); });
 	};
@@ -212,7 +300,7 @@
 			ingresso: file, uscita: dove, artista: $('artista').value.trim(), titolo: $('titolo').value.trim(), anno: $('anno').value.trim(),
 			lingua: $('lingua').value, modello: $('modello').value, testo: soloTesto ? $('testo').value : $(destra ? 'testoVoce' : 'testo').value,
 			copertina: copertina, lingua2: $('lingua2').value === $('lingua').value ? '' : $('lingua2').value,
-			separazione: $('separazione').value, solo_testo: !!soloTesto
+			separazione: $('separazione').value, solo_testo: !!soloTesto, nome_cartella: rifai ? rifai.cartella : ''
 		};
 	}
 	/* "Ascolta la voce": separa la voce e scrive le parole sentite, da confrontare con il testo online */
@@ -301,6 +389,7 @@
 		$('apri').onclick = function () { invoke('apri_cartella', { percorso: r.cartella }); };
 	}
 	$('altra').onclick = function () {
+		rifai = null; $('rifaiInfo').hidden = true; $('rifaiTogli').hidden = true;
 		file = ''; copertina = ''; $('artista').value = $('titolo').value = $('anno').value = $('testo').value = $('testoVoce').value = $('videoUrl').value = '';
 		$('esitoVoce').textContent = $('esitoConfronto').textContent = ''; $('confronto').hidden = true;
 		document.querySelector('input[name="quale"][value="sx"]').checked = true;
