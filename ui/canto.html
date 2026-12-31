@@ -21,7 +21,8 @@
 				<button id="pausa" title="Pausa (barra spaziatrice)" disabled>⏸</button>
 				<button id="indietro5" title="Indietro di 5 secondi (←)">« 5s</button>
 				<button id="ripeti" title="Ripeti la riga (R)">↺ Riga</button>
-				<label class="vol" title="Volume della musica">🔊 <input type="range" id="volume" min="0" max="100" value="80"></label>
+				<label class="vol" id="volGenerale" title="Volume generale (musica e voce insieme)" hidden>🔊 <input type="range" id="generale" min="0" max="100" value="100"></label>
+				<label class="vol" id="volMusica" title="Volume della musica">🔊 <input type="range" id="volume" min="0" max="100" value="80"></label>
 				<label class="vol" id="voceCantante" title="Volume della voce del cantante (la canzone ha la voce separata)" hidden>🎙️ Voce <input type="range" id="voceVol" min="0" max="100" value="100"></label>
 				<select id="vel" title="Velocità: rallenta per imparare"><option value="1">Velocità 1×</option><option value="0.75">0,75×</option><option value="0.5">0,5×</option></select>
 				<span class="sep"></span>

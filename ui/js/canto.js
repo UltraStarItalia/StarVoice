@@ -302,6 +302,11 @@
 	if (D.info.base && D.info.voce) {
 		voce = new Audio(); voce.preload = 'auto'; voce.src = file(D.info.voce);
 		$('voceCantante').title = 'Volume della voce del cantante (questa canzone ha la voce separata)';
+		$('volume').parentNode.title = 'Volume della base (la musica senza la voce)';
+		$('volMusica').firstChild.nodeValue = '🎵 ' + (window.SV_T ? window.SV_T('Base') : 'Base') + ' ';
+		$('volGenerale').hidden = false;
+		$('generale').value = leggi('svVolGenerale', '100');
+		$('generale').addEventListener('input', function () { scrivi('svVolGenerale', this.value); aggiornaVolume(); });
 	} else {
 		$('voceCantante').title = 'Abbassa la voce del cantante con il filtro karaoke (funziona meglio sulle canzoni con la voce al centro)';
 	}
@@ -435,9 +440,10 @@
 		schermo.style.background = 'center/cover no-repeat url("' + file(D.info.sfondo || D.info.copertina) + '")';
 	}
 	function aggiornaVolume() {
-		var v = parseInt($('volume').value, 10) / 100 * (typeof fattore === 'number' ? fattore : 1);
-		audio.volume = clamp(v, 0, 1);
-		if (voce) voce.volume = v * parseInt($('voceVol').value, 10) / 100;
+		var f = (typeof fattore === 'number' ? fattore : 1) * (voce ? parseInt($('generale').value, 10) / 100 : 1);
+		audio.volume = clamp(parseInt($('volume').value, 10) / 100 * f, 0, 1);
+		/* con la voce separata: 🔊 generale muove tutto, 🎵 Base solo la base, 🎙️ Voce solo la voce */
+		if (voce) voce.volume = clamp(parseInt($('voceVol').value, 10) / 100 * f, 0, 1);
 	}
 	function statoCambiato(st) {
 		inRiproduzione = (st === 1);

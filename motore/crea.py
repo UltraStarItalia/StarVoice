@@ -6,7 +6,7 @@ Da un file audio (o video) a una canzone UltraStar (.txt) già a tempo:
 2. riconosce le parole (Whisper, versione faster-whisper), anche in due lingue
 3. mette ogni sillaba del testo al momento giusto (aligner di Tune Studio, vedi allinea.py)
 4. misura l'intonazione (FCPE) e trova le note (GAME), vedi note.py
-5. divide le parole in sillabe (sillabe.py), calcola BPM e GAP, sceglie le note d'oro e il ritornello
+5. divide le parole in sillabe (sillabe.py), calcola BPM e GAP, trova il ritornello e sceglie le note d'oro (note tenute, a fine riga, uguali nelle righe ripetute)
 6. scrive il .txt con voce e base separate, anche come duetto
 
 Se un modello manca, usa il metodo di prima (tempi di Whisper, intonazione con YIN).
@@ -462,21 +462,48 @@ def costruisci(righe_in, midi, vol, bpm, altezze_game=None):
         if p['b'] + p['l'] == x['b'] and p['l'] > 2 and not x['testo'].startswith('~') and not p['testo'].startswith('~'):
             p['l'] -= 1   # un attimo di respiro tra le sillabe, come nei .txt fatti a mano
 
-    # note d'oro: lunghe, ferme e ben intonate (circa 1 su 14), meglio se a fine riga
-    candidate = []
-    for r in righe:
-        for j, x in enumerate(r['note']):
-            dur = x['e'] - x['s']
-            if x['l'] >= 3 and dur >= 0.35 and not x.get('incerta'):
-                punti = dur * (1.0 / (1.0 + x['dev'])) * x['voc'] * (1.35 if j == len(r['note']) - 1 else 1.0)
-                candidate.append((punti, id(x)))
-    candidate.sort(reverse=True)
-    quante = max(1, int(round(len(note) / 14.0))) if candidate else 0
-    d_oro = {c[1] for c in candidate[:quante]}
     for x in note:
-        x['oro'] = id(x) in d_oro
+        x['oro'] = False   # le sceglie scegli_oro() dopo aver trovato il ritornello
     return {'note': note, 'righe': righe, 'gap': gap, 'msb': msb}
 
+
+
+def scegli_oro(dati):
+    """Note d'oro come nei .txt fatti a mano: poche, sulle note tenute davvero.
+    - la nota deve durare molto più delle altre della sua riga (non una sillaba qualsiasi un po' lunga);
+    - meglio l'ultima nota della riga o quella prima di una pausa, dove il cantante tiene la vocale;
+    - al massimo una per riga, mai due attaccate;
+    - le righe che si ripetono (il ritornello) hanno l'oro sulla stessa sillaba ogni volta, e vengono prima."""
+    righe, note = dati['righe'], dati['note']
+    for x in note:
+        x['oro'] = False
+    gruppi = {}
+    for r in righe:
+        nn = r['note']
+        if len(nn) < 2:
+            continue
+        chiave = normalizza(''.join(x['testo'] for x in nn))
+        med = float(np.median([x['e'] - x['s'] for x in nn]))
+        for j, x in enumerate(nn):
+            dur = x['e'] - x['s']
+            if x['l'] < 3 or dur < 0.4 or x.get('incerta') or dur < 1.8 * med:
+                continue
+            fine = j == len(nn) - 1 or nn[j + 1]['s'] - x['e'] > 0.25
+            punti = dur * (1.0 / (1.0 + x['dev'])) * x['voc'] * (2.0 if fine else 0.6)
+            g = gruppi.setdefault((chiave, j), [0.0, []])
+            g[0] += punti
+            g[1].append(x)
+    quante = max(1, int(round(len(note) / 16.0))) if gruppi else 0
+    fatte, righe_con_oro = 0, set()
+    for (chiave, j), (punti, membri) in sorted(gruppi.items(), key=lambda kv: -kv[1][0]):
+        if fatte >= quante:
+            break
+        if chiave in righe_con_oro:
+            continue
+        righe_con_oro.add(chiave)
+        for x in membri:
+            x['oro'] = True
+            fatte += 1
 
 def trova_ritornello(righe, msb, gap):
     """La sequenza più lunga di righe uguali che si ripete (almeno 2 righe e ~25 secondi)."""
@@ -924,6 +951,7 @@ def main():
     avanza('note', 92, 'Divido le sillabe')
     dati = costruisci(righe, midi, vol, bpm, altezze)
     rit = trova_ritornello(dati['righe'], dati['msb'], dati['gap'])
+    scegli_oro(dati)
     avanza('note', 100)
 
     # 7. scrittura
