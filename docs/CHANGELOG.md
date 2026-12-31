@@ -1,5 +1,11 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.13 — 31 dicembre 2026
+
+### Crea canzone
+- 📝 **Il riquadro del testo è sempre aperto**: prima era nascosto e bisognava aprirlo, ma il testo giusto è quello che fa riuscire bene la canzone.
+- ⭐ Il «Testo online o incollato» è segnato come **scelta consigliata** (è già scelto all'inizio); il «Testo sentito dalla voce» funziona, ma è meno preciso.
+
 ## 0.8.12 — 31 dicembre 2026
 
 ### Editor

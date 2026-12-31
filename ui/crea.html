@@ -90,19 +90,19 @@
 				</select></label>
 			<label>Dove salvarla<select id="dove" title="La canzone finisce in una nuova cartella &quot;Artista - Titolo&quot; qui dentro"></select></label>
 		</div>
-		<details class="testo-giusto" id="dettTesto">
-			<summary title="Facoltativo ma consigliato: le parole saranno giuste e le righe andranno a capo dove le hai scritte">📝 Il testo della canzone <small>(consigliato)</small></summary>
+		<section class="testo-giusto" id="dettTesto">
+			<h3 class="titolo-sezione" title="Le parole saranno giuste e le righe andranno a capo dove le hai scritte">📝 Il testo della canzone <small>(importante per una buona riuscita)</small></h3>
 			<p class="aiuto">StarVoice mette ogni sillaba del testo al momento giusto sulla voce e va a capo dove vai a capo tu. Le righe tra parentesi quadre, tipo [Ritornello], vengono saltate.<br>
 			👥 <b>Duetto:</b> scrivi <code class="no-traduci">[P1]</code> o <code class="no-traduci">[P1: Nome]</code> prima delle righe del primo cantante, <code class="no-traduci">[P2]</code> per il secondo e <code class="no-traduci">[Tutti]</code> per le righe cantate insieme (oppure <code class="no-traduci">P1:</code> all'inizio della riga).</p>
 			<div class="due-testi">
 				<div class="colonna-testo">
-					<div class="titolo-testo">🌐 Testo online o incollato</div>
+					<div class="titolo-testo">🌐 Testo online o incollato <span class="badge-consigliato">⭐ Scelta consigliata</span></div>
 					<div class="azioni-sx stretto"><button id="cercaTesto" type="button" title="Cerca il testo per artista e titolo nell'archivio gratuito LRCLIB (serve internet)">🔎 Cerca il testo online</button><span id="esitoTesto" class="aiuto"></span></div>
 					<textarea id="testo" rows="10" placeholder="Prima riga del testo&#10;Seconda riga…"></textarea>
 					<label class="spunta"><input type="radio" name="quale" value="sx" checked> Usa questo testo</label>
 				</div>
 				<div class="colonna-testo">
-					<div class="titolo-testo">👂 Testo sentito dalla voce</div>
+					<div class="titolo-testo">👂 Testo sentito dalla voce <small class="nota-titolo">(meno preciso)</small></div>
 					<div class="azioni-sx stretto"><button id="ascoltaVoce" type="button" disabled title="Prima scegli il file della canzone. Separa la voce e scrive le parole che sente: ci vogliono alcuni minuti, poi la creazione è più veloce.">👂 Ascolta la voce</button><span id="esitoVoce" class="aiuto"></span></div>
 					<textarea id="testoVoce" rows="10" placeholder="Premi «Ascolta la voce»: qui compaiono le parole che StarVoice sente cantare. Puoi correggerle."></textarea>
 					<label class="spunta"><input type="radio" name="quale" value="dx"> Usa questo testo</label>
@@ -110,7 +110,7 @@
 			</div>
 			<div class="azioni-sx stretto"><button id="confronta" type="button" title="Mostra le parole diverse tra i due testi">🔍 Confronta i due testi</button><span id="esitoConfronto" class="aiuto"></span></div>
 			<div id="confronto" class="confronto" hidden></div>
-		</details>
+		</section>
 		<div class="riga-copertina">
 			<button id="sceltaCopertina" title="Un'immagine jpg o png da mostrare nella libreria">🖼️ Copertina (facoltativa)</button>
 			<span id="nomeCopertina" class="aiuto"></span>
