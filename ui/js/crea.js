@@ -36,7 +36,7 @@
 		$('registro').textContent = registro.join('\n');
 	});
 	/* avanzamento dello scaricamento: quanto, a che velocità e quanto manca (circa) */
-	var T = window.SV_T || function (x) { return x; }, faseScarica = '';
+	var tr = window.SV_T || function (x) { return x; }, faseScarica = '';
 	function mb(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(2).replace('.', ',') + ' GB' : Math.round(b / 1048576) + ' MB'; }
 	function durata(s) {
 		if (s < 60) return Math.max(1, Math.round(s / 5) * 5) + ' s';
@@ -47,12 +47,14 @@
 		if (p.fase !== faseScarica) { faseScarica = p.fase; $('barraScarica').style.width = '0'; }
 		if (!p.scaricati && !p.totale) { box.hidden = true; return; }
 		box.hidden = false;
-		var t = T('Scaricati') + ' ' + mb(p.scaricati);
+		/* il totale annunciato non conta i file piccoli: non mostro mai più del totale */
+		if (p.totale > 0 && p.scaricati > p.totale) p.scaricati = p.totale;
+		var t = tr('Scaricati') + ' ' + mb(p.scaricati);
 		if (p.totale > 0) {
 			var pct = Math.min(99, Math.floor(100 * p.scaricati / p.totale));
 			$('barraScarica').style.width = pct + '%'; box.classList.remove('senza-totale');
-			t += ' ' + T('di') + ' ' + mb(p.totale) + ' (' + pct + '%)';
-			if (p.velocita > 20000 && p.totale > p.scaricati) t += ' · ' + T('mancano circa') + ' ' + durata((p.totale - p.scaricati) / p.velocita);
+			t += ' ' + tr('di') + ' ' + mb(p.totale) + ' (' + pct + '%)';
+			if (p.velocita > 20000 && p.totale > p.scaricati) t += ' · ' + tr('mancano circa') + ' ' + durata((p.totale - p.scaricati) / p.velocita);
 		} else box.classList.add('senza-totale');
 		if (p.velocita > 0) t += ' · ' + (p.velocita / 1048576).toFixed(1).replace('.', ',') + ' MB/s';
 		$('testoScarica').textContent = t;

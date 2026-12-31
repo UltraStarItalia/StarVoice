@@ -140,22 +140,29 @@ fn avvia_misura(app: AppHandle, fase: String, totale: std::sync::Arc<std::sync::
     use std::sync::atomic::Ordering;
     std::thread::spawn(move || {
         let mut reti = match sysinfo::Networks::new_with_refreshed_list() { Ok(r) => r, Err(_) => return };
-        let ricevuti = |r: &sysinfo::Networks| r.iter().map(|(_, d)| d.total_received()).sum::<u64>();
+        // Conto solo la scheda di rete che riceve di più: in Windows lo stesso traffico passa anche da schede
+        // virtuali (Hyper-V, VPN, WSL) e sommarle lo contava due volte.
+        let ricevuti = |r: &sysinfo::Networks| -> std::collections::HashMap<String, u64> {
+            r.iter().map(|(n, d)| (n.to_string_lossy().into_owned(), d.total_received())).collect()
+        };
         let inizio = ricevuti(&reti);
-        let (mut prima, mut velocita) = (inizio, 0.0f64);
+        let scaricati_da = |ora: &std::collections::HashMap<String, u64>| -> u64 {
+            ora.iter().map(|(n, b)| b.saturating_sub(*inizio.get(n).unwrap_or(b))).max().unwrap_or(0)
+        };
+        let (mut prima, mut velocita) = (0u64, 0.0f64);
         let mut t = std::time::Instant::now();
         while !fermo.load(Ordering::Relaxed) {
             std::thread::sleep(std::time::Duration::from_millis(250));
             if t.elapsed().as_millis() < 1000 { continue; }
             reti.refresh(true);
-            let ora = ricevuti(&reti);
+            let ora = scaricati_da(&ricevuti(&reti));
             let dt = t.elapsed().as_secs_f64();
             t = std::time::Instant::now();
             let v = ora.saturating_sub(prima) as f64 / dt;
             prima = ora;
             velocita = if velocita == 0.0 { v } else { velocita * 0.7 + v * 0.3 };
             let _ = app.emit("motore-velocita", json!({
-                "fase": fase, "scaricati": ora.saturating_sub(inizio), "totale": totale.load(Ordering::Relaxed), "velocita": velocita as u64
+                "fase": fase, "scaricati": ora, "totale": totale.load(Ordering::Relaxed), "velocita": velocita as u64
             }));
         }
     })
