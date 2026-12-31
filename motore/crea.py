@@ -337,6 +337,38 @@ def tempi_sillabe_di_riserva(p, m_lisce, vol, fps=100.0):
     return [(conf[i], conf[i + 1]) for i in range(n)]
 
 
+def taglia_code(righe, m_lisce, vol, fps=100.0):
+    """Accorcia le note seguite da una pausa (o ultime della riga) fino all'ultimo pezzo cantato davvero:
+    con il volume ad almeno metà di quello della nota (il riverbero che resta nella voce separata non conta)."""
+    n = len(vol)
+    tagliate = 0
+    for r in righe:
+        nn = r['note']
+        for j, x in enumerate(nn):
+            dopo = nn[j + 1]['s'] if j + 1 < len(nn) else None
+            if dopo is not None and dopo - x['e'] < 0.25:
+                continue
+            f0, f1 = int(max(0, x['s'] * fps)), int(min(n, x['e'] * fps))
+            if f1 - f0 < 8:
+                continue
+            v = np.asarray(vol[f0:f1], dtype=float)
+            intonata = np.asarray(m_lisce[f0:f1]) > 0
+            cantata = v[intonata] if intonata.sum() >= 5 else v
+            livello = float(np.median(cantata[cantata >= 0.3 * np.percentile(cantata, 95)])) if len(cantata) else 0.0
+            if livello <= 0:
+                continue
+            # la vocale tenuta resta più o meno allo stesso volume; il riverbero scende: taglio a metà volume (-6 dB)
+            buoni = np.where(v >= livello * 0.5)[0]
+            if not len(buoni):
+                continue
+            fine = (f0 + buoni[-1] + 1) / fps + 0.05            # un attimo dopo l'ultimo pezzo cantato
+            fine = max(fine, x['s'] + 0.15)
+            if fine < x['e'] - 0.08:
+                x['e'] = fine
+                tagliate += 1
+    return tagliate
+
+
 def costruisci(righe_in, midi, vol, bpm, altezze_game=None):
     """righe_in: [{'chi', 'parole': [{'w', 'sillabe', 's', 'e', 'tempi' (facoltativo)}]}].
     altezze_game: {(riga, parola, sillaba): (altezza, seconda altezza, quando)} se GAME ha trovato le note."""
@@ -413,6 +445,9 @@ def costruisci(righe_in, midi, vol, bpm, altezze_game=None):
                 x['t'] -= 12
             while m - x['t'] > 9:
                 x['t'] += 12
+    # fine delle note prima di una pausa (soprattutto l'ultima della riga): finisce dove finisce la voce,
+    # non sulla coda del riverbero. Se no il testo della riga dopo compare in ritardo.
+    taglia_code(righe, m_lisce, vol, fps)
     # in battute, senza sovrapposizioni
     for x in note:
         x['b'] = beat(x['s'])
@@ -481,7 +516,9 @@ def scrivi_txt(percorso, intest, dati, nomi=None):
             if ir < len(lista) - 1:
                 fine = nn[-1]['b'] + nn[-1]['l']
                 dopo = lista[ir + 1]['note'][0]['b']
-                linee.append('- %d' % (fine + (dopo - fine) // 2 if dopo - fine > 2 else min(fine, dopo)))
+                # il cambio di riga poco dopo la fine (al massimo 0,4 s): così il testo della riga dopo si legge in tempo
+                stacco = max(1, int(round(400.0 / dati.get('msb', 50.0))))
+                linee.append('- %d' % (fine + min((dopo - fine) // 2, stacco) if dopo - fine > 2 else min(fine, dopo)))
     if not duetto:
         voce(righe)
     else:

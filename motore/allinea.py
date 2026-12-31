@@ -21,6 +21,8 @@ CONTESTO_SEC = 2              # ... con 2 secondi in più per parte, che poi si 
 SILENZIO_SOTTO_FORTE_DB = 30.0
 SILENZIO_MINIMO_DB = -50.0
 MARGINE_FRAME = 3
+CODA_SOTTO_PICCO_DB = 9.0     # la vocale tenuta finisce quando il volume scende così sotto il punto più forte della parola
+CODA_ZITTO_FRAME = 4          # ... per almeno 80 ms (l'eco e il riverbero non contano come voce)
 QUASI_IMPOSSIBILE = -1e4
 
 _ECCEZIONI = {'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ø': 'o', 'đ': 'd', 'ł': 'l', 'þ': 'th', 'ð': 'd'}
@@ -237,16 +239,21 @@ def allinea(righe, lp, audio, lettere, vuoto, n_classi):
                 z['e'] = max(z['s'] + 0.3, min(z['e'], z['s'] + 2.0))
                 z['f_lettere'] = []
 
-    # la fine di una parola: le lettere durano un attimo, la vocale cantata dura finché c'è voce
-    # (fino alla parola dopo, o al primo silenzio di almeno 0,15 s)
+    # la fine di una parola: le lettere durano un attimo, la vocale cantata dura finché c'è voce.
+    # "Voce" qui vuol dire vicino al volume della parola stessa: la coda del riverbero (che nella voce
+    # separata resta) è molto più bassa e non deve allungare l'ultima parola della riga fino alla riga dopo.
+    dbv = db[:T]
     for ip, p in enumerate(parole):
         dopo = parole[ip + 1]['s'] if ip + 1 < len(parole) else T * SEC_FRAME
-        f = int(p['e'] / SEC_FRAME)
+        f0 = max(0, min(T - 1, int(p['s'] / SEC_FRAME)))
+        f = max(f0, min(T, int(p['e'] / SEC_FRAME)))
         lim = int(dopo / SEC_FRAME)
+        picco = float(dbv[f0:max(f0 + 1, f)].max())
+        soglia = max(SILENZIO_MINIMO_DB, picco - CODA_SOTTO_PICCO_DB)
         zitto = 0
         while f < lim and f < T:
-            zitto = zitto + 1 if not voce[f] else 0
-            if zitto >= 8:
+            zitto = zitto + 1 if dbv[f] < soglia else 0
+            if zitto >= CODA_ZITTO_FRAME:
                 f -= zitto - 1
                 break
             f += 1

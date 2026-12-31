@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.5** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.6** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Aggiornamento automatico: chiave delle firme nei Secrets di GitHub e chiave pubblica nel programma (dalla 0.8.0).
@@ -14,6 +14,9 @@ Versione attuale: **0.8.5** — novità in `docs/CHANGELOG.md`, formato dei file
 - [x] Provare: scegliere la cartella delle canzoni, aprire una canzone, attivare il microfono, cantare.
 - [ ] Mandare il programma a chi lo prova con mixer e 4 microfoni.
 - [x] Licenza del programma: GPL-3.0.
+
+## Da provare nella 0.8.6 (Gabriele)
+- [ ] Rifai la prima canzone con «Parti da una canzone che hai già» (salta la separazione): l'ultima parola di ogni riga deve finire con la voce e la riga dopo comparire in tempo.
 
 ## Da provare nella 0.8.5 (Gabriele)
 - [ ] Editor: Play, Pausa e di nuovo Play (deve ripartire da dove ti eri fermato); clic sulla riga dove non ci sono note e Play da lì; ⏮ per tornare all'inizio.

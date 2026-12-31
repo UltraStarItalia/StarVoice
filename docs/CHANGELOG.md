@@ -1,5 +1,11 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.6 — 31 dicembre 2026
+
+### Crea canzone
+- ✂️ **L'ultima parola di ogni riga non si allunga più troppo**: prima la nota durava anche durante l'eco (il riverbero che resta nella voce separata), a volte fino alla riga dopo, e il testo successivo compariva in ritardo. Ora la nota finisce quando il volume della voce scende a metà, cioè quando il cantante smette davvero.
+- ↩️ Il cambio di riga ora arriva al massimo 0,4 secondi dopo la fine della riga, così il testo della riga dopo si legge prima di doverlo cantare.
+
 ## 0.8.5 — 31 dicembre 2026
 
 ### Editor
