@@ -272,7 +272,49 @@
 	function compatta(l) {
 		return l.map(function (c) { var o = {}; Object.keys(c).forEach(function (k) { var v = c[k]; if (v !== '' && v !== null && v !== false && v !== 0 && v !== undefined) o[k] = v; }); o.titolo = c.titolo || ''; o.artista = c.artista || ''; return o; });
 	}
+	/* Canzoni spostate (per esempio il disco esterno da G: a E:, o la cartella rinominata): record, preferiti,
+	   playlist e statistiche sono legati al percorso del .txt. Dopo ogni ricerca delle canzoni, i percorsi che non
+	   esistono più vengono ricollegati alla canzone con la stessa coda «Cartella\File.txt» (se ce n'è una sola). */
+	function coda2(p) { var a = String(p).replace(/\\/g, '/').toLowerCase().split('/'); return a.slice(-2).join('/'); }
+	function ricollegaPercorsi(l) {
+		try {
+			if (!l || !l.length) return 0;
+			var esiste = {}, perCoda = {};
+			l.forEach(function (c) { if (!c.percorso) return; esiste[c.percorso] = 1; var k = coda2(c.percorso); perCoda[k] = perCoda[k] ? '?' : c.percorso; });
+			var RE = /[A-Za-z]:(?:\\{1,4}|\/)[^"\n\r]*?\.txt|\/(?:[^"\/\n\r]+\/)+[^"\/\n\r]*?\.txt/gi, mappa = {}, n = 0, i, k;
+			function senzaEscape(x) { var y = x; while (/\\\\/.test(y)) y = y.replace(/\\\\/g, '\\'); return y; }
+			function guarda(t) {
+				(String(t).match(RE) || []).forEach(function (m) {
+					var vero = senzaEscape(m);
+					if (esiste[vero] || mappa[vero] !== undefined) return;
+					var nuovo = perCoda[coda2(vero)];
+					mappa[vero] = nuovo && nuovo !== '?' ? nuovo : null;
+				});
+			}
+			var chiavi = [];
+			for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf('sv') === 0 && k !== 'svLibreria') chiavi.push(k); }
+			chiavi.forEach(function (k) { guarda(k); guarda(localStorage.getItem(k)); });
+			var coppie = Object.keys(mappa).filter(function (v) { return mappa[v]; });
+			if (!coppie.length) return 0;
+			/* il percorso può comparire scritto così com'è o dentro JSON (anche JSON dentro JSON): sostituisco tutte le forme */
+			function forme(p) { var a = [p], j = p; for (var x = 0; x < 3; x++) { j = JSON.stringify(j).slice(1, -1); if (a.indexOf(j) < 0) a.push(j); } return a; }
+			function sostituisci(t) {
+				coppie.forEach(function (v) { var fv = forme(v), fn = forme(mappa[v]); for (var x = fv.length - 1; x >= 0; x--) t = t.split(fv[x]).join(fn[x]); });
+				return t;
+			}
+			chiavi.forEach(function (k) {
+				var v = localStorage.getItem(k), nk = sostituisci(k), nv = sostituisci(v);
+				if (nk === k && nv === v) return;
+				if (nk !== k) { if (localStorage.getItem(nk) === null) localStorage.setItem(nk, nv); localStorage.removeItem(k); }
+				else localStorage.setItem(k, nv);
+				n++;
+			});
+			if (n && window.__TAURI__) window.__TAURI__.core.invoke('log_scrivi', { livello: 'INFO', testo: 'Canzoni spostate: ricollegati ' + coppie.length + ' percorsi (record, preferiti, playlist)' }).catch(function () {});
+			return n;
+		} catch (e) { return 0; }
+	}
 	function salvaLibreria(l) {
+		ricollegaPercorsi(l);
 		var testo = JSON.stringify(compatta(l || []));
 		if (window.__TAURI__) window.__TAURI__.core.invoke('libreria_scrivi', { testo: testo }).catch(function () {});
 		try { localStorage.setItem('svLibreria', testo); } catch (e) { try { localStorage.removeItem('svLibreria'); } catch (e2) {} }
@@ -283,7 +325,7 @@
 		if (!window.__TAURI__) return Promise.resolve(l || []);
 		return window.__TAURI__.core.invoke('libreria_leggi').then(function (t) { try { return JSON.parse(t) || []; } catch (e) { return []; } }, function () { return []; });
 	}
-	window.SV = { salvaLibreria: salvaLibreria, leggiLibreria: leggiLibreria, bip: bip, suoniAttivi: suoniAttivi, musica: avviaMusica, fermaMusica: fermaMusica, musicaAttiva: musicaAttiva,
+	window.SV = { salvaLibreria: salvaLibreria, leggiLibreria: leggiLibreria, ricollegaPercorsi: ricollegaPercorsi, bip: bip, suoniAttivi: suoniAttivi, musica: avviaMusica, fermaMusica: fermaMusica, musicaAttiva: musicaAttiva,
 		volumeMusica: volumeMusica, schermoIntero: schermoIntero,
 		tv: function (on) { try { localStorage.setItem('svTV', on ? '1' : '0'); } catch (e) {} document.documentElement.classList.toggle('tv', on); return schermoIntero(on); },
 		impostaVolumeMusica: function (v) {

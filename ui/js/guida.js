@@ -118,12 +118,16 @@
 	});
 	/* ---------- telefono come microfono ---------- */
 	var SV_T = window.SV_T || function (x) { return x; };
-	var telUltimo = 0, telVisti = '';
+	var telUltimo = 0, telVisti = '', telInizio = 0;
 	function nomeGiocatore(i) { return (nomi[i] || '').trim() || SV_T('Giocatore') + ' ' + (i + 1); }
 	function giocatoreDel(posto) { for (var i = 0; i < quanti; i++) if (conf[i] && conf[i].dispositivo === 'telefono:' + posto) return i; return -1; }
 	function disegnaTelefoni(l) {
 		var cont = $('telElenco'); cont.innerHTML = '';
-		if (!l.length) { cont.innerHTML = '<p class="nota">' + SV_T('Nessun telefono collegato per ora.') + '</p>'; return; }
+		if (!l.length) {
+			cont.innerHTML = '<p class="nota">' + SV_T('Nessun telefono collegato per ora.') + '</p>'
+				+ (telInizio && Date.now() - telInizio > 30000 ? '<p class="nota avviso-firewall">🛡️ ' + SV_T('Il telefono non riesce ad aprire la pagina? Di solito è il firewall di Windows: se è comparsa la finestra «Sicurezza di Windows», scegli «Consenti». Il telefono deve essere sullo stesso Wi-Fi del PC e la rete del PC deve essere «Privata» (Impostazioni di Windows › Rete e Internet).') + '</p>' : '');
+			return;
+		}
 		l.forEach(function (t) {
 			var r = document.createElement('div'); r.className = 'tb-tel' + (t.attivo ? ' on' : '');
 			var g = giocatoreDel(t.posto), opz = '<option value="-1">' + SV_T('Nessun giocatore') + '</option>';
@@ -162,7 +166,10 @@
 			$('telAltri').hidden = !ind.altri.length;
 			$('telAltri').textContent = ind.altri.length ? SV_T('Se non si apre, prova:') + ' ' + ind.altri.join('  ·  ') : '';
 			$('telPannello').hidden = false; b.hidden = true;
+			telInizio = Date.now();
 			controllaTelefoni(); setInterval(controllaTelefoni, 1500);
+			/* dopo 30 secondi senza telefoni mostro il consiglio sul firewall */
+			setTimeout(function () { if (telVisti === '[]' || telVisti === '') { telVisti = 'x'; controllaTelefoni(); } }, 31000);
 		}).catch(function (e) { b.disabled = false; avviso(String(e)); });
 	};
 	$('telRitardo').value = SVtelefono.ritardo(); $('telRitardoV').textContent = SVtelefono.ritardo() + ' ms';

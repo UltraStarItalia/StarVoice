@@ -103,13 +103,33 @@ async fn leggi_file(percorso: String) -> Result<tauri::ipc::Response, String> {
     Ok(tauri::ipc::Response::new(byte))
 }
 
+/// Copia dei dati di StarVoice (profili, record, preferiti, playlist, impostazioni): solo file .json scelti da chi usa il PC.
+#[tauri::command]
+fn salva_copia_dati(percorso: String, testo: String) -> Result<(), String> {
+    let p = Path::new(&percorso);
+    if p.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("json")) != Some(true) { return Err("La copia dei dati va salvata come file .json".into()); }
+    std::fs::write(p, testo).map_err(|e| e.to_string())?;
+    registro::info(&format!("Copia dei dati salvata in {}", p.display()));
+    Ok(())
+}
+
+#[tauri::command]
+fn leggi_copia_dati(percorso: String) -> Result<String, String> {
+    let p = Path::new(&percorso);
+    if p.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("json")) != Some(true) { return Err("Scegli un file .json salvato da StarVoice".into()); }
+    let m = std::fs::metadata(p).map_err(|e| e.to_string())?;
+    if m.len() > 200 * 1024 * 1024 { return Err("Il file è troppo grande per essere una copia di StarVoice".into()); }
+    std::fs::read_to_string(p).map_err(|e| e.to_string())
+}
+
 /// Scrive il .txt modificato nell'editor (tiene una copia .bak della versione di prima).
 #[tauri::command]
 fn salva_testo(percorso: String, testo: String) -> Result<(), String> {
     let p = Path::new(&percorso);
     if p.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("txt")) != Some(true) { return Err("Si possono salvare solo file .txt".into()); }
     if p.exists() { std::fs::copy(p, p.with_extension("txt.bak")).map_err(|e| e.to_string())?; }
-    std::fs::write(p, testo.replace("\r\n", "\n").replace('\n', "\r\n")).map_err(|e| e.to_string())
+    // stessa codifica del file di prima (Windows-1252 o UTF-8), così gli accenti restano giusti anche negli altri programmi
+    canzoni::scrivi_txt(p, &testo.replace("\r\n", "\n").replace('\n', "\r\n")).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -308,6 +328,13 @@ fn tv_stato() -> Option<tv::InfoTv> { tv::stato() }
 #[tauri::command]
 fn tv_nuovo_codice() -> Option<tv::InfoTv> { tv::nuovo() }
 
+/// «Scollega tutte le TV»: le TV già entrate dovranno rimettere il codice.
+#[tauri::command]
+fn tv_scollega(app: tauri::AppHandle) -> Option<tv::InfoTv> {
+    use tauri::Manager;
+    tv::scollega(&app.path().app_data_dir().ok()?)
+}
+
 /// Le impostazioni del PC (cantanti, microfoni, cartelle...) da copiare sulla TV.
 #[tauri::command]
 fn tv_impostazioni(testo: String) { tv::imposta_impostazioni(testo); }
@@ -319,13 +346,13 @@ fn arg<T: serde::de::DeserializeOwned>(a: &serde_json::Value, k: &str) -> Result
 fn j<T: serde::Serialize>(v: T) -> Result<serde_json::Value, String> { serde_json::to_value(v).map_err(|e| e.to_string()) }
 
 /// I comandi che la TV può usare (gli stessi delle pagine, ma solo quelli che servono per cantare).
+/// Niente comandi che scrivono nei file delle canzoni (GAP, video, conversione della cartella): quelli si usano dal PC.
 fn esegui_per_tv(app: &tauri::AppHandle, cmd: &str, a: serde_json::Value) -> Result<serde_json::Value, String> {
     use tauri::async_runtime::block_on;
     let app = app.clone();
     match cmd {
         "cerca_canzoni" => j(block_on(cerca_canzoni(arg(&a, "cartelle")?))),
         "leggi_canzone" => leggi_canzone(arg(&a, "percorso")?),
-        "salva_gap" => j(salva_gap(arg(&a, "percorso")?, arg(&a, "gap")?)?),
         "elenca_microfoni" => j(elenca_microfoni()),
         "avvia_microfoni" => j(avvia_microfoni(app, arg(&a, "assegnazioni")?)),
         "ferma_microfoni" => j(ferma_microfoni()),
@@ -334,7 +361,6 @@ fn esegui_per_tv(app: &tauri::AppHandle, cmd: &str, a: serde_json::Value) -> Res
         "video_pronto" => j(video_pronto(app, arg(&a, "percorso")?)),
         "converti_video" => j(block_on(converti_video(app, arg(&a, "percorso")?, arg(&a, "scarica")?))?),
         "video_stato" => j(block_on(video_stato(app, arg(&a, "peso").unwrap_or(false)))),
-        "converti_video_cartella" => j(block_on(converti_video_cartella(app, arg(&a, "percorso")?, arg(&a, "txt")?, arg(&a, "cestina")?, arg(&a, "scarica")?))?),
         "annulla_video" => j(annulla_video()),
         "onda_audio" => j(block_on(onda_audio(arg(&a, "percorso")?, arg(&a, "punti")?))?),
         "osserva_cartelle" => j(osserva_cartelle(app, arg(&a, "cartelle")?)?),
@@ -347,7 +373,6 @@ fn esegui_per_tv(app: &tauri::AppHandle, cmd: &str, a: serde_json::Value) -> Res
         "controlla_canzoni" => j(block_on(controlla_canzoni(arg(&a, "cartelle")?))),
         "libreria_scrivi" => j(libreria_scrivi(app, arg(&a, "testo")?)?),
         "libreria_leggi" => j(libreria_leggi(app)),
-        "video_online_imposta" => j(video_online_imposta(arg(&a, "txt")?, arg(&a, "url")?)?),
         "tv_stato" => j(tv_stato()),
         "registra_inizia" => j(registra_inizia(app, arg(&a, "ms")?)),
         "registra_pausa" => j(registra_pausa()),
@@ -387,6 +412,8 @@ pub fn run() {
             imposta_cuffia,
             leggi_file,
             salva_testo,
+            salva_copia_dati,
+            leggi_copia_dati,
             motore_stato,
             motore_installa,
             motore_disinstalla,
@@ -421,6 +448,7 @@ pub fn run() {
             tv_avvia,
             tv_stato,
             tv_nuovo_codice,
+            tv_scollega,
             tv_impostazioni,
             registra_inizia,
             registra_pausa,

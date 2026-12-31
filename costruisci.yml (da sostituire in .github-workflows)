@@ -17,7 +17,31 @@ permissions:
   contents: write
 
 jobs:
+  # Prima crea UNA sola Release (bozza) per il tag; poi Windows, Mac e Linux ci caricano dentro i loro file.
+  # Senza questo passo i tre lavori partivano insieme e a volte creavano due Release diverse con lo stesso tag.
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.crea.outputs.id }}
+    steps:
+      - id: crea
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          id=$(gh api "repos/$REPO/releases?per_page=100" --jq ".[] | select(.tag_name==\"$TAG\") | .id" | head -n 1)
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/$REPO/releases" -f tag_name="$TAG" -f name="StarVoice $TAG" \
+              -f body="Scarica il file per il tuo sistema qui sotto: Windows (.msi o .exe), Mac (.dmg), Linux (.AppImage o .deb)." \
+              -F draft=true -F prerelease=false --jq .id)
+          fi
+          echo "Release $id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   costruisci:
+    needs: release
     strategy:
       fail-fast: false
       matrix:
@@ -63,6 +87,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          releaseId: ${{ needs.release.outputs.id }}
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           releaseName: 'StarVoice ${{ github.ref_name }}'
           releaseBody: 'Scarica il file per il tuo sistema qui sotto: Windows (.msi o .exe), Mac (.dmg), Linux (.AppImage o .deb).'

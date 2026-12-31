@@ -36,9 +36,9 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 - Pagina **Assistenza** con il registro (log) da mandare sul forum se qualcosa non va.
 
 ## Scaricare il programma
-Le versioni pronte da installare si trovano nella pagina **Releases** di questo progetto (Windows `.msi`/`.exe`, Mac `.dmg`, Linux `.AppImage`/`.deb`). Prima di scaricare, leggi la [Code signing policy](docs/CODE-SIGNING.md).
+Le versioni pronte da installare si trovano nella pagina **Releases** di questo progetto (Windows `.msi`/`.exe`, Mac `.dmg`, Linux `.AppImage`/`.deb`).
 
-Finché la firma non è attiva, Windows al primo avvio mostra «Windows ha protetto il PC»: premi *Ulteriori informazioni* e poi *Esegui comunque*. Sul Mac, la prima volta il sistema blocca StarVoice: apri *Impostazioni di Sistema › Privacy e sicurezza* e, in fondo, premi *Apri comunque*.
+I programmi per ora non sono firmati con un certificato: Windows al primo avvio mostra «Windows ha protetto il PC»: premi *Ulteriori informazioni* e poi *Esegui comunque*. Sul Mac, la prima volta il sistema blocca StarVoice: apri *Impostazioni di Sistema › Privacy e sicurezza* e, in fondo, premi *Apri comunque*.
 
 Dalla versione 0.8.0 StarVoice si **aggiorna da solo**: all'avvio scarica la versione nuova e propone «Aggiorna e riavvia» (dettagli in [`docs/AGGIORNAMENTI.md`](docs/AGGIORNAMENTI.md)).
 
@@ -83,11 +83,6 @@ Separazione normale con Demucs, parole con faster-whisper. Se un modello manca s
 - Demucs (MIT) e Whisper (MIT)
 
 Idee prese da Ultrastar Creator Tool di Reto Küpfer (https://github.com/retotito/UltrastarCreatorTool) e da ctc-forced-aligner (il "jolly" prima di ogni parola); il codice di StarVoice è scritto da zero.
-
-## Code signing policy
-I programmi per Windows vengono firmati con un certificato gratuito per i progetti open source: vedi la [Code signing policy](docs/CODE-SIGNING.md).
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 ## Privacy
 StarVoice non manda dati a nessuno: voce, profili e record restano sul tuo PC. Vedi l'[informativa sulla privacy](docs/PRIVACY.md).

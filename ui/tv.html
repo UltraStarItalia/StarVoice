@@ -28,9 +28,10 @@
 		<ol>
 			<li><span class="tv-num">1</span><div><b>Sulla TV apri il «Browser web»</b><small>Sulle TV LG premi il tasto 🏠 del telecomando e scegli «Browser web». La TV deve essere collegata allo stesso Wi-Fi o modem del PC.</small></div></li>
 			<li><span class="tv-num">2</span><div><b>Nella barra in alto scrivi questo indirizzo</b><small>Tutto, anche i due punti e il numero dopo.</small><div class="tv-grande" id="indirizzo" data-no-traduci>…</div><small id="altri" data-no-traduci></small></div></li>
-			<li><span class="tv-num">3</span><div><b>Scrivi il codice</b><div class="tv-grande tv-codice" id="codice" data-no-traduci>····</div><small>Basta la prima volta: poi la TV si ricorda di StarVoice. <button type="button" class="tv-link" id="nuovoCodice">Cambia codice</button></small></div></li>
+			<li><span class="tv-num">3</span><div><b>Scrivi il codice</b><div class="tv-grande tv-codice" id="codice" data-no-traduci>······</div><small>Basta la prima volta: poi la TV si ricorda di StarVoice. <button type="button" class="tv-link" id="nuovoCodice">Cambia codice</button> · <button type="button" class="tv-link" id="scollegaTv" title="Le TV già entrate dovranno scrivere di nuovo il codice">Scollega tutte le TV</button></small></div></li>
 		</ol>
 		<p class="as-esito" id="esito" data-no-traduci></p>
+		<p class="nota avviso-firewall" id="firewall" hidden>🛡️ La TV non riesce ad aprire l'indirizzo? Di solito è il firewall di Windows: se è comparsa la finestra «Sicurezza di Windows», scegli «Consenti». La TV deve essere sulla stessa rete del PC e la rete del PC deve essere «Privata» (Impostazioni di Windows › Rete e Internet).</p>
 	</section>
 
 	<section class="riquadro-record tv-consigli">
@@ -61,23 +62,34 @@
 		try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('sv') === 0 && k !== 'svLibreria') o[k] = localStorage.getItem(k); } } catch (e) {}
 		return invoke('tv_impostazioni', { testo: JSON.stringify(o) }).catch(function () {});
 	}
+	var tvInizio = Date.now(), tvVista = false;
 	function mostra(i) {
 		if (!i) return;
 		$('indirizzo').textContent = i.indirizzo || '—';
 		$('altri').textContent = i.altri && i.altri.length ? T('Se non funziona prova:') + ' ' + i.altri.join(' · ') : '';
-		$('codice').textContent = i.codice || '····';
+		$('codice').textContent = i.codice || '······';
 		$('statoBox').classList.toggle('ok', !!i.collegata);
+		if (i.collegata) tvVista = true;
+		$('firewall').hidden = tvVista || Date.now() - tvInizio < 40000;
 		$('statoTitolo').textContent = i.collegata ? T('📺 TV collegata!') : T('Aspetto la TV…');
 		$('statoTesto').textContent = i.collegata ? T('Ora usa la TV: scegli una canzone con il telecomando o con il telefono.') : T('Segui i 3 passi qui sotto sul televisore.');
 	}
 	mandaImpostazioni().then(function () { return invoke('tv_avvia'); }).then(mostra).catch(function (e) {
 		$('esito').textContent = T('Non riesco ad avviare la pagina per la TV:') + ' ' + e; $('esito').className = 'as-esito no';
 	});
-	mostra({ indirizzo: '…', codice: '····', collegata: false });
+	mostra({ indirizzo: '…', codice: '······', collegata: false });
 	setInterval(function () { invoke('tv_stato').then(mostra).catch(function () {}); }, 1500);
 	/* se cambi qualcosa sul PC (cantanti, microfoni, cartelle) la TV lo riceve */
 	setInterval(mandaImpostazioni, 10000);
 	$('nuovoCodice').onclick = function () { invoke('tv_nuovo_codice').then(mostra); };
+	/* chiave nuova: le TV che erano già entrate devono rimettere il codice (con conferma al secondo tocco) */
+	var confermaScollega = 0;
+	$('scollegaTv').onclick = function () {
+		var b = this;
+		if (Date.now() - confermaScollega > 4000) { confermaScollega = Date.now(); b.textContent = T('Confermi? Tocca di nuovo'); return; }
+		confermaScollega = 0;
+		invoke('tv_scollega').then(function (i) { mostra(i); b.textContent = T('Fatto: tutte le TV sono scollegate'); setTimeout(function () { b.textContent = T('Scollega tutte le TV'); }, 4000); });
+	};
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') location.href = 'index.html?impostazioni=1'; });
 })();
 </script>

@@ -1,5 +1,32 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.5 — 31 dicembre 2026
+
+### Editor
+- ⏸ **Pausa vera**: «Ascolta la riga» ora mette in pausa e, premendo di nuovo, riparte da dove ti eri fermato (prima ripartiva dall'inizio della riga). Il nuovo pulsante ⏮ (o il tasto Home) torna all'inizio della riga.
+- 🟡 **Cursore da spostare col mouse**: clicca sullo spazio vuoto della riga, o sulla striscia in basso, e il cursore giallo va lì; puoi anche trascinarlo dalla maniglia in alto. Premi Play e senti l'audio da quel punto (anche «Da qui in poi»). Se la musica sta già suonando, salta subito lì.
+
+## 0.8.4 — 31 dicembre 2026
+
+### Sicurezza
+- 📺 **Gioca sulla TV più sicuro**: il codice ora ha 6 cifre; dopo 3 tentativi sbagliati bisogna aspettare (sempre di più, fino a 5 minuti) e dopo 8 il codice cambia da solo. I tentativi sbagliati finiscono nel log. Nuovo link «Scollega tutte le TV»: le TV già entrate dovranno rimettere il codice.
+- 📁 Dalla TV si possono aprire solo le canzoni delle cartelle scelte sul PC, e dalla TV non si possono più cambiare gap, video o file delle canzoni.
+
+### Correzioni
+- 🔤 Salvando dall'editor (o cambiando gap e intestazione) un .txt vecchio in Windows-1252 resta in Windows-1252: gli accenti non si rovinano più negli altri programmi. I file UTF-8 restano UTF-8 (con la riga `#ENCODING` giusta).
+- 🎤 Se un microfono si stacca mentre canti, compare un avviso (e la canzone non salta più nel Jukebox). Se il microfono salvato non c'è, StarVoice avvisa e usa quello predefinito; avvisa anche se due giocatori usano lo stesso microfono e lo stesso canale.
+- 🗂️ **Canzoni spostate**: se sposti o rinomini una cartella di canzoni, record, preferiti, playlist e profili si ricollegano da soli alla nuova posizione.
+- 🧠 Crea canzone: se la scheda video non ce la fa, la separazione della voce riprova da sola con il processore. Dopo un errore del motore si può subito ripartire, senza riavviare StarVoice.
+
+### Novità
+- 🔎 La ricerca non bada agli accenti: «perche» trova «Perché» (libreria, Controllo canzoni e «Parti da una canzone che hai già»).
+- 🎼 **Filtri per genere, edizione e decennio** nella libreria (compaiono solo se le canzoni hanno #GENRE, #EDITION o #YEAR).
+- ⏹️ Supporto a **#END**: la canzone finisce al punto indicato nel .txt, come in UltraStar Deluxe.
+- 💾 **Copia dei tuoi dati** (Impostazioni › Profili): salva in un file profili, record, trofei, preferiti, playlist e impostazioni, e ripristinali su un PC nuovo.
+- 🔁 «Parti da una canzone che hai già»: se la canzone ha già voce e base separate, StarVoice le usa e salta la separazione (molto più veloce).
+- 🛡️ Telefono e TV: se dopo un po' non si collega niente, StarVoice spiega come permettere StarVoice nel firewall di Windows.
+- 🔘 Pulsanti tutti alti uguali, con icona e testo centrati, in tutto il programma.
+
 ## 0.8.3 — 31 dicembre 2026
 
 ### Correzioni

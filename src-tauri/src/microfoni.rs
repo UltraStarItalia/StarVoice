@@ -237,13 +237,31 @@ struct Ingresso {
 
 const TENUTI: usize = 8192;
 
+/// Per avvisare la pagina anche dall'interno del flusso audio (microfono staccato mentre si canta).
+static APP_MIC: std::sync::OnceLock<AppHandle> = std::sync::OnceLock::new();
+
+fn avvisa(testo: String) {
+    crate::registro::scrivi("AVVISO", &format!("Microfono: {testo}"));
+    crate::tv::inoltra("errore-microfono", &testo);
+    if let Some(a) = APP_MIC.get() { let _ = a.emit("errore-microfono", testo); }
+}
+
 fn apri(dispositivo: &cpal::Device) -> Result<Ingresso, String> {
     let cfg = dispositivo.default_input_config().map_err(|e| e.to_string())?;
     let canali = cfg.channels() as usize;
     let frequenza = cfg.sample_rate().0;
     let buffer = Arc::new(Mutex::new(Canali { q: vec![VecDeque::with_capacity(TENUTI); canali], scritti: 0 }));
     let b2 = buffer.clone();
-    let errore = |e| { eprintln!("errore microfono: {e}"); crate::registro::errore(&format!("Microfono (durante il canto): {e}")); };
+    let nome = dispositivo.name().unwrap_or_default();
+    let avvisato = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let errore = move |e: cpal::StreamError| {
+        eprintln!("errore microfono: {e}");
+        crate::registro::errore(&format!("Microfono (durante il canto): {e}"));
+        // una volta sola per flusso: di solito vuol dire che il microfono è stato staccato
+        if !avvisato.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            avvisa(format!("«{nome}» non risponde più: è stato staccato? Ricollegalo e riapri la canzone."));
+        }
+    };
     let scrivi = move |dati: &mut dyn Iterator<Item = f32>| {
         if let Ok(mut b) = b2.lock() {
             let mut c = 0usize;
@@ -447,11 +465,21 @@ fn ciclo(rx: std::sync::mpsc::Receiver<Comando>) {
     loop {
         match rx.recv_timeout(Duration::from_millis(16)) {
             Ok(Comando::Avvia(assegnazioni, a)) => {
+                let _ = APP_MIC.set(a.clone());
                 ingressi.clear();
                 giocatori.clear();
                 let host = cpal::default_host();
                 let tutti = nomi_unici(&host);
-                for asg in assegnazioni {
+                let predefinito = host.default_input_device().and_then(|d| d.name().ok()).unwrap_or_default();
+                // chi canta con quale microfono, per accorgersi se due giocatori finiscono sullo stesso
+                let mut usati: Vec<(String, String, i32)> = Vec::new();
+                for mut asg in assegnazioni {
+                    // microfono scelto che non c'è più (USB staccato o in un'altra porta, nome cambiato da Windows)
+                    if !asg.dispositivo.is_empty() && !asg.dispositivo.starts_with("telefono:") && !tutti.iter().any(|(id, _)| *id == asg.dispositivo) {
+                        avvisa(format!("«{}» non c'è: forse è staccato o in un'altra porta USB. Per ora uso il microfono predefinito{}. Controlla in Impostazioni › Microfoni.",
+                            asg.dispositivo, if predefinito.is_empty() { String::new() } else { format!(" «{predefinito}»") }));
+                        asg.dispositivo = String::new();
+                    }
                     let chiave = if asg.dispositivo.is_empty() {
                         host.default_input_device().and_then(|d| d.name().ok()).unwrap_or_default()
                     } else {
@@ -485,6 +513,12 @@ fn ciclo(rx: std::sync::mpsc::Receiver<Comando>) {
                             }
                         }
                     }
+                    let chi = format!("Giocatore {}", asg.giocatore + 1);
+                    // stesso microfono e stesso canale (due canali diversi di una scheda audio vanno bene)
+                    if let Some((altro, _, _)) = usati.iter().find(|(_, k, c)| *k == chiave && !k.starts_with("telefono:") && (*c == asg.canale || *c < 0 || asg.canale < 0)) {
+                        avvisa(format!("{altro} e {chi} usano lo stesso microfono: cantando insieme si confondono. Scegli microfoni diversi in Impostazioni › Microfoni."));
+                    }
+                    usati.push((chi, chiave.clone(), asg.canale));
                     let freq = ingressi[&chiave].frequenza as f32;
                     let letti = ingressi[&chiave].buffer.lock().map(|b| b.scritti).unwrap_or(0);
                     let pc = !chiave.starts_with("telefono:");

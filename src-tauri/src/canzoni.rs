@@ -68,6 +68,34 @@ pub fn leggi_testo(percorso: &Path) -> std::io::Result<String> {
     }
 }
 
+/// Riscrive un .txt rispettando la codifica che aveva, così UltraStar Deluxe, WorldParty e gli altri
+/// programmi continuano a leggere bene le lettere accentate:
+/// - file vecchio in Windows-1252: lo riscrive in Windows-1252, se tutte le lettere ci stanno;
+/// - altrimenti in UTF-8 (con il BOM se c'era) e la riga #ENCODING diventa UTF8, perché non dica il falso.
+pub fn scrivi_txt(percorso: &Path, testo: &str) -> std::io::Result<()> {
+    let prima = fs::read(percorso).ok();
+    let bom = prima.as_ref().map(|b| b.starts_with(&[0xEF, 0xBB, 0xBF])).unwrap_or(false);
+    let vecchio = prima.as_ref().map(|b| std::str::from_utf8(b.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(b)).is_err()).unwrap_or(false);
+    if vecchio {
+        let (byte, _, errori) = encoding_rs::WINDOWS_1252.encode(testo);
+        if !errori { return fs::write(percorso, byte); }
+    }
+    let a_capo = if testo.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut uscita: String = testo
+        .split_inclusive('\n')
+        .map(|r| {
+            let nuda = r.trim_end_matches(['\r', '\n']);
+            if nuda.to_uppercase().starts_with("#ENCODING:") && !nuda[10..].trim().eq_ignore_ascii_case("utf8") {
+                format!("#ENCODING:UTF8{}", if r.ends_with('\n') { a_capo } else { "" })
+            } else {
+                r.to_string()
+            }
+        })
+        .collect();
+    if bom { uscita.insert(0, '\u{FEFF}'); }
+    fs::write(percorso, uscita)
+}
+
 /// Il codice di 11 caratteri di un video YouTube, da un link qualsiasi
 /// (youtube.com/watch?v=, youtu.be/, shorts/, embed/, live/, o "v=CODICE" come nei file di usdb).
 pub fn id_youtube(s: &str) -> Option<String> {
@@ -226,7 +254,7 @@ pub fn salva_gap(percorso: &Path, gap: i64) -> std::io::Result<()> {
         let pos = righe.iter().position(|r| r.to_uppercase().starts_with("#BPM:")).map(|i| i + 1).unwrap_or(0);
         righe.insert(pos, format!("#GAP:{gap}"));
     }
-    fs::write(percorso, righe.join(a_capo) + a_capo)
+    scrivi_txt(percorso, &(righe.join(a_capo) + a_capo))
 }
 
 /// Cambia (o aggiunge) una riga di intestazione, per esempio #VIDEO:, tenendo una copia .bak del file.
@@ -250,7 +278,38 @@ pub fn imposta_intestazione(percorso: &Path, chiave: &str, valore: &str) -> std:
         let pos = righe.iter().rposition(|r| r.starts_with('#')).map(|i| i + 1).unwrap_or(0);
         righe.insert(pos, format!("#{}:{}", chiave.to_uppercase(), valore));
     }
-    fs::write(percorso, righe.join(a_capo) + a_capo)
+    scrivi_txt(percorso, &(righe.join(a_capo) + a_capo))
+}
+
+#[cfg(test)]
+mod prove_codifica {
+    use super::*;
+    #[test]
+    fn codifica_rispettata() {
+        let d = std::env::temp_dir().join(format!("sv-cod-{}", std::process::id()));
+        let _ = fs::create_dir_all(&d);
+        // file vecchio in Windows-1252 con #ENCODING:CP1252: resta in Windows-1252
+        let f = d.join("a.txt");
+        let (b, _, _) = encoding_rs::WINDOWS_1252.encode("#TITLE:Perché\r\n#ENCODING:CP1252\r\n#BPM:100\r\n: 0 1 0 è\r\nE\r\n");
+        fs::write(&f, &b).unwrap();
+        salva_gap(&f, 1234).unwrap();
+        let dopo = fs::read(&f).unwrap();
+        assert!(std::str::from_utf8(&dopo).is_err(), "deve restare Windows-1252");
+        let t = leggi_testo(&f).unwrap();
+        assert!(t.contains("Perché") && t.contains("#GAP:1234") && t.contains("#ENCODING:CP1252"));
+        // una lettera che in Windows-1252 non c'è: UTF-8 e #ENCODING aggiornato
+        scrivi_txt(&f, "#TITLE:Ελλάδα\r\n#ENCODING:CP1252\r\nE\r\n").unwrap();
+        let t = fs::read_to_string(&f).unwrap();
+        assert!(t.contains("Ελλάδα") && t.contains("#ENCODING:UTF8\r\n") && !t.contains("CP1252"));
+        // file UTF-8 con BOM: il BOM resta
+        let g = d.join("b.txt");
+        fs::write(&g, "\u{FEFF}#TITLE:Città\nE\n").unwrap();
+        imposta_intestazione(&g, "VIDEO", "v.mp4").unwrap();
+        let b = fs::read(&g).unwrap();
+        assert!(b.starts_with(&[0xEF, 0xBB, 0xBF]));
+        assert!(String::from_utf8_lossy(&b).contains("#VIDEO:v.mp4"));
+        let _ = fs::remove_dir_all(&d);
+    }
 }
 
 #[cfg(test)]

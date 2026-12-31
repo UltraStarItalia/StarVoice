@@ -173,8 +173,9 @@ fn esegui(app: &AppHandle, fase: &str, mut cmd: Command) -> Result<(), String> {
     let st = figlio.wait();
     fermo.store(true, std::sync::atomic::Ordering::Relaxed);
     let _ = misura.join();
-    let st = st.map_err(|e| e.to_string())?;
+    // prima libero il posto, anche se wait() ha dato errore: altrimenti resterebbe «Aspetta che finisca l'installazione»
     *IN_CORSO.lock().unwrap() = None;
+    let st = st.map_err(|e| e.to_string())?;
     if st.success() { Ok(()) } else { Err(ultime.lock().unwrap().join("\n")) }
 }
 
@@ -361,6 +362,11 @@ pub struct Richiesta {
     /// nome della cartella da creare (vuoto: "Artista - Titolo"); serve per rifare una canzone senza toccare l'originale
     #[serde(default)]
     pub nome_cartella: String,
+    /// voce e base già separate della canzone da rifare: se ci sono, la separazione si salta
+    #[serde(default)]
+    pub voce_pronta: String,
+    #[serde(default)]
+    pub base_pronta: String,
 }
 
 /// Crea la canzone. Blocca finché non ha finito: chiamarla da un thread a parte.
@@ -403,6 +409,7 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
     if gpu { c.arg("--gpu"); }
     if r.solo_testo { c.arg("--solo-testo"); }
     if !r.nome_cartella.trim().is_empty() { c.arg("--nome-cartella").arg(r.nome_cartella.trim()); }
+    if !r.voce_pronta.is_empty() && !r.base_pronta.is_empty() { c.arg("--voce-pronta").arg(&r.voce_pronta).arg("--base-pronta").arg(&r.base_pronta); }
     ambiente(&mut c, &dir);
     c.stdout(Stdio::piped()).stderr(Stdio::piped()).stdin(Stdio::null());
     let mut figlio: Child = c.spawn().map_err(|e| format!("non riesco ad avviare il motore: {}", e))?;
@@ -418,8 +425,9 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
             let _ = app.emit("crea-avanza", v);
         }
     }
-    let st = figlio.wait().map_err(|e| e.to_string())?;
+    let st = figlio.wait();
     let annullato = IN_CORSO.lock().unwrap().take().is_none();
+    let st = st.map_err(|e| e.to_string())?;
     let righe_err = coda_err.join().unwrap_or_default();
     let _ = std::fs::remove_file(dir.join("testo-utente.txt"));
     if annullato && !st.success() { return Err("Annullato.".into()); }

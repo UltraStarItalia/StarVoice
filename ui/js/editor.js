@@ -176,9 +176,12 @@
 	function msDi(b) { return GAP + b * MSB; }
 	function battutaOra() { return (audio.currentTime * 1000 - GAP) / MSB; }
 	var fermaA = null, segui = false;
-	function suona(daB, aB, seguendo) {
+	/* posB: dove sta il cursore giallo nella riga (in battute). null = inizio della riga.
+	   La pausa lo lascia dove ti sei fermato; un clic sulla riga lo sposta lì. */
+	var posB = null;
+	function suona(daB, aB, seguendo, preciso) {
 		if (!audio.src) { avviso('L\'audio si sta ancora caricando…'); return; }
-		audio.currentTime = Math.max(0, (msDi(daB) - 500) / 1000);
+		audio.currentTime = Math.max(0, (msDi(daB) - (preciso ? 0 : 500)) / 1000);
 		audio.playbackRate = vel();
 		fermaA = aB === null ? null : (msDi(aB) + 400) / 1000; segui = !!seguendo;
 		audio.play().catch(function (e) { errore('Non riesco a far partire l\'audio: ' + e); });
@@ -187,10 +190,30 @@
 	function rigaCorr() { return S.righe[riga]; }
 	function inizioRiga(r) { return r.note[0].b; }
 	function fineRiga(r) { var u = r.note[r.note.length - 1]; return u.b + u.l; }
-	$('suona').onclick = function () { if (!audio.paused) { audio.pause(); return; } var r = rigaCorr(); suona(inizioRiga(r), fineRiga(r), false); };
-	$('suonaDa').onclick = function () { if (!audio.paused) { audio.pause(); return; } suona(inizioRiga(rigaCorr()), null, true); };
-	audio.addEventListener('play', function () { $('suona').textContent = '⏸ Ferma'; });
-	audio.addEventListener('pause', function () { $('suona').textContent = '▶ Ascolta la riga'; if (gOsc) gOsc.gain.value = 0; });
+	/* il cursore è dentro la riga e non alla fine? allora si riparte da lì */
+	function partenza(r) { return posB !== null && posB < fineRiga(r) ? posB : null; }
+	function pausa() { var bo = battutaOra(); audio.pause(); fermaA = null; var r = rigaCorr(); posB = bo > inizioRiga(r) - 3 && bo < fineRiga(r) ? bo : null; aggiornaTasti(); disegna(); }
+	$('suona').onclick = function () {
+		if (!audio.paused) { pausa(); return; }
+		var r = rigaCorr(), da = partenza(r);
+		suona(da === null ? inizioRiga(r) : da, fineRiga(r), false, da !== null);
+	};
+	$('suonaDa').onclick = function () {
+		if (!audio.paused) { pausa(); return; }
+		var r = rigaCorr(), da = partenza(r);
+		suona(da === null ? inizioRiga(r) : da, null, true, da !== null);
+	};
+	$('suonaInizio').onclick = function () {
+		var r = rigaCorr(), suonava = !audio.paused;
+		posB = null;
+		if (suonava) suona(inizioRiga(r), segui ? null : fineRiga(r), segui); else { aggiornaTasti(); disegna(); }
+	};
+	function aggiornaTasti() {
+		var va = !audio.paused, riprende = !va && partenza(rigaCorr()) !== null;
+		$('suona').textContent = va ? '⏸ Pausa' : riprende ? '▶ Continua' : '▶ Ascolta la riga';
+	}
+	audio.addEventListener('play', aggiornaTasti);
+	audio.addEventListener('pause', function () { aggiornaTasti(); if (gOsc) gOsc.gain.value = 0; });
 	function avviaGuida() {
 		try {
 			ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -304,10 +327,16 @@
 		});
 		disegnaVoce(W, H, X, Y, b0, b1, lo, hi, alto, basso);
 		/* cursore della musica */
-		if (!audio.paused) {
-			var bo = battutaOra();
-			if (bo >= b0 && bo <= b1) { cx.strokeStyle = '#fbbf24'; cx.lineWidth = 2; cx.shadowColor = '#fbbf24'; cx.shadowBlur = 10; cx.beginPath(); cx.moveTo(X(bo), alto - 8); cx.lineTo(X(bo), H - basso + 6); cx.stroke(); cx.shadowBlur = 0; }
+		var bo = !audio.paused ? battutaOra() : posB;
+		if (bo !== null && bo >= b0 && bo <= b1) {
+			var xc = X(bo);
+			cx.strokeStyle = '#fbbf24'; cx.lineWidth = 2; cx.shadowColor = '#fbbf24'; cx.shadowBlur = audio.paused ? 0 : 10;
+			cx.beginPath(); cx.moveTo(xc, alto - 8); cx.lineTo(xc, H - basso + 6); cx.stroke(); cx.shadowBlur = 0;
+			/* maniglia in alto: si prende col mouse per spostare il cursore */
+			cx.fillStyle = '#fbbf24'; cx.beginPath(); cx.moveTo(xc - 7, 0); cx.lineTo(xc + 7, 0); cx.lineTo(xc, 11); cx.closePath(); cx.fill();
 		}
+		/* striscia del tempo in basso: un clic qui sposta il cursore */
+		cx.fillStyle = 'rgba(251,191,36,.10)'; cx.fillRect(padS, H - 12, W - padS - padD, 10);
 	}
 	function disegnaSillabe() {
 		var r = rigaCorr(), box = $('sillabe');
@@ -338,7 +367,7 @@
 		else tutti('#sillabe .sillaba').forEach(function (el, i) { el.classList.toggle('scelta', i === sel); });
 		disegna();
 	}
-	function vaiRiga(i) { riga = clamp(i, 0, S.righe.length - 1); sel = 0; disegnaTutto(); }
+	function vaiRiga(i) { riga = clamp(i, 0, S.righe.length - 1); sel = 0; posB = null; if (!audio.paused && !segui) pausa(); posB = null; aggiornaTasti(); disegnaTutto(); }
 	$('rigaPrima').onclick = function () { vaiRiga(riga - 1); };
 	$('rigaDopo').onclick = function () { vaiRiga(riga + 1); };
 
@@ -346,9 +375,9 @@
 	function ciclo() {
 		requestAnimationFrame(ciclo);
 		if (audio.paused) return;
-		if (fermaA !== null && audio.currentTime >= fermaA) { audio.pause(); fermaA = null; disegna(); return; }
+		if (fermaA !== null && audio.currentTime >= fermaA) { audio.pause(); fermaA = null; posB = null; aggiornaTasti(); disegna(); return; }
 		var bo = battutaOra();
-		if (segui) { var r = rigaCorr(); if (bo > fineRiga(r) + 2 && riga < S.righe.length - 1 && bo >= inizioRiga(S.righe[riga + 1]) - 6) { riga++; sel = 0; disegnaTutto(); } }
+		if (segui) { var r = rigaCorr(); if (bo > fineRiga(r) + 2 && riga < S.righe.length - 1 && bo >= inizioRiga(S.righe[riga + 1]) - 6) { riga++; sel = 0; posB = null; disegnaTutto(); } }
 		if (gOsc) {
 			var trovata = null;
 			if ($('guida').checked) S.righe[riga].note.concat(S.righe[riga + 1] ? S.righe[riga + 1].note : []).some(function (n) { if (bo >= n.b && bo < n.b + n.l && n.tipo !== 'F') { trovata = n; return true; } return false; });
@@ -411,16 +440,34 @@
 		}
 		return null;
 	}
+	/* battuta sotto il mouse, dentro la riga */
+	function battutaDaX(x) { return clamp(geo.b0 + (x - geo.X(geo.b0)) / geo.pxB, geo.b0, geo.b1); }
+	function suCursore(x, y) {
+		if (!geo) return false;
+		var bo = !audio.paused ? battutaOra() : posB;
+		return (bo !== null && y <= 16 && Math.abs(geo.X(bo) - x) <= 9) || y >= cv.clientHeight - 16;
+	}
+	var spostaCursore = false;
+	function mettiCursore(x) {
+		posB = battutaDaX(x);
+		if (!audio.paused) { audio.currentTime = Math.max(0, msDi(posB) / 1000); if (!segui) fermaA = (msDi(fineRiga(rigaCorr())) + 400) / 1000; }
+		aggiornaTasti(); disegna();
+	}
 	cv.addEventListener('pointerdown', function (e) {
-		var b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, s = notaSotto(x, y);
-		if (!s) return;
+		var b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, s = suCursore(x, y) ? null : notaSotto(x, y);
+		if (!s) {
+			if (!geo || e.button !== 0) return;
+			/* clic sullo spazio vuoto, sulla maniglia o sulla striscia in basso: il cursore va lì */
+			spostaCursore = true; cv.setPointerCapture(e.pointerId); mettiCursore(x); return;
+		}
 		sel = s.i; storia(); var n = notaSel();
 		trascina = { x: x, y: y, b: n.b, l: n.l, t: n.t, bordo: s.bordo, mosso: false };
 		cv.setPointerCapture(e.pointerId); disegnaTutto(true);
 	});
 	cv.addEventListener('pointermove', function (e) {
 		var b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-		if (!trascina) { var s = notaSotto(x, y); cv.style.cursor = s ? (s.bordo ? 'ew-resize' : 'grab') : 'default'; return; }
+		if (spostaCursore) { mettiCursore(x); return; }
+		if (!trascina) { var s = suCursore(x, y) ? null : notaSotto(x, y); cv.style.cursor = s ? (s.bordo ? 'ew-resize' : 'grab') : suCursore(x, y) ? 'col-resize' : 'text'; return; }
 		var n = notaSel(), db = Math.round((x - trascina.x) / geo.pxB), dt = Math.round((trascina.y - y) / geo.pxT);
 		if (trascina.bordo) n.l = Math.max(1, trascina.l + db);
 		else { n.b = trascina.b + db; if (n.t !== trascina.t + dt) { n.t = trascina.t + dt; suonaNota(n.t); } }
@@ -429,6 +476,7 @@
 		disegna();
 	});
 	cv.addEventListener('pointerup', function () {
+		if (spostaCursore) { spostaCursore = false; return; }
 		if (!trascina) return;
 		if (!trascina.mosso) { indietro.pop(); aggiornaStoria(); } else { rigaCorr().note.sort(function (a, c) { return a.b - c.b; }); modificato(); }
 		trascina = null;
@@ -457,6 +505,7 @@
 		var r = rigaCorr(), n = notaSel();
 		if (k === 'Escape') { if (!sporco || confirm('Ci sono modifiche non salvate. Uscire senza salvare?')) { sporco = false; location.href = 'libreria.html'; } return; }
 		if (k === ' ') { e.preventDefault(); $('suona').click(); }
+		else if (k === 'Home') { e.preventDefault(); $('suonaInizio').click(); }
 		else if (k === 'Enter' && e.shiftKey) { e.preventDefault(); $('acapo').click(); }
 		else if (k === 'Enter') { e.preventDefault(); $('suonaDa').click(); }
 		else if (k === 'ArrowLeft' && e.shiftKey) { e.preventDefault(); cambia(function (x) { x.b--; }); }

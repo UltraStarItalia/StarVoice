@@ -10,7 +10,7 @@
 	var PESO = { errore: 0, avviso: 1, info: 2 };
 	function passa(p) { return !scelte.length || scelte.indexOf(p.gravita) >= 0; }
 	function mostra() {
-		var q = $('cerca').value.trim().toLowerCase(), n = { errore: 0, avviso: 0, info: 0 }, ok = 0;
+		var q = $('cerca').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), n = { errore: 0, avviso: 0, info: 0 }, ok = 0;
 		esiti.forEach(function (e) { if (!e.problemi.length) ok++; e.problemi.forEach(function (p) { n[p.gravita]++; }); });
 		$('riassunto').innerHTML = '<span class="r-err"><b>' + n.errore + '</b> errori</span><span class="r-avv"><b>' + n.avviso + '</b> avvisi</span><span class="r-info"><b>' + n.info + '</b> consigli</span><span class="r-ok"><b>' + ok + '</b> canzoni perfette su ' + esiti.length + '</span>';
 		Array.prototype.forEach.call($('filtro').querySelectorAll('button'), function (b) {
@@ -19,7 +19,7 @@
 			var c = b.querySelector('.n'); if (c) c.textContent = n[g];
 		});
 		var lista = esiti.filter(function (e) {
-			if (q && (e.artista + ' ' + e.titolo).toLowerCase().indexOf(q) < 0) return false;
+			if (q && (e.artista + ' ' + e.titolo).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(q) < 0) return false;
 			return e.problemi.some(passa);
 		});
 		lista.sort(function (a, b) { return Math.min.apply(null, a.problemi.map(function (p) { return PESO[p.gravita]; })) - Math.min.apply(null, b.problemi.map(function (p) { return PESO[p.gravita]; })); });

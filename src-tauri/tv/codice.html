@@ -21,8 +21,8 @@
 <body>
 <div class="box">
 	<h1>🎤 StarVoice</h1>
-	<p>Scrivi il codice di 4 cifre che vedi sul PC, in <b>Impostazioni › Gioca sulla TV</b>.</p>
-	<div class="cifre" id="cifre"><span class="qui"></span><span></span><span></span><span></span></div>
+	<p>Scrivi il codice di 6 cifre che vedi sul PC, in <b>Impostazioni › Gioca sulla TV</b>.</p>
+	<div class="cifre" id="cifre"><span class="qui"></span><span></span><span></span><span></span><span></span><span></span></div>
 	<div class="tasti" id="tasti"></div>
 	<div class="errore" id="errore"></div>
 </div>
@@ -34,14 +34,18 @@
 		b.onclick = function () { if (t === '⌫') togli(); else if (t === 'OK') manda(); else metti(t); };
 		tasti.appendChild(b);
 	});
-	function mostra() { for (var i = 0; i < 4; i++) { cifre[i].textContent = codice[i] || ''; cifre[i].className = i === codice.length ? 'qui' : ''; } }
-	function metti(c) { if (codice.length < 4) { codice += c; err.textContent = ''; mostra(); if (codice.length === 4) manda(); } }
+	function mostra() { for (var i = 0; i < 6; i++) { cifre[i].textContent = codice[i] || ''; cifre[i].className = i === codice.length ? 'qui' : ''; } }
+	function metti(c) { if (codice.length < 6) { codice += c; err.textContent = ''; mostra(); if (codice.length === 6) manda(); } }
 	function togli() { codice = codice.slice(0, -1); mostra(); }
 	function manda() {
-		if (codice.length < 4) return;
+		if (codice.length < 6) return;
 		var x = new XMLHttpRequest(); x.open('POST', '/tv/codice?c=' + codice, true);
 		x.onload = function () {
 			if (x.status === 200) location.href = '/index.html';
+			else if (x.status === 429) {
+				var sec = 30; try { sec = JSON.parse(x.responseText).aspetta || 30; } catch (e) {}
+				err.textContent = 'Troppi tentativi: aspetta ' + sec + ' secondi e riprova.'; codice = ''; mostra();
+			}
 			else { err.textContent = 'Codice sbagliato: guarda di nuovo sul PC.'; codice = ''; mostra(); }
 		};
 		x.onerror = function () { err.textContent = 'Il PC non risponde: StarVoice è aperto?'; };

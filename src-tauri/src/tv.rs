@@ -3,7 +3,9 @@
 //! il PC ascolta i microfoni (anche i telefoni), calcola la nota e la manda alla TV.
 //!
 //! È http semplice (la TV non ha bisogno del microfono, quindi niente certificato).
-//! Per entrare la TV scrive un codice di 4 cifre mostrato sul PC; poi un cookie la ricorda.
+//! Per entrare la TV scrive un codice di 6 cifre mostrato sul PC; poi un cookie la ricorda.
+//! Dopo ogni tentativo sbagliato bisogna aspettare un po' di più; le cartelle leggibili le decide solo il PC;
+//! «Scollega tutte le TV» cambia la chiave, così le TV già entrate devono rimettere il codice.
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
@@ -28,6 +30,8 @@ struct Tv {
     chiave: String,
     codice: String,
     sbagliati: u32,
+    /// dopo i tentativi sbagliati: niente prove fino a questo momento
+    attesa: Option<Instant>,
     clienti: Vec<Sender<String>>,
     ultimo: Option<Instant>,
 }
@@ -65,7 +69,12 @@ fn casuale(n: usize) -> Vec<u8> {
 
 fn nuovo_codice() -> String {
     let b = casuale(4);
-    format!("{:04}", u32::from_le_bytes([b[0], b[1], b[2], b[3]]) % 10000)
+    format!("{:06}", u32::from_le_bytes([b[0], b[1], b[2], b[3]]) % 1_000_000)
+}
+
+/// Secondi da aspettare dopo `n` tentativi sbagliati di fila: i primi 2 liberi, poi 5, 10, 20, 40… fino a 5 minuti.
+fn secondi_attesa(n: u32) -> u64 {
+    if n < 3 { 0 } else { (5u64 << (n - 3).min(6)).min(300) }
 }
 
 fn nuova_chiave(cartella: &Path) -> String {
@@ -73,6 +82,11 @@ fn nuova_chiave(cartella: &Path) -> String {
     if let Ok(t) = std::fs::read_to_string(&f) {
         if t.trim().len() >= 24 { return t.trim().to_string(); }
     }
+    chiave_nuova_su_disco(cartella)
+}
+
+fn chiave_nuova_su_disco(cartella: &Path) -> String {
+    let f = cartella.join("tv.txt");
     let k: String = casuale(16).iter().map(|x| format!("{x:02x}")).collect();
     let _ = std::fs::create_dir_all(cartella);
     let _ = std::fs::write(&f, &k);
@@ -126,7 +140,7 @@ fn avvia_in(dati: &Path) -> Result<InfoTv, String> {
                 }
             })
             .map_err(|e| e.to_string())?;
-        *g = Some(Tv { porta, chiave: nuova_chiave(dati), codice: nuovo_codice(), sbagliati: 0, clienti: Vec::new(), ultimo: None });
+        *g = Some(Tv { porta, chiave: nuova_chiave(dati), codice: nuovo_codice(), sbagliati: 0, attesa: None, clienti: Vec::new(), ultimo: None });
         crate::registro::info(&format!("Gioca sulla TV: pagina pronta sulla porta {porta}"));
     }
     Ok(info(g.as_ref().unwrap()))
@@ -142,11 +156,38 @@ pub fn nuovo() -> Option<InfoTv> {
     let t = g.as_mut()?;
     t.codice = nuovo_codice();
     t.sbagliati = 0;
+    t.attesa = None;
     Some(info(t))
+}
+
+/// «Scollega tutte le TV»: chiave e codice nuovi, le pagine aperte si chiudono.
+/// Le TV già entrate dovranno scrivere di nuovo il codice.
+pub fn scollega(dati: &Path) -> Option<InfoTv> {
+    let mut g = TV.lock().ok()?;
+    let t = g.as_mut()?;
+    t.chiave = chiave_nuova_su_disco(dati);
+    t.codice = nuovo_codice();
+    t.sbagliati = 0;
+    t.attesa = None;
+    t.clienti.clear();
+    crate::registro::info("Gioca sulla TV: scollegate tutte le TV (chiave nuova)");
+    Some(info(t))
+}
+
+/// true se il file o la cartella sta dentro le cartelle che la TV può leggere.
+pub fn dentro_permesse(f: &Path) -> bool {
+    let Ok(c) = std::fs::canonicalize(f) else { return false };
+    PERMESSE.lock().map(|p| p.iter().any(|r| c.starts_with(r))).unwrap_or(false)
 }
 
 pub fn imposta_impostazioni(testo: String) {
     if testo.len() > 4 * 1024 * 1024 { return; }
+    // le cartelle delle canzoni scelte sul PC: sono le uniche (con quelle di StarVoice) che la TV può leggere
+    if let Ok(v) = serde_json::from_str::<serde_json::Value>(&testo) {
+        if let Some(c) = v.get("svCartelle").and_then(|x| x.as_str()).and_then(|x| serde_json::from_str::<Vec<String>>(x).ok()) {
+            aggiungi_permesse(c.into_iter().filter(|x| !x.trim().is_empty()).map(PathBuf::from).collect());
+        }
+    }
     if let Ok(mut g) = IMPOSTAZIONI.lock() { *g = testo; }
 }
 
@@ -308,17 +349,30 @@ fn gestisci<W: Write>(q: &Richiesta, w: &mut W) -> std::io::Result<()> {
     // senza codice: solo la pagina per scriverlo
     if p == "/tv/codice" && q.metodo == "POST" {
         let dato = q.query.get("c").cloned().unwrap_or_default();
+        // Ok(chiave) | Err(secondi da aspettare, 0 = codice sbagliato)
         let esito = {
             let mut g = TV.lock().map_err(|_| std::io::Error::other("lock"))?;
             match g.as_mut() {
-                Some(t) if t.sbagliati < 8 && !dato.is_empty() && dato == t.codice => { t.sbagliati = 0; Ok(t.chiave.clone()) }
-                Some(t) => { t.sbagliati += 1; if t.sbagliati >= 8 { t.codice = nuovo_codice(); t.sbagliati = 0; } Err(()) }
-                None => Err(()),
+                Some(t) if t.attesa.map(|a| a > Instant::now()).unwrap_or(false) => {
+                    Err(t.attesa.unwrap().saturating_duration_since(Instant::now()).as_secs() + 1)
+                }
+                Some(t) if t.sbagliati < 8 && !dato.is_empty() && dato == t.codice => { t.sbagliati = 0; t.attesa = None; Ok(t.chiave.clone()) }
+                Some(t) => {
+                    t.sbagliati += 1;
+                    let s = secondi_attesa(t.sbagliati);
+                    t.attesa = if s > 0 { Some(Instant::now() + Duration::from_secs(s)) } else { None };
+                    // dopo 8 errori il codice cambia: chi tira a indovinare deve ricominciare
+                    if t.sbagliati >= 8 { t.codice = nuovo_codice(); }
+                    crate::registro::info(&format!("Gioca sulla TV: codice sbagliato ({} di fila)", t.sbagliati));
+                    Err(0)
+                }
+                None => Err(0),
             }
         };
         return match esito {
             Ok(k) => rispondi(w, "200 OK", json, &format!("Set-Cookie: svk={k}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax\r\n"), b"{\"ok\":true}"),
-            Err(()) => rispondi(w, "403 Forbidden", json, "", b"{\"ok\":false}"),
+            Err(0) => rispondi(w, "403 Forbidden", json, "", b"{\"ok\":false}"),
+            Err(s) => rispondi(w, "429 Too Many Requests", json, &format!("Retry-After: {s}\r\n"), format!("{{\"ok\":false,\"aspetta\":{s}}}").as_bytes()),
         };
     }
     if !chiave_giusta(q) {
@@ -352,11 +406,8 @@ fn gestisci<W: Write>(q: &Richiesta, w: &mut W) -> std::io::Result<()> {
 }
 
 fn esegui(cmd: &str, args: serde_json::Value) -> Result<serde_json::Value, String> {
-    if cmd == "osserva_cartelle" {
-        if let Some(c) = args.get("cartelle").and_then(|x| x.as_array()) {
-            aggiungi_permesse(c.iter().filter_map(|x| x.as_str()).map(PathBuf::from).collect());
-        }
-    }
+    // la TV non sceglie quali cartelle leggere: le decide il PC (vedi imposta_impostazioni)
+    if let Some(e) = percorso_vietato(cmd, &args) { return Err(e); }
     #[cfg(test)]
     { return prove::esegui_prova(cmd, args); }
     #[allow(unreachable_code)]
@@ -364,6 +415,26 @@ fn esegui(cmd: &str, args: serde_json::Value) -> Result<serde_json::Value, Strin
         (Some(a), Some(f)) => f(a, cmd, args),
         _ => Err("Il programma non è pronto.".into()),
     }
+}
+
+/// I comandi della TV che ricevono percorsi: devono stare dentro le cartelle permesse.
+fn percorso_vietato(cmd: &str, args: &serde_json::Value) -> Option<String> {
+    let mut percorsi: Vec<String> = Vec::new();
+    for k in ["percorso", "txt"] {
+        if let Some(p) = args.get(k).and_then(|x| x.as_str()) { percorsi.push(p.to_string()); }
+    }
+    if matches!(cmd, "cerca_canzoni" | "controlla_canzoni" | "osserva_cartelle") {
+        if let Some(c) = args.get("cartelle").and_then(|x| x.as_array()) {
+            percorsi.extend(c.iter().filter_map(|x| x.as_str()).map(String::from));
+        }
+    }
+    let fuori = percorsi.iter().find(|p| !p.trim().is_empty() && !dentro_permesse(Path::new(p)));
+    #[cfg(test)]
+    if fuori.is_some() && ATTIVI_PROVA.lock().ok().and_then(|g| g.clone()).is_some() { return None; }
+    fuori.map(|p| {
+        crate::registro::scrivi("AVVISO", &format!("Gioca sulla TV: rifiutato {cmd} fuori dalle cartelle delle canzoni ({p})"));
+        "Questa cartella non è tra le cartelle delle canzoni scelte sul PC.".to_string()
+    })
 }
 
 /// Un file dell'interfaccia (index.html, js, css, immagini). Nelle pagine aggiunge il ponte per la TV.
@@ -519,7 +590,11 @@ mod prove {
 
     #[test]
     fn codice_e_range() {
-        assert_eq!(nuovo_codice().len(), 4);
+        assert_eq!(nuovo_codice().len(), 6);
+        assert_eq!(secondi_attesa(1), 0);
+        assert_eq!(secondi_attesa(3), 5);
+        assert_eq!(secondi_attesa(4), 10);
+        assert_eq!(secondi_attesa(20), 300);
         assert_eq!(tipo_di("a/b/Canzone.MP3"), "audio/mpeg");
         assert_eq!(decodifica("C%3A%5CKaraoke%5Ca+b.txt"), "C:\\Karaoke\\a b.txt");
     }

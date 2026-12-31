@@ -1507,3 +1507,10 @@ html.tv .riga-piccoli .riquadro.piccolo b{font-size:clamp(15px,1.25vw,18px)}
 .lista-rifai{max-height:46vh;overflow:auto;display:grid;gap:6px;margin-bottom:14px;padding-right:4px}
 .voce-rifai{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;border-radius:12px;min-height:56px}
 .voce-rifai span{font-size:13px;opacity:.75}
+/* pulsanti tutti alti uguali, con icona e testo centrati (anche i link a forma di pulsante) */
+button:not(.tv-link):not(.link):not(.riquadro):not(.pr-carta):not(.scelta-lingua):not(.voce-rifai):not(.tendina-btn),.pulsante,.playlist-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;line-height:1.2;box-sizing:border-box;vertical-align:middle}
+.playlist-btn{padding:7px 14px}
+button[hidden],.pulsante[hidden]{display:none!important}
+.avviso-firewall{color:var(--oro);max-width:640px}
+.pr-copia h2{font-size:18px;margin:0 0 6px}
+.pr-copia-az{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}

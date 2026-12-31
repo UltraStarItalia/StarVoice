@@ -1,19 +1,29 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.3** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.5** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
-- [ ] Aggiornamento automatico: crea la chiave delle firme e mettila nei Secrets di GitHub (passi in `docs/AGGIORNAMENTI.md`), poi dimmi «fatto» e metto io la chiave pubblica nel programma.
-- [ ] Copia `costruisci.yml (da sostituire in .github-workflows)` sopra `.github\workflows\costruisci.yml`.
+- [x] Aggiornamento automatico: chiave delle firme nei Secrets di GitHub e chiave pubblica nel programma (dalla 0.8.0).
+- [ ] Copia `costruisci.yml (da sostituire in .github-workflows)` sopra `.github\workflows\costruisci.yml` (così ogni versione ha una sola Release con tutti i programmi), poi cancella la copia.
+- [ ] Release v0.8.3 doppia: sposta i file Linux nella bozza, cancella la Release con solo Linux (tieni il tag) e pubblica la bozza come «latest».
 - [x] Repository pubblico su GitHub: https://github.com/UltraStarItalia/StarVoice (organizzazione UltraStarItalia, licenza GPL-3.0).
 - [x] Prima versione pubblicata in Releases: v0.6.1 (il Mac si aggiunge quando GitHub ha un Mac libero: *Re-run failed jobs*).
 - [x] Verifica in due passaggi su GitHub attiva.
-- [x] Richiesta a SignPath Foundation inviata (26/12/2026). Risposta all'email ultrastaritalia@gmail.com.
-- [ ] Quando SignPath approva: creare la chiave di accesso e metterla nei *Secrets* di GitHub (`SIGNPATH_API_TOKEN`), poi aggiungere la firma al costruttore e aggiornare `docs/CODE-SIGNING.md`.
+- [x] Richiesta a SignPath Foundation: non accettata (dicembre 2026). Per la firma resta la strada del Microsoft Store (`docs/STORE.md`).
 - [x] Scheda **Actions** → **Costruisci StarVoice** → **Run workflow** e scaricare il programma per Windows.
 - [x] Provare: scegliere la cartella delle canzoni, aprire una canzone, attivare il microfono, cantare.
 - [ ] Mandare il programma a chi lo prova con mixer e 4 microfoni.
-- [ ] Decidere la licenza del programma (per ora: tutti i diritti riservati).
+- [x] Licenza del programma: GPL-3.0.
+
+## Da provare nella 0.8.5 (Gabriele)
+- [ ] Editor: Play, Pausa e di nuovo Play (deve ripartire da dove ti eri fermato); clic sulla riga dove non ci sono note e Play da lì; ⏮ per tornare all'inizio.
+
+## Da provare nella 0.8.4 (Gabriele)
+- [ ] Gioca sulla TV: il codice ha 6 cifre; prova «Scollega tutte le TV» e ricollega la TV.
+- [ ] Libreria: cerca «perche» o «citta» senza accenti; prova i menu Genere, Edizione e Decennio.
+- [ ] Impostazioni › Profili › «Salva una copia» e poi «Ripristina da una copia».
+- [ ] Crea canzone › «Parti da una canzone che hai già» con una canzone fatta da StarVoice (ha voce e base): deve saltare la separazione.
+- [ ] Stacca un microfono USB mentre canti: deve comparire l'avviso.
 
 ## Da provare nella 0.7.1 (Gabriele e il tester)
 - [ ] Installazione del motore sul PC del tester (quello con l'errore WinError 10013): deve arrivare alla fine.
@@ -114,12 +124,11 @@ Versione attuale: **0.8.3** — novità in `docs/CHANGELOG.md`, formato dei file
 - [ ] Crea canzone: duetti proposti in automatico (riconoscere due voci diverse), allineamento più fine delle sillabe, BPM con cambi di tempo.
 - [ ] Editor: forma d'onda della voce sotto le note, intonazione cantata disegnata sopra (per correggere a colpo d'occhio), cambio BPM.
 - [ ] Microsoft Store (firma gratis): segui `docs/STORE.md` (account gratuito, nome «StarVoice», 3 variabili su GitHub, poi invio del .msix). L'informativa sulla privacy va pubblicata sul sito.
-- [ ] Aggiornamenti automatici di StarVoice (firma + file della versione): da fare **quando il progetto è su GitHub**, prima di renderlo pubblico.
 - [ ] Idee da valutare: pubblicare sul forum la canzone creata con un clic; classifica online; caricamento delle canzoni create dalla community.
-- [ ] Party mode (squadre, turni, sfide) e torneo.
+- [ ] Torneo (il Party con sfida, squadre ed eliminazione c'è già).
+- [ ] **Coda di Crea canzone**: metti in fila più canzoni da creare e StarVoice le fa una dopo l'altra (per esempio di notte).
 - [ ] Collegamento al forum: cercare e scaricare canzoni, classifiche.
-- [ ] Firma digitale dei programmi (Windows/Mac) per evitare gli avvisi di sicurezza.
-- [ ] Aggiornamenti automatici del programma.
+- [ ] Firma digitale dei programmi (Windows/Mac) per evitare gli avvisi di sicurezza: SignPath ha detto no, resta il Microsoft Store.
 
 ## Prossime idee (quelle che nessuno ha) — in ordine
 - [ ] **Il pubblico col telefono**: chi non canta inquadra il codice e diventa pubblico. Applausi ed emoji che volano sullo schermo, voto finale dell'esibizione migliore.

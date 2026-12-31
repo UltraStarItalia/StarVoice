@@ -209,6 +209,8 @@
 	/* ================= audio e video dal disco ================= */
 	var yt = null, ytPronto = false, ultimoYt = 0, ultimoPerf = 0, inRiproduzione = false, segnatoOk = true, finito = false, velocita = 1;
 	var voce = null, video = null, START = num(S.h.START, 0), VIDEOGAP = num(S.h.VIDEOGAP, 0);
+	/* #END (millisecondi dall'inizio del file audio, come in UltraStar Deluxe): la canzone finisce lì anche se l'audio continua */
+	var FINE_MS = num(S.h.END, 0), fineFatta = false;
 	var audio = AUDIO_YT ? audioDaYoutube(ytIdTxt) : new Audio();
 	if (!AUDIO_YT) {
 		audio.preload = 'auto';
@@ -655,7 +657,7 @@
 	function costruisciTimeline() {
 		var tl = $('timeline');
 		if (!yt || !yt.getDuration || !G.length) return;
-		var dur = yt.getDuration() * 1000;
+		var dur = yt.getDuration() * 1000; if (FINE_MS > 0 && FINE_MS < dur) dur = FINE_MS;
 		if (!dur) return;
 		tutti('#timeline b').forEach(function (x) { x.remove(); });
 		G.forEach(function (g, i) {
@@ -772,7 +774,13 @@
 		var ora = performance.now();
 		(ev.payload || []).forEach(function (v) { var g = G[v.g]; if (g) { g.nat = { midi: v.midi, liv: v.liv, t: ora }; if (calibra && v.g === 0) calibra.push(v.liv); } });
 	});
-	ascolta('errore-microfono', function (ev) { errore('Microfono: ' + ev.payload); });
+	/* avvisi sui microfoni (staccato, non trovato, due giocatori sullo stesso): si vedono ma la canzone continua */
+	ascolta('errore-microfono', function (ev) {
+		var msg = '🎤 ' + ev.payload, t = $('toast');
+		if (!t) { var e = $('errore'); e.textContent = msg; e.hidden = false; return; }
+		t.textContent = msg; t.hidden = false; clearTimeout(timerToast);
+		timerToast = setTimeout(function () { t.hidden = true; }, 12000);
+	});
 	function elencaMicrofoni() {
 		return invoke('elenca_microfoni').then(function (l) { dispositivi = l || []; disegnaRigheGiocatori(); });
 	}
@@ -1234,6 +1242,7 @@
 	var ultimoFrame = 0, inUscita = false;
 	function ciclo(ora) {
 		requestAnimationFrame(ciclo);
+		if (FINE_MS > 0 && !fineFatta && inRiproduzione && audio.currentTime * 1000 >= FINE_MS) { fineFatta = true; audio.pause(); statoCambiato(0); return; }
 		if (!G.length) return;
 		var ms = tempoMs(), b = (ms - GAP) / msBattuta;
 		var dt = ultimoFrame ? (ora - ultimoFrame) / msBattuta * velocita : 0;

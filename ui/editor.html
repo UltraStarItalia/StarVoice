@@ -38,7 +38,8 @@
 			<b id="numRiga">Riga 1 di 1</b>
 			<button id="rigaDopo" title="Riga successiva (Pagina giù)">▶</button>
 			<span class="sep"></span>
-			<button id="suona" class="primario" title="Ascolta questa riga (Spazio)">▶ Ascolta la riga</button>
+			<button id="suonaInizio" title="Torna all'inizio della riga (Home)">⏮</button>
+			<button id="suona" class="primario" title="Ascolta questa riga; di nuovo per la pausa: poi riparte da dove ti sei fermato (Spazio). Clicca sulla riga, dove non ci sono note, per spostare il cursore giallo">▶ Ascolta la riga</button>
 			<button id="suonaDa" title="Ascolta da qui in poi, la pagina segue la canzone (Invio)">⏩ Da qui in poi</button>
 			<select id="vel" title="Rallenta per sentire meglio le sillabe"><option value="1">Velocità 1×</option><option value="0.75">0,75×</option><option value="0.5">0,5×</option></select>
 			<label class="spunta" title="Mentre ascolti suona anche la nota scritta, per capire se è giusta"><input type="checkbox" id="guida"> 🔔 Suona le note</label>
@@ -76,12 +77,14 @@
 				<p><kbd>Maiusc</kbd>+<kbd>←</kbd><kbd>→</kbd> sposta nel tempo</p>
 				<p><kbd>Ctrl</kbd>+<kbd>←</kbd><kbd>→</kbd> allunga / accorcia</p></div>
 			<div class="et-gruppo"><h4>🎧 Ascoltare e salvare</h4>
-				<p><kbd>Spazio</kbd> ascolta la riga</p>
+				<p><kbd>Spazio</kbd> ascolta la riga / pausa</p>
+				<p><kbd>Home</kbd> torna all'inizio della riga</p>
 				<p><kbd>G</kbd> nota d'oro</p>
 				<p><kbd>Ctrl</kbd>+<kbd>S</kbd> salva</p></div>
 			<div class="et-gruppo"><h4>🖱️ Col mouse</h4>
 				<p>Trascina una nota per spostarla</p>
 				<p>Tira il bordo destro per allungarla</p>
+				<p>Clic sullo spazio vuoto o sulla striscia in basso: il cursore giallo va lì</p>
 				<p>La <b style="color:#67e8f9">linea azzurra</b> è la voce vera: le note devono starci sopra</p></div>
 		</div>
 	</section>

@@ -609,14 +609,9 @@ def scrivi_json(p, v):
 
 
 # ------------------------------------------------------------------ voce e base
-def separa_demucs(a, wav, lavoro):
-    if os.environ.get('TORCH_HOME'):
-        import modelli
-        try:
-            modelli.scarica_demucs(os.environ['TORCH_HOME'], lambda t: avanza('voce', 0, t))
-        except Exception as e:
-            print('Avviso: ' + str(e), file=sys.stderr, flush=True)
-    cmd = [sys.executable, '-m', 'demucs', '--two-stems=vocals', '-n', 'htdemucs', '-o', lavoro, '-d', 'cuda' if a.gpu else 'cpu', wav]
+def demucs_una_volta(wav, lavoro, dispositivo):
+    """Fa girare Demucs; ritorna (riuscito, ultime righe)."""
+    cmd = [sys.executable, '-m', 'demucs', '--two-stems=vocals', '-n', 'htdemucs', '-o', lavoro, '-d', dispositivo, wav]
     pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **senza_finestra())
     buf, coda = b'', []
     while True:
@@ -631,9 +626,23 @@ def separa_demucs(a, wav, lavoro):
                 avanza('voce', int(m.group(1)))
         else:
             buf += c
-    if pr.wait() != 0:
-        if a.gpu:
-            errore('La separazione con la scheda video non è riuscita. Riprova togliendo "Usa la scheda video".\n' + '\n'.join(coda[-5:]))
+    return pr.wait() == 0, coda
+
+
+def separa_demucs(a, wav, lavoro):
+    if os.environ.get('TORCH_HOME'):
+        import modelli
+        try:
+            modelli.scarica_demucs(os.environ['TORCH_HOME'], lambda t: avanza('voce', 0, t))
+        except Exception as e:
+            print('Avviso: ' + str(e), file=sys.stderr, flush=True)
+    ok, coda = demucs_una_volta(wav, lavoro, 'cuda' if a.gpu else 'cpu')
+    if not ok and a.gpu:
+        # con la scheda video non è andata (memoria piena, scheda troppo nuova o troppo vecchia): riprovo col processore
+        print('Avviso: Demucs con la scheda video non è riuscito, riprovo con il processore.\n' + '\n'.join(coda[-5:]), file=sys.stderr, flush=True)
+        avanza('voce', 0, 'La scheda video non ce la fa: riprovo con il processore (più lento)')
+        ok, coda = demucs_una_volta(wav, lavoro, 'cpu')
+    if not ok:
         errore('La separazione della voce non è riuscita.\n' + '\n'.join(coda[-5:]))
     d = os.path.join(lavoro, 'htdemucs', 'mix')
     return os.path.join(d, 'vocals.wav'), os.path.join(d, 'no_vocals.wav')
@@ -677,6 +686,8 @@ def main():
     ap.add_argument('--solo-testo', action='store_true', help='solo voce e parole: restituisce il testo sentito')
     ap.add_argument('--prova-parole', default='', help='solo per le prove: parole già pronte in JSON')
     ap.add_argument('--senza-separazione', action='store_true', help='solo per le prove')
+    ap.add_argument('--voce-pronta', default='', help='voce già separata (rifare una canzone): salta la separazione')
+    ap.add_argument('--base-pronta', default='', help='base già separata, insieme a --voce-pronta')
     a = ap.parse_args()
     if not os.path.isfile(a.ingresso):
         errore('Il file non esiste: ' + a.ingresso)
@@ -720,6 +731,14 @@ def main():
     fatta = leggi_json(os.path.join(lavoro, 'voce.json'))
     if fatta and os.path.isfile(fatta['voce']) and os.path.isfile(fatta['base']):
         voce_wav, base_wav = fatta['voce'], fatta['base']
+        avanza('voce', 100, 'Voce già separata')
+    elif a.voce_pronta and a.base_pronta and os.path.isfile(a.voce_pronta) and os.path.isfile(a.base_pronta):
+        # rifare una canzone: la voce e la base ci sono già, non serve separarle di nuovo
+        avanza('voce', 0, 'Uso la voce e la base già separate')
+        voce_wav, base_wav = os.path.join(lavoro, 'voce-pronta.wav'), os.path.join(lavoro, 'base-pronta.wav')
+        esegui([ff, '-v', 'error', '-y', '-i', a.voce_pronta, '-vn', '-ac', '2', '-ar', '44100', voce_wav])
+        esegui([ff, '-v', 'error', '-y', '-i', a.base_pronta, '-vn', '-ac', '2', '-ar', '44100', base_wav])
+        scrivi_json(os.path.join(lavoro, 'voce.json'), {'voce': voce_wav, 'base': base_wav})
         avanza('voce', 100, 'Voce già separata')
     elif not a.senza_separazione:
         avanza('voce', 0, 'Separo la voce dalla musica')

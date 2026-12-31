@@ -161,8 +161,9 @@
 	}
 	var LINGUE = { italian: 'it', italiano: 'it', english: 'en', inglese: 'en', spanish: 'es', 'español': 'es', spagnolo: 'es', french: 'fr', 'français': 'fr', francese: 'fr', german: 'de', deutsch: 'de', tedesco: 'de', portuguese: 'pt', 'português': 'pt', portoghese: 'pt' };
 	function elencoRifai() {
-		var q = $('rifaiCerca').value.trim().toLowerCase(), l = $('rifaiLista');
-		var trovate = librCrea.filter(function (c) { return c.audio && (!q || (c.artista + ' ' + c.titolo).toLowerCase().indexOf(q) >= 0); })
+		var norm = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+		var q = norm($('rifaiCerca').value.trim()), l = $('rifaiLista');
+		var trovate = librCrea.filter(function (c) { return c.audio && (!q || norm(c.artista + ' ' + c.titolo).indexOf(q) >= 0); })
 			.sort(function (a, b) { return (a.artista + a.titolo).localeCompare(b.artista + b.titolo); }).slice(0, 200);
 		l.innerHTML = '';
 		if (!trovate.length) { l.innerHTML = '<p class="aiuto">' + (librCrea.length ? tr('Nessuna canzone trovata.') : tr('La libreria è vuota: prima scegli la cartella delle canzoni.')) + '</p>'; return; }
@@ -183,8 +184,9 @@
 			$('testo').value = testoDaTxt(r.txt || ''); $('dettTesto').open = true;
 			var lg = LINGUE[(info.lingua || '').trim().toLowerCase()]; if (lg && $('lingua').querySelector('option[value="' + lg + '"]')) $('lingua').value = lg;
 			if (info.copertina) { copertina = info.copertina; $('nomeCopertina').textContent = nomeDa(info.copertina); }
-			rifai = { cartella: (info.artista + ' - ' + info.titolo + ' (StarVoice)') };
-			$('rifaiInfo').textContent = '🔁 ' + tr('Rifaccio') + ' «' + info.artista + ' - ' + info.titolo + '»: ' + tr('la nuova versione va nella cartella') + ' «' + rifai.cartella + '».';
+			rifai = { cartella: (info.artista + ' - ' + info.titolo + ' (StarVoice)'), audio: info.audio, voce: info.voce || '', base: info.base || '' };
+			$('rifaiInfo').textContent = '🔁 ' + tr('Rifaccio') + ' «' + info.artista + ' - ' + info.titolo + '»: ' + tr('la nuova versione va nella cartella') + ' «' + rifai.cartella + '».'
+				+ (rifai.voce && rifai.base ? ' ' + tr('Voce e base ci sono già: salto la separazione e faccio prima.') : '');
 			$('rifaiInfo').hidden = false; $('rifaiTogli').hidden = false;
 			controllaModulo(); errore('');
 		}, function (e) { errore('Non riesco a leggere la canzone: ' + e); });
@@ -300,7 +302,9 @@
 			ingresso: file, uscita: dove, artista: $('artista').value.trim(), titolo: $('titolo').value.trim(), anno: $('anno').value.trim(),
 			lingua: $('lingua').value, modello: $('modello').value, testo: soloTesto ? $('testo').value : $(destra ? 'testoVoce' : 'testo').value,
 			copertina: copertina, lingua2: $('lingua2').value === $('lingua').value ? '' : $('lingua2').value,
-			separazione: $('separazione').value, solo_testo: !!soloTesto, nome_cartella: rifai ? rifai.cartella : ''
+			separazione: $('separazione').value, solo_testo: !!soloTesto, nome_cartella: rifai ? rifai.cartella : '',
+			voce_pronta: rifai && rifai.voce && rifai.base && file === rifai.audio ? rifai.voce : '',
+			base_pronta: rifai && rifai.voce && rifai.base && file === rifai.audio ? rifai.base : ''
 		};
 	}
 	/* "Ascolta la voce": separa la voce e scrive le parole sentite, da confrontare con il testo online */

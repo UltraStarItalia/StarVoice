@@ -11,7 +11,20 @@
 
 	var cartelle = json('svCartelle', []);
 	var canzoni = json('svLibreria', []);
-	var F = { raccolta: '', q: '', in: 'tutto', ord: leggi('svOrd', 'artista'), duo: false, vid: false, lingue: [], lettera: '', pg: 1 };
+	var F = { raccolta: '', q: '', in: 'tutto', ord: leggi('svOrd', 'artista'), duo: false, vid: false, lingue: [], lettera: '', pg: 1, gen: '', ed: '', dec: '' };
+	/* per cercare senza badare ad accenti e maiuscole: «perche» trova «Perché» */
+	function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+	function decennio(c) { var y = parseInt(c.anno, 10); return y >= 1900 && y < 2100 ? String(Math.floor(y / 10) * 10) : ''; }
+	function nomeDecennio(d) {
+		var n = parseInt(d, 10), corto = n < 2000 ? String(n).slice(2) : String(n);
+		switch (window.SV_LINGUA) {
+			case 'en': return n + 's';
+			case 'de': return n + 'er';
+			case 'fr': return 'Années ' + corto;
+			case 'es': return 'Años ' + corto;
+			default: return n < 2000 ? "Anni '" + corto : 'Anni ' + corto;
+		}
+	}
 	try { F.lingue = (sessionStorage.getItem('svLibLingue') || '').split(',').filter(Boolean); F.raccolta = sessionStorage.getItem('svLibRaccolta') || ''; } catch (e) {}
 	/* canzoni per pagina: scelta salvata; 0 = tutte */
 	var SV_T = window.SV_T || function (x) { return x; };
@@ -192,7 +205,7 @@
 	var ORDINE = new Intl.Collator('it', { sensitivity: 'base', numeric: true });
 	function record(c) { return parseInt(leggi('svRec_' + c.percorso, '0'), 10) || 0; }
 	function filtrate() {
-		var q = F.q.trim().toLowerCase();
+		var q = norm(F.q.trim());
 		var pref = F.raccolta === 'pref' ? preferiti() : null, rec = F.raccolta === 'rec' ? recenti().map(function (x) { return x.p; }) : null;
 		var pl = /^pl:/.test(F.raccolta) ? (playlists()[parseInt(F.raccolta.slice(3), 10)] || { canzoni: [] }).canzoni : null;
 		var est = F.raccolta === 'voce' && window.SVvoce ? SVvoce.estensione() : null, adatta = {};
@@ -204,13 +217,16 @@
 			if (F.duo && !c.duetto) return false;
 			if (F.vid && !c.video && !c.videoOnline) return false;
 			if (F.lingue.length && F.lingue.indexOf(codiceLingua(c)) < 0) return false;
+			if (F.gen && (c.genere || '').trim().toLowerCase() !== F.gen) return false;
+			if (F.ed && (c.edizione || '').trim().toLowerCase() !== F.ed) return false;
+			if (F.dec && decennio(c) !== F.dec) return false;
 			if (F.lettera) {
 				var p = (c.artista || c.titolo || '').trim().charAt(0).toUpperCase();
 				if (F.lettera === '#' ? /[A-Z]/.test(p) : p !== F.lettera) return false;
 			}
 			if (q) {
 				var dove = F.in === 'artista' ? c.artista : (F.in === 'titolo' ? c.titolo : c.artista + ' ' + c.titolo);
-				if ((dove || '').toLowerCase().indexOf(q) < 0) return false;
+				if (norm(dove).indexOf(q) < 0) return false;
 			}
 			return true;
 		});
@@ -245,6 +261,25 @@
 		if (conta.altre) h += '<a href="#" data-lingua="altre" class="' + (F.lingue.indexOf('altre') >= 0 ? 'attivo' : '') + '">' + BAND.mondo + 'Altre <small>' + conta.altre + '</small></a>';
 		$('lingue').innerHTML = h;
 	}
+	/* menu Genere, Edizione e Decennio: compaiono solo se le canzoni hanno quei dati */
+	var firmaFiltri = '';
+	function disegnaFiltri() {
+		var firma = canzoni.length + '|' + (canzoni[0] && canzoni[0].percorso);
+		if (firma === firmaFiltri) return;
+		firmaFiltri = firma;
+		function riempi(id, chiave, tutti, nome, ordina) {
+			var conta = {}, testo = {};
+			canzoni.forEach(function (c) { var v = chiave(c); if (!v) return; var k = v.trim().toLowerCase(); if (!k) return; conta[k] = (conta[k] || 0) + 1; testo[k] = testo[k] || v.trim(); });
+			var k = Object.keys(conta).sort(ordina || function (a, b) { return ORDINE.compare(testo[a], testo[b]); });
+			var el = $(id); el.hidden = k.length < 2;
+			el.innerHTML = '<option value="">' + tutti + '</option>' + k.map(function (x) { return '<option value="' + esc(x) + '">' + esc(nome ? nome(x) : testo[x]) + ' (' + conta[x] + ')</option>'; }).join('');
+			el.value = F[id === 'fGen' ? 'gen' : id === 'fEd' ? 'ed' : 'dec'];
+			if (el.value === '' && F[id === 'fGen' ? 'gen' : id === 'fEd' ? 'ed' : 'dec']) F[id === 'fGen' ? 'gen' : id === 'fEd' ? 'ed' : 'dec'] = '';
+		}
+		riempi('fGen', function (c) { return c.genere; }, '🎼 ' + SV_T('Tutti i generi'));
+		riempi('fEd', function (c) { return c.edizione; }, '💿 ' + SV_T('Tutte le edizioni'));
+		riempi('fDec', decennio, '📅 ' + SV_T('Tutti i decenni'), nomeDecennio, function (a, b) { return a - b; });
+	}
 	function disegnaLettere() {
 		var h = '<a href="#" data-lettera="" class="' + (F.lettera === '' ? 'attivo' : '') + '">Tutti</a>';
 		'#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (c) { h += '<a href="#" data-lettera="' + c + '" class="' + (F.lettera === c ? 'attivo' : '') + '">' + c + '</a>'; });
@@ -254,10 +289,10 @@
 		$('benvenuto').hidden = cartelle.length > 0;
 		$('strumenti').hidden = !cartelle.length;
 		if (!cartelle.length) return;
-		disegnaRaccolte(); disegnaLingue(); disegnaLettere();
+		disegnaRaccolte(); disegnaLingue(); disegnaFiltri(); disegnaLettere();
 		var l = filtrate(), q = coda();
 		$('conta').textContent = l.length + ' ' + SV_T('canzoni') + (l.length !== canzoni.length ? ' ' + SV_T('su') + ' ' + canzoni.length : '');
-		$('azzera').hidden = !(F.raccolta || F.q || F.duo || F.vid || F.lingue.length || F.lettera);
+		$('azzera').hidden = !(F.raccolta || F.q || F.duo || F.vid || F.lingue.length || F.lettera || F.gen || F.ed || F.dec);
 		var pagine = PER ? Math.max(1, Math.ceil(l.length / PER)) : 1;
 		F.pg = Math.max(1, Math.min(F.pg, pagine));
 		try { sessionStorage.setItem('svLibPg', String(F.pg)); } catch (e) {}
@@ -288,7 +323,10 @@
 	$('ord').onchange = function () { F.ord = this.value; scrivi('svOrd', F.ord); mostra(); };
 	$('duo').onchange = function () { F.duo = this.checked; F.pg = 1; mostra(); };
 	$('vid').onchange = function () { F.vid = this.checked; F.pg = 1; mostra(); };
-	$('azzera').onclick = function (e) { e.preventDefault(); F.raccolta = ''; try { sessionStorage.removeItem('svLibRaccolta'); } catch (er) {} F.q = ''; F.duo = F.vid = false; F.lingue = []; F.lettera = ''; F.pg = 1; $('q').value = ''; $('duo').checked = $('vid').checked = false; mostra(); };
+	$('azzera').onclick = function (e) { e.preventDefault(); F.raccolta = ''; try { sessionStorage.removeItem('svLibRaccolta'); } catch (er) {} F.q = ''; F.duo = F.vid = false; F.lingue = []; F.lettera = ''; F.gen = F.ed = F.dec = ''; F.pg = 1; $('q').value = ''; $('duo').checked = $('vid').checked = false; $('fGen').value = $('fEd').value = $('fDec').value = ''; mostra(); };
+	$('fGen').onchange = function () { F.gen = this.value; F.pg = 1; mostra(); };
+	$('fEd').onchange = function () { F.ed = this.value; F.pg = 1; mostra(); };
+	$('fDec').onchange = function () { F.dec = this.value; F.pg = 1; mostra(); };
 	document.addEventListener('click', function (e) {
 		var t = e.target.closest ? e.target : e.target.parentNode;
 		var a;
