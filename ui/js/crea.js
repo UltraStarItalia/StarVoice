@@ -35,8 +35,30 @@
 		registro.push(e.payload.riga); if (registro.length > 7) registro.shift();
 		$('registro').textContent = registro.join('\n');
 	});
+	/* avanzamento dello scaricamento: quanto, a che velocità e quanto manca (circa) */
+	var T = window.SV_T || function (x) { return x; }, faseScarica = '';
+	function mb(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(2).replace('.', ',') + ' GB' : Math.round(b / 1048576) + ' MB'; }
+	function durata(s) {
+		if (s < 60) return Math.max(1, Math.round(s / 5) * 5) + ' s';
+		var m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+	}
+	ascolta('motore-velocita', function (e) {
+		var p = e.payload, box = $('scaricamento');
+		if (p.fase !== faseScarica) { faseScarica = p.fase; $('barraScarica').style.width = '0'; }
+		if (!p.scaricati && !p.totale) { box.hidden = true; return; }
+		box.hidden = false;
+		var t = T('Scaricati') + ' ' + mb(p.scaricati);
+		if (p.totale > 0) {
+			var pct = Math.min(99, Math.floor(100 * p.scaricati / p.totale));
+			$('barraScarica').style.width = pct + '%'; box.classList.remove('senza-totale');
+			t += ' ' + T('di') + ' ' + mb(p.totale) + ' (' + pct + '%)';
+			if (p.velocita > 20000 && p.totale > p.scaricati) t += ' · ' + T('mancano circa') + ' ' + durata((p.totale - p.scaricati) / p.velocita);
+		} else box.classList.add('senza-totale');
+		if (p.velocita > 0) t += ' · ' + (p.velocita / 1048576).toFixed(1).replace('.', ',') + ' MB/s';
+		$('testoScarica').textContent = t;
+	});
 	ascolta('motore-fine', function (e) {
-		occupato = false;
+		occupato = false; $('scaricamento').hidden = true; faseScarica = '';
 		$('vaiInstalla').disabled = false; $('installazione').hidden = true;
 		if (e.payload.ok) { bip('scegli'); avviso('Motore installato! Ora puoi creare le canzoni.'); controllaMotore(); }
 		else errore('L\'installazione non è riuscita. Puoi riprovare: riparte da dove si era fermata.\n\n' + (e.payload.errore || ''));

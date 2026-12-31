@@ -1482,3 +1482,11 @@ html.tv .riga-piccoli .riquadro.piccolo b{font-size:clamp(15px,1.25vw,18px)}
 .toast.aggiornamento[hidden]{display:none}
 .toast.aggiornamento .agg-pulsanti{display:flex;gap:8px}
 .toast.aggiornamento .agg-pulsanti button{height:42px;display:inline-flex;align-items:center}
+
+/* Crea canzone: avanzamento dello scaricamento del motore */
+.scaricamento{margin:0 0 12px;display:grid;gap:6px;font-size:13px;color:var(--testo-tenue,#c7c2e8)}
+.scaricamento[hidden]{display:none}
+.barra-scarica{height:10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--bordo);overflow:hidden}
+.barra-scarica i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#8b5cf6,#ec4899);transition:width .8s ease}
+.scaricamento.senza-totale .barra-scarica i{width:30%!important;animation:scaricaVa 1.4s ease-in-out infinite alternate}
+@keyframes scaricaVa{from{transform:translateX(-10%)}to{transform:translateX(250%)}}

@@ -59,6 +59,7 @@ def _con_python(url, dest, totale, avanza, nome):
     req = urllib.request.Request(url, headers={'User-Agent': AGENTE})
     with urllib.request.urlopen(req, timeout=60) as r, open(dest, 'wb') as f:
         totale = totale or int(r.headers.get('Content-Length') or 0)
+        annuncia(nome, totale)
         fatti, ultimo = 0, -1
         while True:
             blocco = r.read(1 << 20)
@@ -71,6 +72,16 @@ def _con_python(url, dest, totale, avanza, nome):
                 if pct // 10 != ultimo:
                     ultimo = pct // 10
                     avanza('%s: %d%%' % (nome, pct))
+
+
+ANNUNCIATI = set()
+
+
+def annuncia(nome, totale):
+    """Riga come quelle di uv ("Downloading torch (2.4GiB)"): StarVoice la usa per la percentuale e il tempo che manca."""
+    if totale and nome not in ANNUNCIATI:
+        ANNUNCIATI.add(nome)
+        print('Downloading %s (%.1fMiB)' % (nome, totale / 1048576), flush=True)
 
 
 def _con_curl(url, dest, avanza, nome):
@@ -92,6 +103,8 @@ def scarica_url(url, dest, totale=None, avanza=None, nome=None):
     nome = nome or os.path.basename(dest)
     os.makedirs(os.path.dirname(dest) or '.', exist_ok=True)
     tmp = dest + '.parziale'
+    if totale:
+        annuncia(nome, totale - (os.path.getsize(tmp) if os.path.exists(tmp) else 0))
     try:
         if os.path.exists(tmp) and _curl():
             raise OSError('file a metà: lo riprendo con curl')
@@ -139,14 +152,35 @@ def scarica_demucs(torch_home, avanza=None):
     return dest
 
 
+# nomi dei modelli di faster-whisper 1.1.1 → repository su Hugging Face (come faster_whisper.utils._MODELS)
+REPO_WHISPER = {
+    'tiny.en': 'Systran/faster-whisper-tiny.en', 'tiny': 'Systran/faster-whisper-tiny',
+    'base.en': 'Systran/faster-whisper-base.en', 'base': 'Systran/faster-whisper-base',
+    'small.en': 'Systran/faster-whisper-small.en', 'small': 'Systran/faster-whisper-small',
+    'medium.en': 'Systran/faster-whisper-medium.en', 'medium': 'Systran/faster-whisper-medium',
+    'large-v1': 'Systran/faster-whisper-large-v1', 'large-v2': 'Systran/faster-whisper-large-v2',
+    'large-v3': 'Systran/faster-whisper-large-v3', 'large': 'Systran/faster-whisper-large-v3',
+    'distil-large-v2': 'Systran/faster-distil-whisper-large-v2',
+    'distil-medium.en': 'Systran/faster-distil-whisper-medium.en',
+    'distil-small.en': 'Systran/faster-distil-whisper-small.en',
+    'distil-large-v3': 'Systran/faster-distil-whisper-large-v3',
+    'large-v3-turbo': 'mobiuslabsgmbh/faster-whisper-large-v3-turbo',
+    'turbo': 'mobiuslabsgmbh/faster-whisper-large-v3-turbo',
+}
+
+
 def repo_whisper(nome):
     if '/' in nome:
         return nome
+    if nome in REPO_WHISPER:
+        return REPO_WHISPER[nome]
     try:
         from faster_whisper.utils import _MODELS
-        return _MODELS.get(nome) or 'Systran/faster-whisper-' + nome
+        if nome in _MODELS:
+            return _MODELS[nome]
     except Exception:
-        return 'Systran/faster-whisper-' + nome
+        pass
+    raise RuntimeError('Non conosco il modello di Whisper «' + nome + '».')
 
 
 def cartella_whisper(base, nome):

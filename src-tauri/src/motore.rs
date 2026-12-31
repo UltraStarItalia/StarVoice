@@ -96,16 +96,69 @@ fn esegui(app: &AppHandle, fase: &str, mut cmd: Command) -> Result<(), String> {
     *IN_CORSO.lock().unwrap() = Some(figlio.id());
     let err = figlio.stderr.take().unwrap();
     let out = figlio.stdout.take().unwrap();
-    let (a2, f2) = (app.clone(), fase.to_string());
     let ultime = std::sync::Arc::new(Mutex::new(Vec::<String>::new()));
-    let u2 = ultime.clone();
-    let t = std::thread::spawn(move || leggi_righe(err, |r| { manda(&a2, &f2, &r); let mut u = u2.lock().unwrap(); u.push(r); if u.len() > 8 { u.remove(0); } }));
-    let u3 = ultime.clone();
-    leggi_righe(out, |r| { manda(app, fase, &r); let mut u = u3.lock().unwrap(); u.push(r); if u.len() > 8 { u.remove(0); } });
+    let totale = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
+    let fermo = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let misura = avvia_misura(app.clone(), fase.to_string(), totale.clone(), fermo.clone());
+    let riga = {
+        let (app, fase, ultime, totale) = (app.clone(), fase.to_string(), ultime.clone(), totale.clone());
+        move |r: String| {
+            // uv (e modelli.py) scrivono "Downloading torch (2.4GiB)": così so quanto c'è da scaricare
+            if let Some(b) = byte_annunciati(&r) { totale.fetch_add(b, std::sync::atomic::Ordering::Relaxed); }
+            manda(&app, &fase, &r);
+            let mut u = ultime.lock().unwrap(); u.push(r); if u.len() > 8 { u.remove(0); }
+        }
+    };
+    let r2 = riga.clone();
+    let t = std::thread::spawn(move || leggi_righe(err, r2));
+    leggi_righe(out, riga);
     let _ = t.join();
-    let st = figlio.wait().map_err(|e| e.to_string())?;
+    let st = figlio.wait();
+    fermo.store(true, std::sync::atomic::Ordering::Relaxed);
+    let _ = misura.join();
+    let st = st.map_err(|e| e.to_string())?;
     *IN_CORSO.lock().unwrap() = None;
     if st.success() { Ok(()) } else { Err(ultime.lock().unwrap().join("\n")) }
+}
+
+/// "Downloading torch (2.4GiB)" → byte annunciati.
+fn byte_annunciati(r: &str) -> Option<u64> {
+    let r = r.trim();
+    let resto = r.strip_prefix("Downloading ")?;
+    let (a, b) = (resto.rfind('(')?, resto.rfind(')')?);
+    let dentro = resto.get(a + 1..b)?;
+    let (num, unita) = dentro.split_at(dentro.find(|c: char| c.is_ascii_alphabetic())?);
+    let n: f64 = num.trim().parse().ok()?;
+    let k = match unita.trim() { "B" => 1.0, "KiB" | "kB" | "KB" => 1024.0, "MiB" | "MB" => 1048576.0, "GiB" | "GB" => 1073741824.0, _ => return None };
+    Some((n * k) as u64)
+}
+
+/// Ogni secondo manda all'interfaccia quanto si è scaricato in questa fase (dai contatori di rete del PC),
+/// la velocità e quanto c'è da scaricare in tutto. Evento "motore-velocita".
+fn avvia_misura(app: AppHandle, fase: String, totale: std::sync::Arc<std::sync::atomic::AtomicU64>,
+                fermo: std::sync::Arc<std::sync::atomic::AtomicBool>) -> std::thread::JoinHandle<()> {
+    use std::sync::atomic::Ordering;
+    std::thread::spawn(move || {
+        let mut reti = match sysinfo::Networks::new_with_refreshed_list() { Ok(r) => r, Err(_) => return };
+        let ricevuti = |r: &sysinfo::Networks| r.iter().map(|(_, d)| d.total_received()).sum::<u64>();
+        let inizio = ricevuti(&reti);
+        let (mut prima, mut velocita) = (inizio, 0.0f64);
+        let mut t = std::time::Instant::now();
+        while !fermo.load(Ordering::Relaxed) {
+            std::thread::sleep(std::time::Duration::from_millis(250));
+            if t.elapsed().as_millis() < 1000 { continue; }
+            reti.refresh(true);
+            let ora = ricevuti(&reti);
+            let dt = t.elapsed().as_secs_f64();
+            t = std::time::Instant::now();
+            let v = ora.saturating_sub(prima) as f64 / dt;
+            prima = ora;
+            velocita = if velocita == 0.0 { v } else { velocita * 0.7 + v * 0.3 };
+            let _ = app.emit("motore-velocita", json!({
+                "fase": fase, "scaricati": ora.saturating_sub(inizio), "totale": totale.load(Ordering::Relaxed), "velocita": velocita as u64
+            }));
+        }
+    })
 }
 
 fn leggi_righe<R: Read>(r: R, mut f: impl FnMut(String)) {
@@ -292,4 +345,15 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
 pub fn apri_cartella(p: &str) {
     let prog = if cfg!(windows) { "explorer" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
     let _ = Command::new(prog).arg(p).spawn();
+}
+
+#[cfg(test)]
+mod prove_scaricamento {
+    #[test]
+    fn righe_di_uv() {
+        assert_eq!(super::byte_annunciati("Downloading torch (2.0GiB)"), Some(2147483648));
+        assert_eq!(super::byte_annunciati("Downloading numpy (15.6MiB)"), Some(16357785));
+        assert_eq!(super::byte_annunciati(" Downloaded numpy"), None);
+        assert_eq!(super::byte_annunciati("Downloading cpython-3.11.11-windows-x86_64-none (download) (20.4MiB)"), Some(21390950));
+    }
 }

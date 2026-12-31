@@ -1,5 +1,13 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.1 — 31 dicembre 2026
+
+### Novità
+- 📶 **Installazione del motore con avanzamento**: una barra mostra quanto è stato scaricato, la percentuale, la velocità e il tempo che manca (circa).
+
+### Correzioni
+- 🧠 Il modello delle parole (Whisper) non si scaricava: StarVoice cercava un nome sbagliato su Hugging Face e riceveva «401 Unauthorized». Ora il nome del modello è scritto nel programma.
+
 ## 0.8.0 — 30 dicembre 2026
 
 ### Novità
