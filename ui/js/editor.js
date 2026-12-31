@@ -18,7 +18,7 @@
 
 	function leggiTxt(txt) {
 		var H = [], voci = { 1: [], 2: [] }, voce = 1, rel = false, base = 0, riga = { note: [] };
-		function chiudi() { if (riga.note.length) { (voce === 3 ? [1, 2] : [voce]).forEach(function (v) { voci[v].push({ note: riga.note.map(function (n) { return Object.assign({}, n); }) }); }); } riga = { note: [] }; }
+		function chiudi() { riga.note.forEach(function (n, j) { if (j && /^\s/.test(n.testo)) { n.testo = n.testo.replace(/^\s+/, ''); if (!/\s$/.test(riga.note[j - 1].testo)) riga.note[j - 1].testo += ' '; } }); if (riga.note.length) { (voce === 3 ? [1, 2] : [voce]).forEach(function (v) { voci[v].push({ note: riga.note.map(function (n) { return Object.assign({}, n); }) }); }); } riga = { note: [] }; }
 		txt.split(/\r?\n/).some(function (l) {
 			if (l.charAt(0) === '#') {
 				var i = l.indexOf(':'); if (i < 0) return false;
@@ -118,13 +118,18 @@
 		function voce(lista) {
 			lista = lista.slice().sort(function (a, b) { return a.note[0].b - b.note[0].b; });
 			lista.forEach(function (r, i) {
-				r.note.slice().sort(function (a, b) { return a.b - b.b; }).forEach(function (n, j, arr) {
-					var testo = j === arr.length - 1 ? n.testo.replace(/\s+$/, '') : n.testo;
-					out.push(n.tipo + ' ' + n.b + ' ' + Math.max(1, n.l) + ' ' + n.t + ' ' + testo);
+				/* nel file lo spazio tra le parole va davanti alla parola dopo (" parola"), come vuole il controllo .txt del sito */
+				var spazio = false;
+				r.note.slice().sort(function (a, b) { return a.b - b.b; }).forEach(function (n, j) {
+					var testo = j ? n.testo : n.testo.replace(/^\s+/, '');
+					if (spazio && !/^\s/.test(testo)) testo = ' ' + testo;
+					spazio = /\s$/.test(testo);
+					out.push(n.tipo + ' ' + n.b + ' ' + Math.max(1, n.l) + ' ' + n.t + ' ' + testo.replace(/\s+$/, ''));
 				});
 				if (i < lista.length - 1) {
-					var ult = r.note[r.note.length - 1], fine = ult.b + ult.l, dopo = lista[i + 1].note[0].b;
-					out.push('- ' + (dopo - fine > 2 ? fine + Math.floor((dopo - fine) / 2) : Math.min(fine, dopo)));
+					var ult = r.note[r.note.length - 1], fine = ult.b + ult.l, dopo = lista[i + 1].note[0].b, p = dopo - fine;
+					/* stessa regola del controllo .txt del sito */
+					out.push('- ' + (p <= 1 ? dopo : p === 2 ? dopo - 1 : p <= 4 ? dopo - 2 : fine + 2));
 				}
 			});
 		}

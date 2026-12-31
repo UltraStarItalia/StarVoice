@@ -4,6 +4,7 @@
 
 ### Crea canzone
 - ⭐ **Note d'oro più sensate**: prima venivano messe sulle note un po' più lunghe, anche in mezzo alla riga e due attaccate. Ora vanno solo sulle note tenute davvero (molto più lunghe delle altre della riga), di preferenza alla fine della riga o prima di una pausa, al massimo una per riga. Le righe che si ripetono (il ritornello) hanno l'oro sempre sulla stessa sillaba.
+- 🔤 **I .txt ora passano il controllo del sito senza avvisi su spazi e cambi riga**: lo spazio tra le parole va davanti alla parola dopo (« parola», come nei vecchi editor UltraStar) e il «-» del cambio riga si calcola con la stessa regola del controllo .txt di ultrastar.altervista.org. Vale per Crea canzone e per i salvataggi dell'editor.
 
 ### Canto
 - 🎚️ **Volume della musica e della voce separati**: nelle canzoni con voce e base separate, abbassare la musica ora abbassa solo la base e lascia la voce del cantante com'è (prima abbassava tutto). Il cursore 🎙️ Voce continua a regolare solo la voce, e in queste canzoni c'è anche il cursore 🔊 generale, che alza e abbassa tutto insieme.

@@ -525,6 +525,32 @@ def trova_ritornello(righe, msb, gap):
     return inizio, fine
 
 
+
+def spazi_davanti(testi):
+    """Lo spazio tra le parole va davanti alla parola dopo (" parola"), come vogliono il controllo .txt
+    del sito e i vecchi editor UltraStar, e non in fondo alla sillaba. Mai spazi in fondo alla riga."""
+    out, spazio = [], False
+    for i, t in enumerate(testi):
+        t = t.lstrip() if i == 0 else t
+        if spazio and not t.startswith(' '):
+            t = ' ' + t
+        spazio = t.endswith(' ')
+        out.append(t.rstrip())
+    return out
+
+
+def cambio_riga(fine, dopo):
+    """Dove mettere il "-" tra due righe, con la stessa regola del controllo .txt del sito:
+    2 battute dopo la fine se la pausa è lunga, se no subito prima della riga dopo."""
+    p = dopo - fine
+    if p <= 1:
+        return dopo
+    if p == 2:
+        return dopo - 1
+    if p <= 4:
+        return dopo - 2
+    return fine + 2
+
 def scrivi_txt(percorso, intest, dati, nomi=None):
     linee = ['#' + k + ':' + str(v) for k, v in intest if v not in (None, '')]
     righe = dati['righe']
@@ -537,15 +563,13 @@ def scrivi_txt(percorso, intest, dati, nomi=None):
     def voce(lista):
         for ir, r in enumerate(lista):
             nn = r['note']
-            for x in nn:
-                testo = x['testo'].rstrip() if x is nn[-1] else x['testo']
+            testi = spazi_davanti([x['testo'] for x in nn])
+            for x, testo in zip(nn, testi):
                 linee.append('%s %d %d %d %s' % ('*' if x['oro'] else ':', x['b'], x['l'], x['tono'], testo))
             if ir < len(lista) - 1:
                 fine = nn[-1]['b'] + nn[-1]['l']
                 dopo = lista[ir + 1]['note'][0]['b']
-                # il cambio di riga poco dopo la fine (al massimo 0,4 s): così il testo della riga dopo si legge in tempo
-                stacco = max(1, int(round(400.0 / dati.get('msb', 50.0))))
-                linee.append('- %d' % (fine + min((dopo - fine) // 2, stacco) if dopo - fine > 2 else min(fine, dopo)))
+                linee.append('- %d' % cambio_riga(fine, dopo))
     if not duetto:
         voce(righe)
     else:

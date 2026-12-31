@@ -18,6 +18,7 @@ Versione attuale: **0.8.7** — novità in `docs/CHANGELOG.md`, formato dei file
 ## Da provare nella 0.8.7 (Gabriele)
 - [ ] Canta una canzone con voce e base separate: 🎵 Base abbassa solo la musica, 🎙️ Voce solo la voce, 🔊 tutto insieme.
 - [ ] Crea (o rifai) una canzone: le note d'oro devono stare sulle note tenute, di solito a fine riga, al massimo una per riga e uguali nei ritornelli.
+- [ ] Salva una canzone dall'editor e passala nel controllo .txt del sito: niente avvisi «spazio dopo la sillaba» né «valore consigliato» sui cambi riga.
 
 ## Da provare nella 0.8.6 (Gabriele)
 - [ ] Rifai la prima canzone con «Parti da una canzone che hai già» (salta la separazione): l'ultima parola di ogni riga deve finire con la voce e la riga dopo comparire in tempo.
