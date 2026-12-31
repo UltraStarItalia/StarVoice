@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.7** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.8** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Aggiornamento automatico: chiave delle firme nei Secrets di GitHub e chiave pubblica nel programma (dalla 0.8.0).
@@ -15,10 +15,12 @@ Versione attuale: **0.8.7** — novità in `docs/CHANGELOG.md`, formato dei file
 - [ ] Mandare il programma a chi lo prova con mixer e 4 microfoni.
 - [x] Licenza del programma: GPL-3.0.
 
+## Da provare nella 0.8.8 (Gabriele)
+- [ ] Salva una canzone dall'editor e passala nel controllo .txt del sito: niente avvisi «spazio dopo la sillaba» né «valore consigliato» sui cambi riga.
+
 ## Da provare nella 0.8.7 (Gabriele)
 - [ ] Canta una canzone con voce e base separate: 🎵 Base abbassa solo la musica, 🎙️ Voce solo la voce, 🔊 tutto insieme.
 - [ ] Crea (o rifai) una canzone: le note d'oro devono stare sulle note tenute, di solito a fine riga, al massimo una per riga e uguali nei ritornelli.
-- [ ] Salva una canzone dall'editor e passala nel controllo .txt del sito: niente avvisi «spazio dopo la sillaba» né «valore consigliato» sui cambi riga.
 
 ## Da provare nella 0.8.6 (Gabriele)
 - [ ] Rifai la prima canzone con «Parti da una canzone che hai già» (salta la separazione): l'ultima parola di ogni riga deve finire con la voce e la riga dopo comparire in tempo.
