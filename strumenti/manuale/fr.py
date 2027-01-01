@@ -70,19 +70,20 @@ CAPITOLI = [
    "- **Facile** : ça passe même à 2 demi-tons près (conseillé pour débuter).",
    "- **Moyen** : ça passe à 1 demi-ton près.",
    "- **Difficile** : seulement la bonne note.",
-   "Appuie sur **🎙️ Activer le micro** pour essayer : chante quelque chose et regarde bouger ta barre de volume. Puis **▶ Commencer à chanter** (ou [Entrée]).",
+   "Le micro s'allume tout seul quand tu appuies sur **▶ Commencer à chanter** (ou [Entrée]). Si tu veux l'essayer avant, appuie sur **🎙️ Tester le micro** et regarde bouger ta barre de volume. Si les paroles commencent tout de suite, un compte à rebours avant la musique te laisse lire la première ligne.",
   ]),
   ("Les notes à l'écran", [
    "Les barres qui défilent sont les notes à chanter : **plus elles sont haut, plus la note est aiguë**. Ton repère montre où est ta voix : quand il est sur la barre, la note se remplit de ta couleur.",
    "L'octave n'a pas d'importance : si tu chantes la même note plus haut ou plus bas (par exemple une femme sur une chanson d'homme), ça compte pareil.",
    "- Les **notes en or** valent le double : quand tu les chantes, elles brillent et font des étincelles.",
    "- Les **notes libres** ne rapportent pas de points : chante-les comme tu veux.",
-   "- Les **notes rap** ne comptent que le rythme, pas la justesse.",
+   "- Les **notes rap** sont plus sombres : on les lit mais elles ne rapportent pas de points.",
    "La **balle** (si activée) saute d'une syllabe à l'autre et t'aide à suivre le rythme.",
   ]),
   ("Le score", [
    "Chaque chanson vaut jusqu'à **10 000 points** : 9 000 pour les notes et 1 000 de bonus pour les lignes bien chantées. À la fin de chaque ligne s'affiche une appréciation, jusqu'à **Parfait !**.",
    "À la fin de la chanson tu vois ton score, ta précision ligne par ligne et ton **niveau**, de « Essai micro » (moins de 2 000 points) jusqu'à « StarVoice! » (à partir de 9 500). De là tu peux la rechanter, en choisir une autre au hasard ou revenir à la bibliothèque.",
+   "Le score est en bas à droite, juste au-dessus des paroles ; dans **Options de jeu › Score** tu peux le mettre en haut.",
   ]),
   ("Touches pendant le chant", [
    "- [Espace] pause.",
@@ -120,7 +121,7 @@ CAPITOLI = [
  ("party", "🎉", "Party : défis entre amis", [
   ("Les jeux", [
    "- **⚔️ Défi chacun son tour** (2 à 8 chanteurs, 1 micro) : chacun chante seul, à tour de rôle, une chanson différente. Après les manches choisies, le meilleur score gagne.",
-   "- **👥 Équipes** (4 à 8 chanteurs, 2 à 4 micros) : de 2 à 4 équipes ; à chaque manche, un chanteur par équipe chante la même chanson, ensemble, et les points vont à l'équipe.",
+   "- **👥 Équipes** (2 à 8 chanteurs, 2 à 4 micros) : de 2 à 4 équipes, un chanteur par équipe suffit ; à chaque manche, un chanteur par équipe chante la même chanson, ensemble, et les points vont à l'équipe.",
    "- **🔥 Élimination** (3 à 8 chanteurs, 1 micro) : à chaque manche tout le monde chante la même chanson, un par un. Le plus faible score sort ; le dernier qui reste gagne.",
   ]),
   ("Comment la préparer", [
@@ -162,6 +163,7 @@ CAPITOLI = [
    "- **Vidéo** : derrière les notes (elle remplit l'écran, comme dans UltraStar) ou au-dessus des notes. **Luminosité de la vidéo** l'assombrit pour mieux lire.",
    "- **Joueurs**, **difficulté**, **mode** (avec score ou karaoké seul) et **durée** (entière ou refrain).",
    "- **Balle** qui saute sur les syllabes et **webcam** (tu te vois dans un cadre pendant que tu chantes).",
+   "- **Score** : en bas, au-dessus des paroles, ou en haut.",
    "- **Playlist** : passe toute seule à la suivante ou s'arrête.",
   ]),
   ("Vidéo et audio de YouTube", [

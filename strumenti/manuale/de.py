@@ -70,19 +70,20 @@ CAPITOLI = [
    "- **Leicht**: passt auch, wenn du 2 Halbtöne daneben liegst (empfohlen für den Anfang).",
    "- **Mittel**: passt, wenn du 1 Halbton daneben liegst.",
    "- **Schwer**: nur der richtige Ton.",
-   "Drücke **🎙️ Mikrofon an** zum Testen: Sing etwas und sieh zu, wie sich dein Lautstärkebalken bewegt. Dann **▶ Singen starten** (oder [Enter]).",
+   "Das Mikrofon geht von selbst an, wenn du **▶ Singen starten** drückst (oder [Enter]). Willst du es vorher testen, drücke **🎙️ Mikrofon testen** und sieh zu, wie sich dein Lautstärkebalken bewegt. Beginnt der Text sofort, gibt es vor der Musik einen Countdown, damit du die erste Zeile lesen kannst.",
   ]),
   ("Die Noten auf dem Bildschirm", [
    "Die Balken, die vorbeiziehen, sind die Noten zum Singen: **Je höher sie stehen, desto höher der Ton**. Deine Markierung zeigt, wo deine Stimme ist: Liegt sie auf dem Balken, füllt sich die Note mit deiner Farbe.",
    "Die Oktave spielt keine Rolle: Singst du denselben Ton höher oder tiefer (zum Beispiel eine Frau bei einem Männerlied), zählt er trotzdem.",
    "- **Goldene Noten** zählen doppelt: Wenn du sie triffst, leuchten und funkeln sie.",
    "- **Freie Noten** geben keine Punkte: Sing sie, wie du willst.",
-   "- **Rap-Noten** zählen nur den Rhythmus, nicht die Tonhöhe.",
+   "- **Rap-Noten** sind dunkler: Man kann sie lesen, aber sie geben keine Punkte.",
    "Der **Ball** (falls eingeschaltet) springt von Silbe zu Silbe und hilft dir, im Rhythmus zu bleiben.",
   ]),
   ("Die Punkte", [
    "Jedes Lied bringt bis zu **10.000 Punkte**: 9.000 für die Noten und 1.000 Bonus für gut gesungene Zeilen. Am Ende jeder Zeile gibt es eine Bewertung, bis **Perfekt!**.",
    "Am Ende des Liedes siehst du deine Punkte, die Genauigkeit Zeile für Zeile und dein **Level**, von «Mikrofonprobe» (unter 2.000 Punkten) bis «StarVoice!» (ab 9.500). Von dort kannst du es nochmal singen, ein anderes zufällig wählen oder zur Bibliothek zurück.",
+   "Die Punkte stehen unten rechts, direkt über dem Text; unter **Spieloptionen › Punktzahl** kannst du sie nach oben verschieben.",
   ]),
   ("Tasten beim Singen", [
    "- [Leertaste] Pause.",
@@ -120,7 +121,7 @@ CAPITOLI = [
  ("party", "🎉", "Party: Herausforderungen mit Freunden", [
   ("Die Spiele", [
    "- **⚔️ Herausforderung reihum** (2–8 Sänger, 1 Mikrofon): Jeder singt allein, reihum, ein anderes Lied. Nach den gewählten Runden gewinnt, wer die meisten Punkte hat.",
-   "- **👥 Teams** (4–8 Sänger, 2–4 Mikrofone): 2 bis 4 Teams; in jeder Runde singt ein Sänger pro Team dasselbe Lied, gleichzeitig, und die Punkte gehen ans Team.",
+   "- **👥 Teams** (2–8 Sänger, 2–4 Mikrofone): 2 bis 4 Teams, ein Sänger pro Team reicht; in jeder Runde singt ein Sänger pro Team dasselbe Lied, gleichzeitig, und die Punkte gehen ans Team.",
    "- **🔥 Ausscheiden** (3–8 Sänger, 1 Mikrofon): In jeder Runde singen alle dasselbe Lied, nacheinander. Wer die wenigsten Punkte hat, scheidet aus; der Letzte gewinnt.",
   ]),
   ("So bereitest du sie vor", [
@@ -162,6 +163,7 @@ CAPITOLI = [
    "- **Video**: hinter den Noten (füllt den Bildschirm, wie in UltraStar) oder über den Noten. **Videohelligkeit** dunkelt es ab, damit du besser lesen kannst.",
    "- **Spieler**, **Schwierigkeitsgrad**, **Modus** (mit Punkten oder nur Karaoke) und **Länge** (ganz oder Refrain).",
    "- **Ball**, der über die Silben springt, und **Webcam** (du siehst dich beim Singen in einem Fenster).",
+   "- **Punktzahl**: unten, über dem Text, oder oben.",
    "- **Playlist**: geht selbst zum nächsten Lied oder hält an.",
   ]),
   ("Video und Audio von YouTube", [

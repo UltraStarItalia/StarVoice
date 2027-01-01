@@ -70,19 +70,20 @@ CAPITOLI = [
    "- **Fácil**: vale aunque falles por 2 semitonos (recomendada para empezar).",
    "- **Media**: vale si fallas por 1 semitono.",
    "- **Difícil**: solo la nota correcta.",
-   "Pulsa **🎙️ Activar micrófono** para probar: canta algo y mira cómo se mueve tu barra de volumen. Luego **▶ Empezar a cantar** (o [Intro]).",
+   "El micrófono se enciende solo cuando pulsas **▶ Empezar a cantar** (o [Intro]). Si quieres probarlo antes, pulsa **🎙️ Probar el micrófono** y mira cómo se mueve tu barra de volumen. Si la letra empieza enseguida, hay una cuenta atrás antes de la música para leer la primera línea.",
   ]),
   ("Las notas en pantalla", [
    "Las barras que pasan son las notas que hay que cantar: **cuanto más arriba, más aguda es la nota**. Tu marca muestra dónde está tu voz: cuando está sobre la barra, la nota se llena de tu color.",
    "La octava no importa: si cantas la misma nota más aguda o más grave (por ejemplo una mujer en una canción de hombre), cuenta igual.",
    "- Las **notas de oro** valen el doble: cuando las das, brillan y echan chispas.",
    "- Las **notas libres** no dan puntos: cántalas como quieras.",
-   "- Las **notas de rap** solo cuentan el ritmo, no la afinación.",
+   "- Las **notas de rap** son más oscuras: se leen pero no dan puntos.",
    "La **bolita** (si está activada) salta de una sílaba a otra y te ayuda a seguir el ritmo.",
   ]),
   ("La puntuación", [
    "Cada canción vale hasta **10.000 puntos**: 9.000 por las notas y 1.000 de bonificación por las líneas bien cantadas. Al final de cada línea aparece una valoración, hasta **¡Perfecto!**.",
    "Al final de la canción ves la puntuación, la precisión línea a línea y tu **nivel**, desde «Probando micro» (menos de 2.000 puntos) hasta «StarVoice!» (desde 9.500). Desde ahí puedes volver a cantarla, elegir otra al azar o volver a la biblioteca.",
+   "La puntuación está abajo a la derecha, justo encima de la letra; en **Opciones de juego › Puntuación** puedes ponerla arriba.",
   ]),
   ("Teclas mientras cantas", [
    "- [Espacio] pausa.",
@@ -120,7 +121,7 @@ CAPITOLI = [
  ("party", "🎉", "Party: desafíos con amigos", [
   ("Los juegos", [
    "- **⚔️ Desafío por turnos** (2–8 cantantes, 1 micrófono): cada uno canta solo, por turnos, una canción distinta. Tras las rondas elegidas gana quien tiene más puntos.",
-   "- **👥 Equipos** (4–8 cantantes, 2–4 micrófonos): de 2 a 4 equipos; en cada ronda un cantante por equipo canta la misma canción, a la vez, y los puntos van al equipo.",
+   "- **👥 Equipos** (2–8 cantantes, 2–4 micrófonos): de 2 a 4 equipos, basta un cantante por equipo; en cada ronda un cantante por equipo canta la misma canción, a la vez, y los puntos van al equipo.",
    "- **🔥 Eliminación** (3–8 cantantes, 1 micrófono): en cada ronda todos cantan la misma canción, uno tras otro. Quien saca menos puntos sale; gana el último que queda.",
   ]),
   ("Cómo se prepara", [
@@ -162,6 +163,7 @@ CAPITOLI = [
    "- **Vídeo**: detrás de las notas (llena la pantalla, como en UltraStar) o encima de las notas. **Brillo del vídeo** lo oscurece para leer mejor.",
    "- **Jugadores**, **dificultad**, **modo** (con puntuación o solo karaoke) y **duración** (entera o estribillo).",
    "- **Bolita** que salta sobre las sílabas y **webcam** (te ves en un recuadro mientras cantas).",
+   "- **Puntuación**: abajo, encima de la letra, o arriba.",
    "- **Playlist**: pasa sola a la siguiente o se para.",
   ]),
   ("Vídeo y audio de YouTube", [

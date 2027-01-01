@@ -227,21 +227,32 @@
 	};
 
 	/* ================= avvio ================= */
+	/* l'errore si deve vedere: riquadro rosso accanto al pulsante, il pulsante trema e la pagina ci arriva */
+	function erroreParty(msg) {
+		var e = $('errore');
+		e.textContent = '⚠️ ' + msg; /* la traduzione la fa traduci.js */
+		bip('indietro');
+		var v = $('via'); v.classList.remove('scuoti'); void v.offsetWidth; v.classList.add('scuoti');
+		e.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	}
 	function avvia(m, elenco, squadre) {
 		var lib = LIB;
-		if (!lib.length) { $('errore').textContent = 'La libreria è vuota: scegli prima una cartella delle canzoni.'; return; }
-		var minimo = m === 'squadre' ? Math.max(4, numSq) : m === 'eliminazione' ? 3 : 2;
-		elenco = elenco.map(function (n) { return n.trim(); }).filter(Boolean);
-		if (elenco.length < minimo) { $('errore').textContent = 'Per questo gioco servono almeno ' + minimo + ' cantanti con il nome.'; bip('indietro'); return; }
+		if (!lib.length) { erroreParty('La libreria è vuota: scegli prima una cartella delle canzoni.'); return; }
+		/* nelle squadre basta un cantante per squadra */
+		var minimo = m === 'squadre' ? Math.max(2, numSq) : m === 'eliminazione' ? 3 : 2;
+		/* nomi vuoti tolti insieme alla loro squadra, così le squadre restano giuste */
+		var coppie = elenco.map(function (n, i) { return [n.trim(), squadre[i]]; }).filter(function (c) { return c[0]; });
+		elenco = coppie.map(function (c) { return c[0]; }); squadre = coppie.map(function (c) { return c[1]; });
+		if (elenco.length < minimo) { erroreParty('Per questo gioco servono almeno ' + minimo + ' cantanti con il nome.'); return; }
 		var doppi = elenco.filter(function (n, i) { return elenco.indexOf(n) !== i; });
-		if (doppi.length) { $('errore').textContent = 'Due cantanti hanno lo stesso nome: ' + doppi[0]; return; }
+		if (doppi.length) { erroreParty('Due cantanti hanno lo stesso nome: ' + doppi[0]); return; }
 		P = {
 			modo: m, giri: parseInt($('giri').value, 10) || 2, giro: 0, lingua: lingueScelte.slice(), corta: $('corta').value === '1', diff: $('diff').value, usate: [],
 			giocatori: elenco.map(function (n, i) { return { nome: n, punti: 0, squadra: squadre[i] !== undefined && squadre[i] < numSq ? squadre[i] : i % numSq, fuori: false }; }),
 			squadre: [0, 0, 0, 0].slice(0, numSq), numSq: numSq, ultimo: ''
 		};
 		if (m === 'squadre') {
-			for (var q = 0; q < numSq; q++) if (!P.giocatori.some(function (g) { return g.squadra === q; })) { P = null; $('errore').textContent = 'Ogni squadra deve avere almeno un cantante.'; return; }
+			for (var q = 0; q < numSq; q++) if (!P.giocatori.some(function (g) { return g.squadra === q; })) { P = null; erroreParty('Ogni squadra deve avere almeno un cantante.'); return; }
 		}
 		scrivi('svPartyGiri', $('giri').value); scrivi('svPartyLingua', lingueScelte.join(',')); scrivi('svPartyCorta', $('corta').value);
 		$('errore').textContent = '';

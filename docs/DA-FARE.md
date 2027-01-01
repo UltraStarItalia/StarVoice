@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.14** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.15** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Aggiornamento automatico: chiave delle firme nei Secrets di GitHub e chiave pubblica nel programma (dalla 0.8.0).
@@ -14,6 +14,13 @@ Versione attuale: **0.8.14** — novità in `docs/CHANGELOG.md`, formato dei fil
 - [x] Provare: scegliere la cartella delle canzoni, aprire una canzone, attivare il microfono, cantare.
 - [ ] Mandare il programma a chi lo prova con mixer e 4 microfoni.
 - [x] Licenza del programma: GPL-3.0.
+
+## Da provare nella 0.8.15 (Gabriele)
+- [ ] Una canzone con note R: barre e testo più scuri, nessun punto su quelle note.
+- [ ] Una canzone che parte a 0:00 con il testo: conto alla rovescia 3-2-1 prima della musica.
+- [ ] Punteggio in basso a destra sopra il testo; Opzioni di gioco › Punteggio › In alto lo rimette su.
+- [ ] Party › Squadre con 2 cantanti (uno per squadra) parte; con un nome mancante compare il riquadro rosso.
+- [ ] Crea canzone con audio e copertina già nella cartella di destinazione: messaggio semplice al posto dell'errore in inglese.
 
 ## Da provare nella 0.8.14 (Gabriele)
 - [ ] Menu › Come si gioca › 📖 Guida completa (oppure F1): capitoli, ricerca, stampa/PDF, lingue.

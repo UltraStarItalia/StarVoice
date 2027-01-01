@@ -1,5 +1,23 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.15 — 1 gennaio 2027
+
+Correzioni dalle prove di un tester.
+
+### Canto
+- 🎤 **Note rap (R e G)**: ora sono più scure, sia le barre sia il testo, e **non danno punti**, come in USCE. Servono per esempio per parole che si vedono ma non si cantano.
+- ⏳ Se il testo parte subito (nei primi 2,5 secondi), prima della musica c'è un **conto alla rovescia** per leggere la prima riga.
+- 🏅 Il **punteggio** sta in basso a destra, subito sopra il testo, dove guardano gli occhi. In **Opzioni di gioco › Punteggio** puoi rimetterlo in alto.
+- 🎙️ «Attiva microfono» diventa **«Prova il microfono»**: i microfoni si accendono comunque da soli quando inizi a cantare, il pulsante serve solo a provarli prima.
+
+### Party
+- ⚠️ Se manca qualcosa, premendo «Inizia il Party» l'errore compare **bene in vista**, in un riquadro rosso, e il pulsante trema (prima era una scritta piccola che poteva restare fuori dallo schermo).
+- 👥 Nelle **Squadre** basta **un cantante per squadra** (prima ne servivano almeno 4 in tutto).
+- I nomi lasciati vuoti non spostano più i cantanti nella squadra sbagliata.
+
+### Crea canzone
+- Quando la creazione non riesce, al posto delle righe tecniche in inglese c'è una **spiegazione semplice** di cosa è successo e cosa fare. Il testo tecnico va nel log e resta in «Dettagli per l'assistenza».
+
 ## 0.8.14 — 1 gennaio 2027
 
 ### Guida completa

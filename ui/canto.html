@@ -61,7 +61,7 @@
 					<p class="p-info" id="pInfo"></p>
 					<div class="p-azioni">
 						<button id="pVia" class="primario grande" title="Fa partire la canzone (Invio)">▶ Inizia a cantare</button>
-						<button id="pMic" title="Accende i microfoni scelti per ogni giocatore">🎙️ Attiva microfono</button>
+						<button id="pMic" title="Non serve premerlo: i microfoni si accendono da soli quando inizi a cantare. Serve solo per provarli prima, guardando la barra del volume">🎙️ Prova il microfono</button>
 					</div>
 					<p class="p-nota" id="pNota">Prima di iniziare puoi scegliere giocatori, microfoni e opzioni qui sotto.</p>
 				</div>
@@ -81,7 +81,7 @@
 	<div class="comandi">
 		<div class="gruppo principale">
 			<button id="via" class="primario" title="Fa partire la canzone dall'inizio (Invio)">🎤 Inizia a cantare</button>
-			<button id="micBtn" title="Accende i microfoni scelti per ogni giocatore">🎙️ Attiva microfono</button>
+			<button id="micBtn" title="Non serve premerlo: i microfoni si accendono da soli quando inizi a cantare. Serve solo per provarli prima, guardando la barra del volume">🎙️ Prova il microfono</button>
 			<button id="calibra" title="La musica suona 8 secondi mentre stai zitto: la pagina impara a ignorarla">🎚️ Calibra</button>
 		</div>
 		<div id="giocatori" class="giocatori"></div>
@@ -102,6 +102,7 @@
 				<div class="opz"><span>Modalità</span><div class="seg" data-opz="modo"><button data-v="punti" title="Note che scorrono e punti">Con punteggio</button><button data-v="karaoke" title="Solo il testo grande, senza note né punti">Solo karaoke</button></div></div>
 				<div class="opz"><span>Durata</span><div class="seg" data-opz="durata"><button data-v="intera" title="Tutta la canzone">Intera</button><button data-v="corta" title="Solo il ritornello, circa un minuto e mezzo">Corta (ritornello)</button></div></div>
 				<div class="opz"><span>Pallina</span><div class="seg" data-opz="pallina" title="Una pallina salta da una sillaba all'altra"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
+				<div class="opz"><span>Punteggio</span><div class="seg" data-opz="punteggio" title="Dove sta il punteggio mentre canti"><button data-v="giu" title="In basso a destra, subito sopra il testo: lo vedi mentre leggi">In basso</button><button data-v="su" title="In alto a sinistra, sopra le note">In alto</button></div></div>
 				<div class="opz"><span>Webcam</span><div class="seg" data-opz="webcam" title="Ti vedi in un riquadro mentre canti"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
 				<div class="opz"><span>Sentirti in cuffia</span><div class="seg" data-opz="monitor"><button data-v="1">Sì</button><button data-v="0">No</button></div>
 					<label class="cursore">Volume <input type="range" id="monVol" min="0" max="100" value="60"></label>

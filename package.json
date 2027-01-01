@@ -1,7 +1,7 @@
 {
   "name": "starvoice",
   "private": true,
-  "version": "0.8.14",
+  "version": "0.8.15",
   "license": "GPL-3.0-or-later",
   "description": "StarVoice - il karaoke di UltraStar Italia per Windows, Mac e Linux",
   "scripts": {

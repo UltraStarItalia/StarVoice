@@ -29,7 +29,8 @@
 	var OPZ = {
 		giocatori: leggi('svGiocatori', '1'), diff: leggi('svDiff', '2'), modo: leggi('svModo', 'punti'),
 		durata: leggi('svDurata', 'intera'), pallina: leggi('svPallina', '1'), webcam: leggi('svWebcam', '0'),
-		monitor: leggi('svMonitor', '0'), eco: '0', continua: leggi('svContinua', '1'), layout: leggi('svLayout', 'dietro')
+		monitor: leggi('svMonitor', '0'), eco: '0', continua: leggi('svContinua', '1'), layout: leggi('svLayout', 'dietro'),
+		punteggio: leggi('svPunteggio', 'giu')
 	};
 	if (D.medley) OPZ.durata = 'corta';
 	/* Jukebox: niente punti, si va avanti da soli; le impostazioni normali non cambiano */
@@ -41,7 +42,7 @@
 	if (PARTY) {
 		OPZ.giocatori = String(PARTY.turno.chi.length); OPZ.durata = PARTY.corta ? 'corta' : 'intera'; OPZ.diff = PARTY.diff || '2'; OPZ.continua = '0'; OPZ.modo = 'punti';
 	}
-	var CHIAVI = (PARTY || JUKE) ? {} : { giocatori: 'svGiocatori', diff: 'svDiff', modo: 'svModo', durata: 'svDurata', pallina: 'svPallina', webcam: 'svWebcam', monitor: 'svMonitor', eco: 'svEco', continua: 'svContinua', layout: 'svLayout' };
+	var CHIAVI = (PARTY || JUKE) ? {} : { giocatori: 'svGiocatori', diff: 'svDiff', modo: 'svModo', durata: 'svDurata', pallina: 'svPallina', webcam: 'svWebcam', monitor: 'svMonitor', eco: 'svEco', continua: 'svContinua', layout: 'svLayout', punteggio: 'svPunteggio' };
 
 	/* ================= salvataggio: tutto resta sul PC ================= */
 	function salva() {}
@@ -97,8 +98,11 @@
 			return { note: n, da: n[0].inizio, a: n[n.length - 1].inizio + n[n.length - 1].durata, min: min, max: max, peso: peso, voto: null, bonus: 0 };
 		});
 	}
-	function pesoNota(n) { return n.tipo === '*' || n.tipo === 'G' ? 2 : (n.tipo === 'F' ? 0 : 1); }
-	function oroNota(n) { return n.tipo === '*' || n.tipo === 'G'; }
+	/* F = libera, R e G = rap: si vedono ma non danno punti (come in USCE) */
+	function senzaPunti(n) { return n.tipo === 'F' || n.tipo === 'R' || n.tipo === 'G'; }
+	function rapNota(n) { return n.tipo === 'R' || n.tipo === 'G'; }
+	function pesoNota(n) { return senzaPunti(n) ? 0 : (n.tipo === '*' ? 2 : 1); }
+	function oroNota(n) { return n.tipo === '*'; }
 
 
 	var S = leggiTxt(D.txt);
@@ -639,7 +643,7 @@
 			if (!attiva || sec < 10 || !window.SVvoce) return;
 			attiva = false;
 			var g = G[0], tot = 0, presi = 0;
-			g.righe.forEach(function (r) { if (!inGioco(r) || !r.peso) return; r.note.forEach(function (n) { if (n.tipo === 'F') return; tot += n.durata; presi += Math.min(n.preso, n.durata); }); });
+			g.righe.forEach(function (r) { if (!inGioco(r) || !r.peso) return; r.note.forEach(function (n) { if (senzaPunti(n)) return; tot += n.durata; presi += Math.min(n.preso, n.durata); }); });
 			var V = SVvoce.leggi();
 			Object.keys(h).forEach(function (m) { V.h[m] = Math.round(((V.h[m] || 0) + h[m]) * 10) / 10; });
 			V.s.push({
@@ -935,15 +939,17 @@
 			var x = X(n.inizio), w = Math.max(6, X(n.inizio + n.durata) - x - 3), y = Y(n.tono) - hN / 2;
 			var gr = cx.createLinearGradient(0, y, 0, y + hN);
 			/* ogni cantante ha le note nel suo colore: fondo scuro, striscia colorata dentro, bordo bianco */
-			if (oro) { gr.addColorStop(0, 'rgba(255,224,140,.6)'); gr.addColorStop(1, 'rgba(255,184,77,.32)'); }
+			var rap = rapNota(n);
+			if (rap) { gr.addColorStop(0, 'rgba(70,66,96,.55)'); gr.addColorStop(1, 'rgba(40,38,60,.45)'); }
+			else if (oro) { gr.addColorStop(0, 'rgba(255,224,140,.6)'); gr.addColorStop(1, 'rgba(255,184,77,.32)'); }
 			else { gr.addColorStop(0, hexA(g.col.ok, 0.42)); gr.addColorStop(1, hexA(g.col.ok2, 0.2)); }
 			cx.save();
-			if (attiva || oro) { cx.shadowColor = oro ? 'rgba(255,209,102,.85)' : hexA(g.col.ok, 0.9); cx.shadowBlur = attiva ? 20 : 8; }
+			if (!rap && (attiva || oro)) { cx.shadowColor = oro ? 'rgba(255,209,102,.85)' : hexA(g.col.ok, 0.9); cx.shadowBlur = attiva ? 20 : 8; }
 			arrot(x, y, w, hN, hN / 2); cx.fillStyle = sulVideo ? 'rgba(10,8,28,.68)' : 'rgba(10,8,28,.45)'; cx.fill();
 			cx.shadowBlur = 0;
 			arrot(x, y, w, hN, hN / 2); cx.fillStyle = gr; cx.fill();
-			cx.lineWidth = attiva ? 3 : 2.2; cx.strokeStyle = oro ? '#ffd166' : (attiva ? '#ffffff' : 'rgba(255,255,255,.82)'); cx.stroke();
-			if (hN >= 14 && w > hN) {
+			cx.lineWidth = attiva ? 3 : 2.2; cx.strokeStyle = rap ? (attiva ? 'rgba(200,196,220,.7)' : 'rgba(150,146,175,.45)') : oro ? '#ffd166' : (attiva ? '#ffffff' : 'rgba(255,255,255,.82)'); cx.stroke();
+			if (!rap && hN >= 14 && w > hN) {
 				/* striscia interna nel colore del cantante, come una pista */
 				var sp = Math.max(3, hN * 0.24);
 				arrot(x + sp, y + sp, w - sp * 2, hN - sp * 2, (hN - sp * 2) / 2); cx.fillStyle = oro ? 'rgba(255,209,102,.55)' : hexA(g.col.ok, 0.55); cx.fill();
@@ -1013,7 +1019,7 @@
 		var cont = $(k === 0 ? 'riga' : 'riga2'); cont.innerHTML = ''; spans[k] = [];
 		g.righe[g.idx].note.forEach(function (n) {
 			var s = document.createElement('span'); s.textContent = pulisci(n.testo);
-			if (oroNota(n)) s.className = 'oro'; if (n.tipo === 'F') s.className = 'libero';
+			if (oroNota(n)) s.className = 'oro'; if (n.tipo === 'F') s.className = 'libero'; if (rapNota(n)) s.className = 'rap';
 			cont.appendChild(s); spans[k].push(s);
 		});
 		if (k === 0) { var p = g.righe[g.idx + 1]; $('prossima').textContent = p ? pulisci(p.note.map(function (n) { return n.testo; }).join('')) : ''; }
@@ -1070,7 +1076,7 @@
 		var voto = Math.round(perfezione * 8);
 		/* combo: note prese bene una dopo l'altra (almeno metà della nota) */
 		r.note.forEach(function (n) {
-			if (n.tipo === 'F' || !n.durata) return;
+			if (senzaPunti(n) || !n.durata) return;
 			if (n.preso / n.durata >= 0.5) { g.combo = (g.combo || 0) + 1; g.comboMax = Math.max(g.comboMax || 0, g.combo); } else g.combo = 0;
 			if (oroNota(n)) { g.oroTot = (g.oroTot || 0) + 1; if (n.preso / n.durata >= 0.8) g.oroPresi = (g.oroPresi || 0) + 1; }
 		});
@@ -1299,9 +1305,9 @@
 			if (g.el) { g.el.liv.style.width = Math.min(100, g.liv * 500) + '%'; g.el.nota.textContent = midi > 0 ? NOMI[mod12(Math.round(midi))] : ''; }
 			if (punti && inRiproduzione && midi > 0 && b >= INT.da - 1 && b <= INT.a + 1) {
 				var ok = false, pos, oro = false;
-				if (nota && nota.tipo !== 'F') {
+				if (nota && !senzaPunti(nota)) {
 					var d = mod12(Math.round(midi) - nota.tono); if (d > 6) d -= 12;
-					ok = nota.tipo === 'R' || Math.abs(d) <= (g.diff !== undefined ? g.diff : tol); oro = oroNota(nota);
+					ok = Math.abs(d) <= (g.diff !== undefined ? g.diff : tol); oro = oroNota(nota);
 					pos = ok ? nota.tono : nota.tono + d;
 					if (ok && inGioco(rN)) { var kb = Math.floor(bE); if (kb >= nota.inizio && kb < nota.inizio + nota.durata) { if (!nota.pb) nota.pb = {}; if (!nota.pb[kb]) { nota.pb[kb] = 1; nota.preso = Math.min(nota.durata, nota.preso + 1); g.preso += pesoNota(nota); if (nota.preso >= nota.durata && !nota.stella && g.geo) { nota.stella = 1; stelle(g.geo.X(nota.inizio + nota.durata), g.geo.Y(nota.tono), oro); } } } }
 				} else { var c0 = Math.round((r.min + r.max) / 2), dd = mod12(Math.round(midi) - c0); if (dd > 6) dd -= 12; pos = c0 + dd; }
@@ -1380,14 +1386,34 @@
 		fattore = da; aggiornaVolume();
 		timerDiss = setInterval(function () { var p = Math.min(1, (performance.now() - t0) / ms); fattore = da + (a - da) * p; aggiornaVolume(); if (p >= 1) { clearInterval(timerDiss); if (poi) poi(); } }, 40);
 	}
+	var timerConto = null;
+	function contoRovescia(poi) {
+		clearInterval(timerConto);
+		var vecchio = $('contoRovescia'); if (vecchio) vecchio.remove();
+		$('partenza').classList.add('via');
+		var el = document.createElement('div'), n = 3;
+		el.id = 'contoRovescia'; el.className = 'conto-rovescia';
+		el.innerHTML = '<b>3</b><small>' + (window.SV_T ? SV_T('Leggi la prima riga…') : 'Leggi la prima riga…') + '</small>';
+		$('palco').appendChild(el);
+		timerConto = setInterval(function () {
+			n--;
+			if (n > 0) { var b = el.querySelector('b'); b.textContent = n; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; return; }
+			clearInterval(timerConto); el.remove(); poi();
+		}, 800);
+	}
 	function riparti() {
+		clearInterval(timerConto); var cr = $('contoRovescia'); if (cr) cr.remove();
 		fattore = 1; REG.ricomincia(); VOCE.azzera();
 		creaGiocatori();
 		if (micAttivi) attivaMicrofoni().catch(erroreMic);
 		finito = false; $('fine').hidden = true; clearInterval(timerCoda);
 		costruita = [-1, -1];
 		var inizio = INT.da !== -Infinity ? Math.max(0, msVideo(INT.da) - 3000) : 0;
-		yt.seekTo(Math.max(START, inizio / 1000), true); yt.playVideo();
+		yt.seekTo(Math.max(START, inizio / 1000), true);
+		/* se il testo parte subito (nei primi 2,5 secondi) prima si legge la prima riga con un conto alla rovescia */
+		var primo = G.length && G[0].righe[0] ? msVideo(G[0].righe[0].da) : Infinity;
+		if (INT.da === -Infinity && primo - Math.max(START * 1000, inizio) < 2500) contoRovescia(function () { yt.playVideo(); });
+		else yt.playVideo();
 		if (INT.da !== -Infinity) dissolvenza(0, 1, 2500);
 		$('via').textContent = '↺ Ricomincia';
 		setTimeout(function () { if (!inRiproduzione && D.coda) avvisoBreve('Premi "Inizia a cantare" per far partire la canzone.'); }, 2500);
@@ -1419,6 +1445,11 @@
 		$('palco').classList.toggle('karaoke', OPZ.modo === 'karaoke');
 		$('palco').classList.toggle('dietro', OPZ.layout === 'dietro');
 		$('app').classList.toggle('con-palco', OPZ.layout === 'dietro');
+		/* punteggio in basso a destra, subito sopra il testo (dove guardano gli occhi), oppure in alto come prima */
+		var pt = $('punteggi'), giu = OPZ.punteggio !== 'su';
+		if (giu && pt.parentNode.classList.contains('hud')) { var ts = document.querySelector('.testi'); ts.parentNode.insertBefore(pt, ts); }
+		else if (!giu && !pt.parentNode.classList.contains('hud')) document.querySelector('.hud').insertBefore(pt, document.querySelector('.hud').firstChild);
+		pt.classList.toggle('in-basso', giu);
 	}
 	tutti('.seg button').forEach(function (b) {
 		b.addEventListener('click', function () {
@@ -1429,7 +1460,7 @@
 			if (k === 'giocatori') { creaGiocatori(); riavviaMicrofoni(); }
 			if (k === 'diff') { G.forEach(function (g, i) { scrivi('svDiffG' + i, v); }); disegnaRigheGiocatori(); }
 			if (k === 'durata') { INT = intervallo(); G.forEach(calcolaTotali); costruisciTimeline(); if (OPZ.durata === 'corta') avvisoBreve(INT.medley ? 'Versione corta: solo il ritornello indicato nel .txt.' : 'Questo .txt non indica il ritornello: la versione corta dura circa 80 secondi.'); }
-			if (k === 'monitor') { if (v === '1' && !ctx) avvisoBreve('Premi "Attiva microfono" per sentirti in cuffia.'); aggiornaMonitor(); }
+			if (k === 'monitor') { if (v === '1' && !ctx) avvisoBreve('Premi "Prova il microfono" per sentirti in cuffia.'); aggiornaMonitor(); }
 			if (k === 'webcam') aggiornaWebcam();
 
 		});

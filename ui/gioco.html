@@ -30,6 +30,7 @@
 			<div class="opz"><span>Modalità</span><div class="seg" data-opz="modo"><button data-v="punti" title="Note che scorrono e punti">Con punteggio</button><button data-v="karaoke" title="Solo il testo grande, senza note né punti">Solo karaoke</button></div></div>
 			<div class="opz"><span>Durata</span><div class="seg" data-opz="durata"><button data-v="intera" title="Tutta la canzone">Intera</button><button data-v="corta" title="Solo il ritornello, circa un minuto e mezzo">Corta (ritornello)</button></div></div>
 			<div class="opz"><span>Pallina</span><div class="seg" data-opz="pallina" title="Una pallina salta da una sillaba all'altra"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
+			<div class="opz"><span>Punteggio</span><div class="seg" data-opz="punteggio" title="Dove sta il punteggio mentre canti"><button data-v="giu" title="In basso a destra, subito sopra il testo: lo vedi mentre leggi">In basso</button><button data-v="su" title="In alto a sinistra, sopra le note">In alto</button></div></div>
 			<div class="opz"><span>Webcam</span><div class="seg" data-opz="webcam" title="Ti vedi in un riquadro mentre canti"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
 			<div class="opz"><span>Playlist</span><div class="seg" data-opz="continua"><button data-v="1" title="Finita una canzone parte la successiva della playlist dopo 10 secondi">Passa alla prossima</button><button data-v="0" title="Finita la canzone si ferma">Fermati</button></div></div>
 		</div>
@@ -49,7 +50,7 @@
 	var scrivi = function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} };
 	/* stesse chiavi della schermata di canto: cambiare qui o lì è la stessa cosa */
 	var CHIAVI = { layout: ['svLayout', 'dietro'], giocatori: ['svGiocatori', '1'], diff: ['svDiff', '2'], modo: ['svModo', 'punti'], durata: ['svDurata', 'intera'],
-		pallina: ['svPallina', '1'], webcam: ['svWebcam', '0'], continua: ['svContinua', '1'], online: ['svVideoOnline', 'auto'], audioyt: ['svAudioYoutube', 'si'], registra: ['svRegistra', 'no'] };
+		pallina: ['svPallina', '1'], webcam: ['svWebcam', '0'], continua: ['svContinua', '1'], online: ['svVideoOnline', 'auto'], audioyt: ['svAudioYoutube', 'si'], registra: ['svRegistra', 'no'], punteggio: ['svPunteggio', 'giu'] };
 	Array.prototype.forEach.call(document.querySelectorAll('.seg[data-opz]'), function (seg) {
 		var k = seg.getAttribute('data-opz'), c = CHIAVI[k]; if (!c) return;
 		function segna() { var v = leggi(c[0], c[1]); Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.classList.toggle('attivo', b.getAttribute('data-v') === v); }); }

@@ -9,6 +9,39 @@
 	var bip = function (t) { if (window.SV) window.SV.bip(t); };
 	function avviso(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(avviso.t); avviso.t = setTimeout(function () { el.hidden = true; }, 6000); }
 	function errore(t) { var el = $('errore'); el.textContent = t; el.hidden = !t; if (t) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+	/* errori del motore: al posto delle righe tecniche in inglese una spiegazione semplice;
+	   il testo originale va nel log (per l'assistenza) e resta in «Dettagli per l'assistenza», chiuso */
+	var SPIEGAZIONI = [
+		[/SameFileError|are the same file/i, 'Un file che hai scelto (l\'audio o la copertina) è già nella cartella dove StarVoice salva la canzone, e non si può copiare su sé stesso. In «Dove salvarla» scegli un\'altra cartella, oppure sposta audio e copertina fuori da quella cartella.'],
+		[/out of memory|MemoryError|Unable to allocate|bad_alloc/i, 'Il computer ha finito la memoria mentre creava la canzone. Chiudi gli altri programmi e riprova; se succede ancora, scegli la precisione «Veloce».'],
+		[/No space left|Errno 28|disk full/i, 'Il disco è pieno. Libera un po\' di spazio, oppure in «Dove salvarla» scegli un altro disco, e riprova.'],
+		[/PermissionError|Permission denied|Errno 13|Accesso negato|Access is denied/i, 'StarVoice non può scrivere nella cartella scelta: forse un file è aperto in un altro programma o la cartella è protetta. Chiudi gli altri programmi, oppure in «Dove salvarla» scegli un\'altra cartella, e riprova.'],
+		[/FileNotFoundError|No such file|Errno 2\b/i, 'Un file non si trova più: forse è stato spostato, rinominato o cancellato. Scegli di nuovo il file della canzone e riprova.'],
+		[/Invalid data found|could not find codec|moov atom not found|Error opening input/i, 'Non riesco a leggere il file audio: forse è rovinato o in un formato particolare. Prova a convertirlo in mp3 e riprova.'],
+		[/ModuleNotFoundError|ImportError|DLL load failed|non riesco ad avviare il motore/i, 'Il motore di Crea canzone sembra incompleto. Disinstallalo e installalo di nuovo, poi riprova.']
+	];
+	function erroreCrea(e, titolo) {
+		titolo = titolo || 'La canzone non è stata creata.';
+		var grezzo = String(e || '').trim();
+		var tecnico = /Traceback|Errno|Exception|Error\b|si è fermato senza finire|non riesco ad avviare il motore/.test(grezzo);
+		var frase = '';
+		if (tecnico) {
+			for (var i = 0; i < SPIEGAZIONI.length && !frase; i++) if (SPIEGAZIONI[i][0].test(grezzo)) frase = SPIEGAZIONI[i][1];
+			if (!frase) frase = 'Si è verificato un problema imprevisto. Riprova; se succede ancora, vai in Impostazioni › Assistenza, salva il log e mandalo sul forum.';
+		} else frase = grezzo;
+		invoke('log_scrivi', { livello: 'CREA', testo: titolo + ' ' + grezzo }).catch(function () {});
+		var el = $('errore'), T = window.SV_T || function (s) { return s; };
+		el.innerHTML = '';
+		var b = document.createElement('b'); b.textContent = T(titolo); el.appendChild(b);
+		var p = document.createElement('p'); p.className = 'errore-frase'; p.textContent = T(frase); el.appendChild(p);
+		if (tecnico) {
+			var d = document.createElement('details'); d.className = 'errore-dettagli';
+			var s = document.createElement('summary'); s.textContent = T('Dettagli per l\'assistenza'); d.appendChild(s);
+			var pre = document.createElement('pre'); pre.setAttribute('data-no-traduci', ''); pre.textContent = grezzo; d.appendChild(pre);
+			el.appendChild(d);
+		}
+		el.hidden = false; el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	}
 	function mostraSolo(id) { ['installa', 'modulo', 'lavoro', 'fatto'].forEach(function (s) { $(s).hidden = s !== id; }); }
 	var AUDIO = ['mp3', 'm4a', 'ogg', 'opus', 'flac', 'wav', 'aac', 'wma', 'mp4', 'mkv', 'webm', 'mov', 'avi'];
 	var occupato = false, ascoltando = false;
@@ -325,7 +358,7 @@
 		}, function (e) {
 			ascoltando = false; occupato = false; controllaModulo();
 			$('esitoVoce').textContent = '';
-			if (String(e) !== 'Annullato.') errore('Non sono riuscito ad ascoltare la voce.\n' + e); else avviso('Ascolto fermato.');
+			if (String(e) !== 'Annullato.') erroreCrea(e, 'Non sono riuscito ad ascoltare la voce.'); else avviso('Ascolto fermato.');
 		});
 	};
 	/* confronto parola per parola (la sequenza comune più lunga) */
@@ -368,7 +401,7 @@
 		clearInterval(timer); timer = setInterval(orologio, 1000); orologio();
 		invoke('crea_canzone', { richiesta: rich }).then(finito, function (e) {
 			occupato = false; clearInterval(timer); mostraSolo('modulo');
-			if (String(e) !== 'Annullato.') errore('La canzone non è stata creata.\n' + e); else avviso('Creazione annullata.');
+			if (String(e) !== 'Annullato.') erroreCrea(e); else avviso('Creazione annullata.');
 		});
 	};
 	$('annullaCrea').onclick = function () { invoke('motore_annulla'); };

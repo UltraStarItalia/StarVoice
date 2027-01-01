@@ -70,19 +70,20 @@ CAPITOLI = [
    "- **Easy**: fine even if you're off by 2 semitones (recommended to begin with).",
    "- **Medium**: fine if you're off by 1 semitone.",
    "- **Hard**: only the right note.",
-   "Press **🎙️ Turn on microphone** to test: sing something and watch your volume bar move. Then **▶ Start singing** (or [Enter]).",
+   "The microphone turns on by itself when you press **▶ Start singing** (or [Enter]). If you want to test it first, press **🎙️ Test the microphone** and watch your volume bar move. If the lyrics start right away, there's a countdown before the music so you can read the first line.",
   ]),
   ("The notes on screen", [
    "The scrolling bars are the notes to sing: **the higher they are, the higher the note**. Your marker shows where your voice is: when it's on the bar, the note fills with your color.",
    "The octave doesn't matter: if you sing the same note higher or lower (for example a woman on a man's song), it still counts.",
    "- **Golden notes** are worth double: when you hit them they glow and sparkle.",
    "- **Freestyle notes** give no points: sing them however you like.",
-   "- **Rap notes** only count the timing, not the pitch.",
+   "- **Rap notes** are darker: you can read them but they give no points.",
    "The **bouncing ball** (if on) jumps from syllable to syllable and helps you follow the rhythm.",
   ]),
   ("The score", [
    "Each song is worth up to **10,000 points**: 9,000 for the notes and a 1,000 bonus for well-sung lines. At the end of each line you get a rating, up to **Perfect!**.",
    "At the end of the song you see your score, your accuracy line by line and your **level**, from «Mic check» (under 2,000 points) up to «StarVoice!» (9,500 and above). From there you can sing it again, pick another at random or go back to the library.",
+   "The score sits at the bottom right, just above the lyrics; in **Game options › Score** you can move it to the top.",
   ]),
   ("Keys while singing", [
    "- [Space] pause.",
@@ -120,7 +121,7 @@ CAPITOLI = [
  ("party", "🎉", "Party: challenges with friends", [
   ("The games", [
    "- **⚔️ Turn-based challenge** (2–8 singers, 1 microphone): everyone sings alone, in turn, a different song. After the chosen rounds the highest score wins.",
-   "- **👥 Teams** (4–8 singers, 2–4 microphones): 2 to 4 teams; each round one singer per team sings the same song together, and the points go to the team.",
+   "- **👥 Teams** (2–8 singers, 2–4 microphones): 2 to 4 teams, one singer per team is enough; each round one singer per team sings the same song together, and the points go to the team.",
    "- **🔥 Elimination** (3–8 singers, 1 microphone): each round everyone sings the same song, one at a time. The lowest score is out; the last one standing wins.",
   ]),
   ("Setting it up", [
@@ -162,6 +163,7 @@ CAPITOLI = [
    "- **Video**: behind the notes (fills the screen, like in UltraStar) or above the notes. **Video brightness** darkens it so you can read better.",
    "- **Players**, **difficulty**, **mode** (with score or karaoke only) and **length** (whole or chorus).",
    "- **Bouncing ball** over the syllables and **webcam** (you see yourself in a box while singing).",
+   "- **Score**: at the bottom, above the lyrics, or at the top.",
    "- **Playlist**: moves on to the next song or stops.",
   ]),
   ("Video and audio from YouTube", [
