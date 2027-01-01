@@ -229,6 +229,11 @@ CAPITOLI = [
    "- Lines in square brackets, like [Chorus], are skipped.",
    "- Press **✨ Create the song**. It takes a few minutes: you can leave the program working.",
   ]),
+  ("Several songs in a queue", [
+   "While a song is being created you can already prepare the next ones: press **➕ Prepare another song**, choose the file, enter artist and title, search the lyrics and pick the options as usual, then press **➕ Add to queue**.",
+   "Songs start on their own, one after another. In the **📋 Song queue** you see the waiting ones (with ↑ to move them up and ✕ to remove them), the one in progress and the ready ones, with 🎤 to sing, ✏️ to fix and 📁 to open the folder. If one fails, there's an explanation and ↻ to put it back in the queue.",
+   "If you leave the page, the current song stops but the others stay in the queue: when you come back press **▶ Resume the queue**. **Cancel** stops only the current one.",
+  ]),
   ("Duets and options", [
    "For a duet write **[P1]** (or **[P1: Name]**) before the first singer's lines, **[P2]** for the second and **[Tutti]** for lines sung together.",
    "- **Voice separation**: normal, or better but slower.",

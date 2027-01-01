@@ -229,6 +229,11 @@ CAPITOLI = [
    "- Les lignes entre crochets, comme [Refrain], sont ignorées.",
    "- Appuie sur **✨ Créer la chanson**. Cela prend quelques minutes : tu peux laisser le programme travailler.",
   ]),
+  ("Plusieurs chansons dans la file", [
+   "Pendant qu'une chanson se crée, tu peux déjà préparer les suivantes : appuie sur **➕ Préparer une autre chanson**, choisis le fichier, écris l'artiste et le titre, cherche les paroles et choisis les options comme d'habitude, puis appuie sur **➕ Ajouter à la file**.",
+   "Les chansons démarrent toutes seules, l'une après l'autre. Dans la **📋 File d'attente des chansons** tu vois celles en attente (avec ↑ pour les avancer et ✕ pour les retirer), celle en cours et celles qui sont prêtes, avec 🎤 pour les chanter, ✏️ pour les corriger et 📁 pour ouvrir le dossier. Si l'une échoue, il y a l'explication et ↻ pour la remettre dans la file.",
+   "Si tu quittes la page, la chanson en cours s'arrête mais les autres restent dans la file : à ton retour, appuie sur **▶ Reprendre la file**. **Annuler** n'arrête que celle en cours.",
+  ]),
   ("Duos et options", [
    "Pour un duo, écris **[P1]** (ou **[P1: Nom]**) avant les lignes du premier chanteur, **[P2]** pour le second et **[Tutti]** pour les lignes chantées ensemble.",
    "- **Séparation de la voix** : normale, ou meilleure mais plus lente.",

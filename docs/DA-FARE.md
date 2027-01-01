@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.15** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.17** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Aggiornamento automatico: chiave delle firme nei Secrets di GitHub e chiave pubblica nel programma (dalla 0.8.0).
@@ -14,6 +14,16 @@ Versione attuale: **0.8.15** — novità in `docs/CHANGELOG.md`, formato dei fil
 - [x] Provare: scegliere la cartella delle canzoni, aprire una canzone, attivare il microfono, cantare.
 - [ ] Mandare il programma a chi lo prova con mixer e 4 microfoni.
 - [x] Licenza del programma: GPL-3.0.
+
+## Idee per dopo
+- **Versione online** (decisa l'1/1/2027, da fare quando StarVoice è stabile): al posto del prototipo «Canta» del forum (`forum/ext/ultrastar/canta/`, visibile solo a ultrastar e albi.archimede), una pagina web che usa **il codice di StarVoice** per la schermata di canto (gira già nel browser con «Gioca sulla TV»). Dal forum arrivano solo l'elenco delle canzoni e i video YouTube; aperta prima ai tester, poi agli iscritti. Canta resta com'è fino ad allora.
+
+## Da provare nella 0.8.17 (Gabriele)
+- [ ] Crea canzone: mentre ne crea una, «➕ Prepara un'altra canzone», compila e «➕ Metti in coda»; le canzoni partono da sole una dopo l'altra.
+- [ ] Nella coda: ↑ e ✕ su quelle in attesa; 🎤 ✏️ 📁 su quelle pronte; esci e rientra: «▶ Riprendi la coda».
+
+## Da provare nella 0.8.16 (Gabriele)
+- [ ] Guida completa: scorrendo il testo, la barra in alto con 🏠 Menu e la ricerca restano ferme.
 
 ## Da provare nella 0.8.15 (Gabriele)
 - [ ] Una canzone con note R: barre e testo più scuri, nessun punto su quelle note.

@@ -1,0 +1,29 @@
+Coda delle canzoni	Song queue	File d'attente des chansons	Cola de canciones	Lieder-Warteschlange
+Riprendi la coda	Resume the queue	Reprendre la file	Reanudar la cola	Warteschlange fortsetzen
+Crea una dopo l'altra le canzoni in attesa	Creates the waiting songs one after another	Crée l'une après l'autre les chansons en attente	Crea una tras otra las canciones en espera	Erstellt die wartenden Lieder nacheinander
+Togli quelle finite	Remove finished ones	Retirer celles terminées	Quitar las terminadas	Fertige entfernen
+Toglie dall'elenco le canzoni già pronte e quelle non riuscite	Removes finished and failed songs from the list	Retire de la liste les chansons prêtes et celles qui ont échoué	Quita de la lista las canciones listas y las que fallaron	Entfernt fertige und fehlgeschlagene Lieder aus der Liste
+Le canzoni partono da sole, una dopo l'altra. Puoi usare il computer mentre lavora.	Songs start on their own, one after another. You can use the computer while it works.	Les chansons démarrent toutes seules, l'une après l'autre. Tu peux utiliser l'ordinateur pendant qu'il travaille.	Las canciones empiezan solas, una tras otra. Puedes usar el ordenador mientras trabaja.	Die Lieder starten von selbst, eins nach dem anderen. Du kannst den Computer nebenbei benutzen.
+Chiude il modulo senza mettere in coda	Closes the form without adding to the queue	Ferme le formulaire sans ajouter à la file	Cierra el formulario sin añadir a la cola	Schließt das Formular, ohne etwas in die Warteschlange zu setzen
+Prepara un'altra canzone	Prepare another song	Préparer une autre chanson	Preparar otra canción	Weiteres Lied vorbereiten
+Mentre questa viene creata, prepara la prossima: partirà da sola appena questa finisce	While this one is being created, prepare the next: it will start on its own as soon as this one finishes	Pendant que celle-ci se crée, prépare la suivante : elle démarrera toute seule dès que celle-ci sera finie	Mientras se crea esta, prepara la siguiente: empezará sola en cuanto termine esta	Während dieses Lied erstellt wird, bereite das nächste vor: Es startet von selbst, sobald dieses fertig ist
+Ferma la canzone in corso. I file creati fin qui restano nella cartella; le altre in coda aspettano.	Stops the current song. Files created so far stay in the folder; the others in the queue wait.	Arrête la chanson en cours. Les fichiers créés jusque-là restent dans le dossier ; les autres dans la file attendent.	Detiene la canción en curso. Los archivos creados hasta ahora se quedan en la carpeta; las demás de la cola esperan.	Stoppt das aktuelle Lied. Bisher erstellte Dateien bleiben im Ordner; die anderen in der Warteschlange warten.
+Metti in coda	Add to queue	Ajouter à la file	Añadir a la cola	In die Warteschlange
+In attesa	Waiting	En attente	En espera	Wartet
+In corso	In progress	En cours	En curso	Läuft
+Pronta	Ready	Prête	Lista	Fertig
+Non creata	Not created	Non créée	No creada	Nicht erstellt
+Sposta prima	Move up	Monter	Subir	Nach oben
+Togli dalla coda	Remove from queue	Retirer de la file	Quitar de la cola	Aus der Warteschlange entfernen
+Rimettila in coda	Put it back in the queue	La remettre dans la file	Volver a ponerla en la cola	Wieder in die Warteschlange
+La coda è ferma: premi «Riprendi la coda» per continuare.	The queue is paused: press «Resume the queue» to continue.	La file est arrêtée : appuie sur « Reprendre la file » pour continuer.	La cola está parada: pulsa «Reanudar la cola» para seguir.	Die Warteschlange ist angehalten: Drücke «Warteschlange fortsetzen», um weiterzumachen.
+Coda finita.	Queue finished.	File terminée.	Cola terminada.	Warteschlange fertig.
+Coda finita	Queue finished	File terminée	Cola terminada	Warteschlange fertig
+canzone pronta	song ready	chanson prête	canción lista	Lied fertig
+canzoni pronte	songs ready	chansons prêtes	canciones listas	Lieder fertig
+non riuscite	failed	ont échoué	fallidas	fehlgeschlagen
+In coda	Queued	Dans la file	En la cola	In der Warteschlange
+Creazione annullata. Le altre canzoni restano in coda.	Creation cancelled. The other songs stay in the queue.	Création annulée. Les autres chansons restent dans la file.	Creación cancelada. Las demás canciones siguen en la cola.	Erstellung abgebrochen. Die anderen Lieder bleiben in der Warteschlange.
+Aspetta che finisca la canzone in corso: il motore fa una cosa alla volta	Wait for the current song to finish: the engine does one thing at a time	Attends que la chanson en cours soit finie : le moteur fait une chose à la fois	Espera a que termine la canción en curso: el motor hace una cosa a la vez	Warte, bis das aktuelle Lied fertig ist: Die Engine macht eins nach dem anderen
+Va in coda: parte da sola appena finisce la canzone in corso	Goes into the queue: it starts on its own when the current song finishes	Va dans la file : elle démarre toute seule quand la chanson en cours est finie	Va a la cola: empieza sola cuando termina la canción en curso	Kommt in die Warteschlange: Startet von selbst, wenn das aktuelle Lied fertig ist
+Sta ancora lavorando. Se esci, la canzone in corso si ferma; le altre restano in coda e le riprendi quando torni. Vuoi uscire?	It's still working. If you leave, the current song stops; the others stay in the queue and you can resume them when you come back. Do you want to leave?	Il travaille encore. Si tu quittes, la chanson en cours s'arrête ; les autres restent dans la file et tu les reprends à ton retour. Tu veux quitter ?	Todavía está trabajando. Si sales, la canción en curso se detiene; las demás siguen en la cola y las reanudas al volver. ¿Quieres salir?	Es arbeitet noch. Wenn du gehst, stoppt das aktuelle Lied; die anderen bleiben in der Warteschlange und du setzt sie fort, wenn du zurückkommst. Willst du gehen?

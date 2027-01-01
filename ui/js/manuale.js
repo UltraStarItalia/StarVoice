@@ -53,8 +53,8 @@
 
 	/* ---------- capitolo in vista evidenziato nell'indice ---------- */
 	function evidenzia() {
-		var att = null;
-		capitoli.forEach(function (c) { if (!c.hidden && c.getBoundingClientRect().top < 160) att = c.id; });
+		var att = null, cima = document.querySelector('.mn-corpo').getBoundingClientRect().top;
+		capitoli.forEach(function (c) { if (!c.hidden && c.getBoundingClientRect().top - cima < 90) att = c.id; });
 		if (!att) { var v = capitoli.filter(function (c) { return !c.hidden; })[0]; att = v && v.id; }
 		voci.forEach(function (a) { a.classList.toggle('attivo', a.getAttribute('data-cap') === att); });
 	}

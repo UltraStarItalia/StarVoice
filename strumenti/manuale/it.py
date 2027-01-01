@@ -232,6 +232,11 @@ CAPITOLI = [
    "- Le righe tra parentesi quadre, tipo [Ritornello], vengono saltate.",
    "- Premi **✨ Crea la canzone**. Ci vogliono alcuni minuti: puoi lasciare il programma a lavorare.",
   ]),
+  ("Più canzoni in coda", [
+   "Mentre una canzone viene creata puoi già preparare le prossime: premi **➕ Prepara un'altra canzone**, scegli il file, scrivi artista e titolo, cerca il testo e scegli le opzioni come sempre, poi premi **➕ Metti in coda**.",
+   "Le canzoni partono da sole, una dopo l'altra. Nella **📋 Coda delle canzoni** vedi quelle in attesa (con ↑ per anticiparle e ✕ per toglierle), quella in corso e quelle pronte, con 🎤 per cantarle, ✏️ per correggerle e 📁 per aprire la cartella. Se una non riesce, c'è la spiegazione e ↻ per rimetterla in coda.",
+   "Se esci dalla pagina, la canzone in corso si ferma ma le altre restano in coda: quando torni premi **▶ Riprendi la coda**. **Annulla** ferma solo quella in corso.",
+  ]),
   ("Duetti e opzioni", [
    "Per un duetto scrivi **[P1]** (o **[P1: Nome]**) prima delle righe del primo cantante, **[P2]** per il secondo e **[Tutti]** per le righe cantate insieme.",
    "- **Separazione della voce**: normale, oppure migliore ma più lenta.",

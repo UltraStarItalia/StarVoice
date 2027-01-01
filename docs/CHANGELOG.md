@@ -1,5 +1,18 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.17 — 1 gennaio 2027
+
+### Crea canzone
+- 📋 **Coda delle canzoni**: mentre una canzone viene creata, con **➕ Prepara un'altra canzone** compili la prossima (file, artista, titolo, testo, opzioni) e la **metti in coda**. Partono da sole una dopo l'altra.
+- Nell'elenco vedi quelle in attesa (↑ per anticiparle, ✕ per toglierle), quella in corso con la percentuale e quelle pronte, con 🎤 Prova, ✏️ Editor e 📁 Cartella. Se una non riesce c'è la spiegazione semplice e ↻ per rimetterla in coda, e la coda va avanti con le altre.
+- Se esci dalla pagina la canzone in corso si ferma, ma la coda resta salvata: quando torni premi **▶ Riprendi la coda**. **Annulla** ferma solo quella in corso.
+- Con una canzone sola non cambia niente: alla fine c'è la solita schermata «Canzone pronta!».
+
+## 0.8.16 — 1 gennaio 2027
+
+### Guida completa
+- 📌 La barra in alto (titolo, **🏠 Menu**, **🖨️ Stampa**) e la ricerca restano **ferme**: scorre solo il testo, così il pulsante per tornare indietro è sempre a portata di mano.
+
 ## 0.8.15 — 1 gennaio 2027
 
 Correzioni dalle prove di un tester.

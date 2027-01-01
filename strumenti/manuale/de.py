@@ -229,6 +229,11 @@ CAPITOLI = [
    "- Zeilen in eckigen Klammern, wie [Refrain], werden übersprungen.",
    "- Drücke **✨ Lied erstellen**. Das dauert ein paar Minuten: Du kannst das Programm arbeiten lassen.",
   ]),
+  ("Mehrere Lieder in der Warteschlange", [
+   "Während ein Lied erstellt wird, kannst du schon die nächsten vorbereiten: Drücke **➕ Weiteres Lied vorbereiten**, wähle die Datei, gib Künstler und Titel ein, such den Text und wähle wie immer die Optionen, dann drücke **➕ In die Warteschlange**.",
+   "Die Lieder starten von selbst, eins nach dem anderen. In der **📋 Lieder-Warteschlange** siehst du die wartenden (mit ↑ zum Vorziehen und ✕ zum Entfernen), das laufende und die fertigen, mit 🎤 zum Singen, ✏️ zum Korrigieren und 📁 zum Öffnen des Ordners. Schlägt eins fehl, steht dort die Erklärung und ↻, um es wieder einzureihen.",
+   "Verlässt du die Seite, stoppt das laufende Lied, aber die anderen bleiben in der Warteschlange: Wenn du zurückkommst, drücke **▶ Warteschlange fortsetzen**. **Abbrechen** stoppt nur das laufende.",
+  ]),
   ("Duette und Optionen", [
    "Für ein Duett schreibst du **[P1]** (oder **[P1: Name]**) vor die Zeilen des ersten Sängers, **[P2]** für den zweiten und **[Tutti]** für Zeilen, die beide singen.",
    "- **Stimmtrennung**: normal oder besser, aber langsamer.",

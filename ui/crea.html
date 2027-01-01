@@ -52,7 +52,55 @@
 		</div>
 	</section>
 
-	<!-- 2. scelta del file -->
+	<!-- 2. al lavoro -->
+	<section id="lavoro" class="passo lavoro" hidden>
+		<div class="anello" id="anello"><svg viewBox="0 0 120 120"><defs><linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".6" stop-color="#ec4899"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><circle cx="60" cy="60" r="52" class="fondo"/><circle cx="60" cy="60" r="52" class="pieno" id="arco"/></svg><b id="perc">0%</b></div>
+		<div class="lavoro-testi">
+			<p class="ora-nome" id="oraNome"></p>
+			<h2 id="cosaFa">Preparo l'audio…</h2>
+			<ol class="fasi" id="fasiCrea">
+				<li data-f="audio">Preparo l'audio</li>
+				<li data-f="voce">Separo la voce dalla musica</li>
+				<li data-f="parole">Riconosco le parole</li>
+				<li data-f="allineo">Metto le sillabe a tempo</li>
+				<li data-f="note">Trovo le note</li>
+				<li data-f="scrivo">Scrivo il .txt</li>
+			</ol>
+			<p class="aiuto" id="tempo"></p>
+			<p class="consiglio" id="consiglio"></p>
+			<div class="azioni-sx">
+				<button id="preparaAltra" class="primario" title="Mentre questa viene creata, prepara la prossima: partirà da sola appena questa finisce">➕ Prepara un'altra canzone</button>
+				<button id="annullaCrea" title="Ferma la canzone in corso. I file creati fin qui restano nella cartella; le altre in coda aspettano.">Annulla</button>
+			</div>
+		</div>
+	</section>
+
+	<!-- 4. fatto -->
+	<section id="fatto" class="passo" hidden>
+		<h2>🎉 Canzone pronta!</h2>
+		<p id="fattoNome" class="fatto-nome"></p>
+		<div class="numeri" id="numeri"></div>
+		<p class="aiuto">È una prima versione fatta da sola: ascoltala e sistema le parole sbagliate e le note fuori posto nell'editor. Le canzoni chiare vengono quasi perfette, rap e voci molto effettate hanno bisogno di più ritocchi.</p>
+		<div class="azioni-sx">
+			<a id="prova" class="primario grande pulsante-a" href="#">🎤 Prova a cantarla</a>
+			<a id="correggi" class="pulsante" href="#" title="Sposta le note, correggi le parole, scegli le note d'oro e chi canta nei duetti">✏️ Correggi nell'editor</a>
+			<button id="apri" title="Apre la cartella con il .txt, l'mp3, la voce e la base">📁 Apri la cartella</button>
+			<button id="altra">✨ Creane un'altra</button>
+		</div>
+	</section>
+
+	<!-- coda delle canzoni da creare -->
+	<section id="coda" class="passo cc-coda" hidden>
+		<div class="cc-testa">
+			<h2>📋 Coda delle canzoni</h2>
+			<button id="codaRiprendi" class="primario" hidden title="Crea una dopo l'altra le canzoni in attesa">▶ Riprendi la coda</button>
+			<button id="codaPulisci" title="Toglie dall'elenco le canzoni già pronte e quelle non riuscite">🧹 Togli quelle finite</button>
+		</div>
+		<ol class="cc-lista" id="codaLista"></ol>
+		<p class="aiuto" id="codaNota">Le canzoni partono da sole, una dopo l'altra. Puoi usare il computer mentre lavora.</p>
+	</section>
+
+	<!-- 3. scelta del file (anche per mettere in coda) -->
 	<section id="modulo" class="passo" hidden>
 		<div class="rifai-riga">
 			<button type="button" id="rifaiApri" title="Prendi l'mp3, il titolo e il testo da una canzone della libreria e rifai tempi e note. L'originale non viene toccato.">📚 Parti da una canzone che hai già</button>
@@ -115,41 +163,9 @@
 			<button id="sceltaCopertina" title="Un'immagine jpg o png da mostrare nella libreria">🖼️ Copertina (facoltativa)</button>
 			<span id="nomeCopertina" class="aiuto"></span>
 		</div>
-		<div class="azioni-sx"><button id="crea" class="primario grande" disabled title="Prima scegli il file della canzone">✨ Crea la canzone</button></div>
+		<div class="azioni-sx"><button id="crea" class="primario grande" disabled title="Prima scegli il file della canzone">✨ Crea la canzone</button><button id="chiudiModulo" class="grande" hidden title="Chiude il modulo senza mettere in coda">Chiudi</button></div>
 	</section>
 
-	<!-- 3. al lavoro -->
-	<section id="lavoro" class="passo lavoro" hidden>
-		<div class="anello" id="anello"><svg viewBox="0 0 120 120"><defs><linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".6" stop-color="#ec4899"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs><circle cx="60" cy="60" r="52" class="fondo"/><circle cx="60" cy="60" r="52" class="pieno" id="arco"/></svg><b id="perc">0%</b></div>
-		<div class="lavoro-testi">
-			<h2 id="cosaFa">Preparo l'audio…</h2>
-			<ol class="fasi" id="fasiCrea">
-				<li data-f="audio">Preparo l'audio</li>
-				<li data-f="voce">Separo la voce dalla musica</li>
-				<li data-f="parole">Riconosco le parole</li>
-				<li data-f="allineo">Metto le sillabe a tempo</li>
-				<li data-f="note">Trovo le note</li>
-				<li data-f="scrivo">Scrivo il .txt</li>
-			</ol>
-			<p class="aiuto" id="tempo"></p>
-			<p class="consiglio" id="consiglio"></p>
-			<button id="annullaCrea" title="Ferma tutto. I file creati fin qui restano nella cartella.">Annulla</button>
-		</div>
-	</section>
-
-	<!-- 4. fatto -->
-	<section id="fatto" class="passo" hidden>
-		<h2>🎉 Canzone pronta!</h2>
-		<p id="fattoNome" class="fatto-nome"></p>
-		<div class="numeri" id="numeri"></div>
-		<p class="aiuto">È una prima versione fatta da sola: ascoltala e sistema le parole sbagliate e le note fuori posto nell'editor. Le canzoni chiare vengono quasi perfette, rap e voci molto effettate hanno bisogno di più ritocchi.</p>
-		<div class="azioni-sx">
-			<a id="prova" class="primario grande pulsante-a" href="#">🎤 Prova a cantarla</a>
-			<a id="correggi" class="pulsante" href="#" title="Sposta le note, correggi le parole, scegli le note d'oro e chi canta nei duetti">✏️ Correggi nell'editor</a>
-			<button id="apri" title="Apre la cartella con il .txt, l'mp3, la voce e la base">📁 Apri la cartella</button>
-			<button id="altra">✨ Creane un'altra</button>
-		</div>
-	</section>
 
 	<footer class="piede-motore" id="piede" hidden>
 		<span id="statoMotore"></span>

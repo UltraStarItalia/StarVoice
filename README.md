@@ -2,23 +2,27 @@
 
 Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windows, Mac e Linux**, fatto dalla community di [UltraStar Italia](https://ultrastar.altervista.org).
 
-**Versione attuale: 0.8.3** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+**Versione attuale: 0.8.17** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Cosa fa
 
 **Cantare**
-- Note che scorrono, testo che si colora, pallina, giudizi a ogni riga, combo e punteggio come in UltraStar (risultati su 8 livelli, da «Prova microfono» a «StarVoice!»).
+- Note che scorrono, testo che si colora, pallina, giudizi a ogni riga, combo e punteggio come in UltraStar (risultati su 8 livelli, da «Prova microfono» a «StarVoice!»). Il punteggio sta sopra il testo, dove guardano gli occhi.
+- Tutti i tipi di nota di UltraStar: normali, d'oro, libere e rap (più scure, senza punti). Supporto a `#START`, `#END`, `#GAP`, duetti `P1`/`P2`.
+- Se il testo parte subito, un conto alla rovescia lascia il tempo di leggere la prima riga.
 - Fino a **4 giocatori**: sfida sulla stessa canzone o duetto con voce 1 e voce 2. Ognuno ha la sua difficoltà.
 - **Microfoni gestiti dal programma**: mixer e interfacce a più canali, microfoni per PlayStation e il **telefono come microfono**, senza app, inquadrando un codice QR.
 - Video della canzone dietro le note, anche **in diretta da YouTube** (riga `#VIDEOURL`) senza scaricarlo. Se manca l'mp3 la musica può arrivare dal video YouTube.
 - **Riascolta l'esibizione** (da attivare nelle opzioni): a fine canzone ti senti sopra la musica e salvi il file.
 - Velocità rallentata, ripeti riga, versione corta (ritornello), solo karaoke, webcam, sentirsi in cuffia con eco.
+- Volumi separati di musica e voce del cantante, per le canzoni con voce e base separate.
 
 **Divertirsi in compagnia**
 - **Party** con sfide a turni, squadre ed eliminazione; **Medley** di 5 ritornelli; **Jukebox** per le feste.
 - **Coda con «chi canta»** e **telefono come telecomando**.
 - **Gioca sulla TV senza cavi**: il browser della TV (per esempio LG) apre StarVoice dalla rete di casa.
 - **Profili** per ogni persona della famiglia, con avatar, PIN facoltativo, record e progressi separati.
+- **Copia dei tuoi dati** in un file, per passare a un PC nuovo senza perdere profili, record, trofei e playlist.
 - Trofei, record e statistiche per ogni cantante.
 
 **Imparare e migliorare**
@@ -26,14 +30,16 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 - **La tua voce**: estensione su una tastiera, progressi settimana per settimana e canzoni della libreria adatte alla tua voce.
 
 **Le tue canzoni**
-- Libreria con copertine, ricerca, lettere A–Z, lingue con bandierine, preferiti, playlist; le canzoni nuove compaiono da sole.
-- **Crea canzone**: da un mp3 (o un video) a un .txt già a tempo, con voce e base separate e note d'oro: ogni sillaba messa sulla voce, note trovate con l'intelligenza artificiale, duetti e canzoni in due lingue; poi si sistema nell'**editor** integrato.
+- Libreria con copertine, ricerca (anche senza accenti), lettere A–Z, lingue con bandierine, filtri per genere, edizione e decennio, preferiti, playlist; le canzoni nuove compaiono da sole e quelle spostate si ricollegano a record e playlist.
+- **Crea canzone**: da un mp3 (o un video) a un .txt già a tempo, con voce e base separate e note d'oro: ogni sillaba messa sulla voce, note trovate con l'intelligenza artificiale, duetti e canzoni in due lingue. Il testo si cerca online (consigliato) o si ricava dalla voce. Mentre lavora puoi mettere **in coda** altre canzoni, che partono da sole una dopo l'altra. Poi si sistema nell'**editor** integrato.
 - **Controlla le canzoni**: trova e corregge gli errori dei file .txt.
 
 **Per tutti**
 - In italiano, inglese, francese, spagnolo e tedesco.
 - Modalità TV a schermo intero, joypad, tastiera.
+- **Guida completa** dentro il programma (tasto F1): tutte le funzioni spiegate in 16 capitoli, con ricerca e stampa in PDF.
 - Pagina **Assistenza** con il registro (log) da mandare sul forum se qualcosa non va.
+- Si aggiorna da solo e, prima di aggiornare, mostra le novità.
 
 ## Scaricare il programma
 Le versioni pronte da installare si trovano nella pagina **Releases** di questo progetto (Windows `.msi`/`.exe`, Mac `.dmg`, Linux `.AppImage`/`.deb`).
@@ -58,6 +64,7 @@ Per pubblicare una versione: crea un tag che inizia con `v` (per esempio `v0.7.0
 
 ## Com'è fatto
 - `ui/` — interfaccia (HTML, CSS, JavaScript), con le traduzioni in `ui/js/lingue.js` (si genera da `strumenti/traduzioni*.tsv` con `python3 strumenti/costruisci_lingue.py`).
+- `strumenti/manuale/` — i testi della Guida completa nelle 5 lingue; `python3 strumenti/costruisci_manuale.py` li controlla e crea `ui/js/manuale-testi.js`.
 - `src-tauri/src/` — il cuore in Rust: ricerca e lettura dei .txt (`canzoni.rs`), riconoscimento della nota (`intonazione.rs`), microfoni e registrazione (`microfoni.rs`), telefono come microfono (`telefono.rs`), gioco sulla TV (`tv.rs`), video (`video.rs`), registro (`registro.rs`).
 - `motore/` — il motore di Crea canzone (vedi sotto).
 - `docs/` — novità, formato dei file .txt (`FORMATO-TXT.md`), analisi di UltraStar Deluxe e cose da fare.

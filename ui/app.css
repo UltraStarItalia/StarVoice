@@ -1545,14 +1545,17 @@ button[hidden],.pulsante[hidden]{display:none!important}
 .pr-copia h2{font-size:18px;margin:0 0 6px}
 .pr-copia-az{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 /* ---- Guida completa ---- */
-.manuale-pag{max-width:1180px}
+/* barra in alto e ricerca ferme: scorre solo il testo */
+body.pag-manuale{overflow:hidden}
+.manuale-pag{max-width:1180px;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:0}
+.manuale-pag>.testata{flex:none}
 .manuale-pag .testata .pulsante:first-of-type{margin-left:auto}
-.mn-cerca{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 0 12px;background:linear-gradient(180deg,var(--bg) 70%,transparent)}
+.mn-cerca{flex:none;display:flex;align-items:center;gap:14px;padding:4px 0 14px}
 .mn-cerca input{flex:1;max-width:560px;font:inherit;font-size:15px;padding:11px 16px 11px 40px;border-radius:14px;border:1px solid var(--bordo);background:rgba(10,8,28,.7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a96bb' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center/18px;color:#fff}
 .mn-cerca input:focus{outline:none;border-color:#ec4899;box-shadow:0 0 0 3px rgba(236,72,153,.2)}
 .mn-esito{color:var(--muto);font-size:14px}
-.mn-corpo{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start}
-.mn-indice{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto;background:rgba(20,18,40,.6);border:1px solid var(--bordo);border-radius:18px;padding:14px 10px}
+.mn-corpo{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start;padding:0 6px 30px 0}
+.mn-indice{position:sticky;top:0;max-height:calc(100vh - 190px);overflow:auto;background:rgba(20,18,40,.6);border:1px solid var(--bordo);border-radius:18px;padding:14px 10px}
 .mn-indice-titolo{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muto);padding:0 10px 8px}
 .mn-indice ol{list-style:none;margin:0;padding:0}
 .mn-indice a{display:flex;align-items:center;gap:9px;min-height:36px;padding:6px 10px;border-radius:10px;color:var(--testo);text-decoration:none;font-size:14px;line-height:1.25}
@@ -1560,7 +1563,7 @@ button[hidden],.pulsante[hidden]{display:none!important}
 .mn-indice a:hover,.mn-indice a:focus-visible{background:rgba(167,139,250,.12);outline:none}
 .mn-indice a.attivo{background:linear-gradient(90deg,rgba(139,92,246,.35),rgba(236,72,153,.18));color:#fff}
 .mn-indice li.spento a{opacity:.35}
-.mn-capitolo{background:rgba(20,18,40,.6);border:1px solid var(--bordo);border-radius:20px;padding:18px 24px 8px;margin-bottom:16px;scroll-margin-top:70px}
+.mn-capitolo{background:rgba(20,18,40,.6);border:1px solid var(--bordo);border-radius:20px;padding:18px 24px 8px;margin-bottom:16px;scroll-margin-top:4px}
 .mn-capitolo h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:24px}
 .mn-num{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border-radius:10px;font-size:15px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}
 .mn-sezione{padding:10px 0 12px;border-top:1px solid rgba(167,139,250,.1)}
@@ -1578,7 +1581,9 @@ button[hidden],.pulsante[hidden]{display:none!important}
 @media print{
 	body{background:#fff!important;color:#000}
 	.aurora,.mn-cerca,.mn-indice,.testata .pulsante,.bolla,.toast,.profilo-btn,.profilo-menu,.chi-canta{display:none!important}
-	.manuale-pag{max-width:none;padding:0}
+	body.pag-manuale{overflow:visible}
+	.manuale-pag{max-width:none;padding:0;height:auto;display:block}
+	.mn-corpo{overflow:visible}
 	.mn-corpo{display:block}
 	.testata .logo{box-shadow:none}
 	.testata h1{color:#000!important;background:none!important;-webkit-text-fill-color:#000}
@@ -1592,3 +1597,21 @@ button[hidden],.pulsante[hidden]{display:none!important}
 	.mn-sezione kbd{color:#000;background:#f1f1f1;border-color:#999}
 	.mn-sezione code{background:#f5f0ff;color:#5b21b6}
 }
+/* ---- Crea canzone: coda ---- */
+.ora-nome{margin:0 0 6px;font-weight:700;color:#f5d0fe;font-size:15px}
+.lavoro-testi .azioni-sx{margin-top:10px}
+.crea .cc-coda{margin-top:12px}
+.cc-testa{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cc-testa h2{margin:0;margin-right:auto;font-size:19px}
+.cc-testa button{min-height:42px}
+.cc-lista{list-style:none;margin:12px 0 6px;padding:0;display:flex;flex-direction:column;gap:8px}
+.cc-voce{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--bordo)}
+.cc-voce.st-lavoro{border-color:rgba(236,72,153,.6);background:rgba(236,72,153,.08)}
+.cc-voce.st-fatta{border-color:rgba(52,211,153,.45)}
+.cc-voce.st-errore{border-color:rgba(248,113,113,.55);background:rgba(239,68,68,.07)}
+.cc-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cc-info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.cc-stato{font-size:13px;color:var(--muto)}
+.cc-errore{font-size:13px;color:#fecaca;line-height:1.4}
+.cc-azioni{display:flex;gap:6px;flex:none}
+.cc-azioni .piccolo{min-width:40px;height:40px;min-height:40px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;border-radius:10px}

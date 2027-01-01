@@ -229,6 +229,11 @@ CAPITOLI = [
    "- Las líneas entre corchetes, como [Estribillo], se saltan.",
    "- Pulsa **✨ Crear la canción**. Tarda unos minutos: puedes dejar el programa trabajando.",
   ]),
+  ("Varias canciones en cola", [
+   "Mientras se crea una canción ya puedes preparar las siguientes: pulsa **➕ Preparar otra canción**, elige el archivo, escribe artista y título, busca la letra y elige las opciones como siempre, y luego pulsa **➕ Añadir a la cola**.",
+   "Las canciones empiezan solas, una tras otra. En la **📋 Cola de canciones** ves las que esperan (con ↑ para adelantarlas y ✕ para quitarlas), la que está en curso y las que están listas, con 🎤 para cantarlas, ✏️ para corregirlas y 📁 para abrir la carpeta. Si una falla, aparece la explicación y ↻ para volver a ponerla en la cola.",
+   "Si sales de la página, la canción en curso se detiene pero las demás siguen en la cola: al volver pulsa **▶ Reanudar la cola**. **Cancelar** detiene solo la que está en curso.",
+  ]),
   ("Dúos y opciones", [
    "Para un dúo escribe **[P1]** (o **[P1: Nombre]**) antes de las líneas del primer cantante, **[P2]** para el segundo y **[Tutti]** para las líneas cantadas a la vez.",
    "- **Separación de la voz**: normal, o mejor pero más lenta.",

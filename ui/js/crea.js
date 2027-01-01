@@ -20,8 +20,7 @@
 		[/Invalid data found|could not find codec|moov atom not found|Error opening input/i, 'Non riesco a leggere il file audio: forse è rovinato o in un formato particolare. Prova a convertirlo in mp3 e riprova.'],
 		[/ModuleNotFoundError|ImportError|DLL load failed|non riesco ad avviare il motore/i, 'Il motore di Crea canzone sembra incompleto. Disinstallalo e installalo di nuovo, poi riprova.']
 	];
-	function erroreCrea(e, titolo) {
-		titolo = titolo || 'La canzone non è stata creata.';
+	function spiega(e) {
 		var grezzo = String(e || '').trim();
 		var tecnico = /Traceback|Errno|Exception|Error\b|si è fermato senza finire|non riesco ad avviare il motore/.test(grezzo);
 		var frase = '';
@@ -29,6 +28,11 @@
 			for (var i = 0; i < SPIEGAZIONI.length && !frase; i++) if (SPIEGAZIONI[i][0].test(grezzo)) frase = SPIEGAZIONI[i][1];
 			if (!frase) frase = 'Si è verificato un problema imprevisto. Riprova; se succede ancora, vai in Impostazioni › Assistenza, salva il log e mandalo sul forum.';
 		} else frase = grezzo;
+		return { grezzo: grezzo, tecnico: tecnico, frase: frase };
+	}
+	function erroreCrea(e, titolo) {
+		titolo = titolo || 'La canzone non è stata creata.';
+		var sp = spiega(e), grezzo = sp.grezzo, tecnico = sp.tecnico, frase = sp.frase;
 		invoke('log_scrivi', { livello: 'CREA', testo: titolo + ' ' + grezzo }).catch(function () {});
 		var el = $('errore'), T = window.SV_T || function (s) { return s; };
 		el.innerHTML = '';
@@ -42,9 +46,12 @@
 		}
 		el.hidden = false; el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}
-	function mostraSolo(id) { ['installa', 'modulo', 'lavoro', 'fatto'].forEach(function (s) { $(s).hidden = s !== id; }); }
+	function mostraSolo(id) {
+		['installa', 'modulo', 'lavoro', 'fatto'].forEach(function (s) { $(s).hidden = s !== id; });
+		if (typeof disegnaCoda === 'function') disegnaCoda();
+	}
 	var AUDIO = ['mp3', 'm4a', 'ogg', 'opus', 'flac', 'wav', 'aac', 'wma', 'mp4', 'mkv', 'webm', 'mov', 'avi'];
-	var occupato = false, ascoltando = false;
+	var occupato = false, ascoltando = false, inCorsa = false;
 
 	/* ---------------- motore ---------------- */
 	function controllaMotore() {
@@ -165,10 +172,13 @@
 	}
 	function controllaModulo() {
 		var ok = file && $('artista').value.trim() && $('titolo').value.trim();
+		var T = window.SV_T || function (x) { return x; };
 		$('crea').disabled = !ok || ascoltando;
-		$('ascoltaVoce').disabled = !ok && !ascoltando;
-		$('ascoltaVoce').textContent = ascoltando ? '✋ Ferma' : '👂 Ascolta la voce';
-		$('crea').setAttribute('data-aiuto', !file ? 'Prima scegli il file della canzone' : !ok ? 'Scrivi artista e titolo' : 'Ci vogliono alcuni minuti: puoi lasciare il programma a lavorare');
+		$('crea').textContent = T(inCorsa ? '➕ Metti in coda' : '✨ Crea la canzone');
+		$('ascoltaVoce').disabled = (!ok && !ascoltando) || (inCorsa && !ascoltando);
+		$('ascoltaVoce').textContent = T(ascoltando ? '✋ Ferma' : '👂 Ascolta la voce');
+		$('ascoltaVoce').setAttribute('data-aiuto', inCorsa ? 'Aspetta che finisca la canzone in corso: il motore fa una cosa alla volta' : '');
+		$('crea').setAttribute('data-aiuto', !file ? 'Prima scegli il file della canzone' : !ok ? 'Scrivi artista e titolo' : inCorsa ? 'Va in coda: parte da sola appena finisce la canzone in corso' : 'Ci vogliono alcuni minuti: puoi lasciare il programma a lavorare');
 	}
 	['artista', 'titolo'].forEach(function (id) { $(id).addEventListener('input', controllaModulo); });
 	/* ---------- rifare una canzone che c'è già (mp3 + txt della libreria) ---------- */
@@ -324,6 +334,8 @@
 		segnaFase($('fasiCrea'), v.fase);
 		$('cosaFa').textContent = v.msg ? v.msg + '…' : NOMI[v.fase];
 		disegnaPct(PESI[v.fase][0] + PESI[v.fase][1] * (v.pct || 0) / 100);
+		var riga = corrente && document.querySelector('#codaLista [data-id="' + corrente.id + '"] .cc-stato');
+		if (riga) riga.textContent = '⚙️ ' + (window.SV_T ? SV_T('In corso') : 'In corso') + ' · ' + Math.floor(ultimoPct) + '%';
 	});
 	function richiesta(soloTesto) {
 		var dove = cartelle[parseInt($('dove').value, 10)] || cartelle[0];
@@ -389,6 +401,71 @@
 	}
 	$('confronta').onclick = confronta;
 
+	/* ---------------- coda: più canzoni, una dopo l'altra ---------------- */
+	var coda = json('svCreaCoda', []), corrente = null, giro = [];
+	coda.forEach(function (c) { if (c.stato === 'lavoro') c.stato = 'attesa'; });
+	function salvaCoda() { scrivi('svCreaCoda', JSON.stringify(coda)); }
+	function escH(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+	function inAttesa() { return coda.filter(function (c) { return c.stato === 'attesa'; }); }
+	function disegnaCoda() {
+		var T = window.SV_T || function (x) { return x; };
+		var vis = coda.length && $('installa').hidden;
+		$('coda').hidden = !vis;
+		if (!vis) return;
+		var attese = inAttesa(), primaAttesa = attese[0];
+		$('codaLista').innerHTML = coda.map(function (c) {
+			var st = '', az = '';
+			if (c.stato === 'attesa') {
+				st = '⏳ ' + T('In attesa');
+				if (c !== primaAttesa) az += '<button class="piccolo" data-su="' + c.id + '" title="' + escH(T('Sposta prima')) + '">↑</button>';
+				az += '<button class="piccolo" data-togli="' + c.id + '" title="' + escH(T('Togli dalla coda')) + '">✕</button>';
+			} else if (c.stato === 'lavoro') st = '⚙️ ' + T('In corso') + ' · ' + Math.floor(ultimoPct) + '%';
+			else if (c.stato === 'fatta') {
+				st = '✅ ' + T('Pronta') + (c.esito && c.esito.righe ? ' · ' + c.esito.righe + ' ' + T('righe') : '');
+				az = '<a class="pulsante piccolo" href="canto.html?p=' + encodeURIComponent(c.esito.fatto) + '" title="' + escH(T('Prova a cantarla')) + '">🎤</a>' +
+					'<a class="pulsante piccolo" href="editor.html?p=' + encodeURIComponent(c.esito.fatto) + '" title="' + escH(T('Correggi nell\'editor')) + '">✏️</a>' +
+					'<button class="piccolo" data-apri="' + c.id + '" title="' + escH(T('Apri la cartella')) + '">📁</button>';
+			} else {
+				st = '⚠️ ' + T('Non creata');
+				az = '<button class="piccolo" data-riprova="' + c.id + '" title="' + escH(T('Rimettila in coda')) + '">↻</button><button class="piccolo" data-togli="' + c.id + '" title="' + escH(T('Togli dalla coda')) + '">✕</button>';
+			}
+			return '<li class="cc-voce st-' + c.stato + '" data-id="' + c.id + '"><div class="cc-info"><b data-no-traduci>' + escH(c.nome) + '</b><span class="cc-stato">' + st + '</span>' +
+				(c.stato === 'errore' && c.msg ? '<small class="cc-errore">' + escH(T(c.msg)) + '</small>' : '') + '</div><div class="cc-azioni">' + az + '</div></li>';
+		}).join('');
+		$('codaRiprendi').hidden = inCorsa || !attese.length;
+		$('codaPulisci').hidden = !coda.some(function (c) { return c.stato === 'fatta' || c.stato === 'errore'; });
+		$('codaNota').textContent = T(inCorsa ? 'Le canzoni partono da sole, una dopo l\'altra. Puoi usare il computer mentre lavora.' : attese.length ? 'La coda è ferma: premi «Riprendi la coda» per continuare.' : 'Coda finita.');
+	}
+	$('codaLista').onclick = function (e) {
+		var b = e.target.closest('button'); if (!b) return;
+		var id = b.dataset.togli || b.dataset.su || b.dataset.apri || b.dataset.riprova, i = coda.findIndex(function (c) { return String(c.id) === id; });
+		if (i < 0) return;
+		if (b.dataset.togli) coda.splice(i, 1);
+		else if (b.dataset.su) { var prec = coda.slice(0, i).map(function (c, k) { return c.stato === 'attesa' ? k : -1; }).filter(function (k) { return k >= 0; }).pop(); if (prec !== undefined) { var x = coda.splice(i, 1)[0]; coda.splice(prec, 0, x); } }
+		else if (b.dataset.apri) { invoke('apri_cartella', { percorso: coda[i].esito.cartella }); return; }
+		else if (b.dataset.riprova) { coda[i].stato = 'attesa'; coda[i].msg = ''; if (!inCorsa) { salvaCoda(); avviaCoda(); return; } }
+		bip('scegli'); salvaCoda(); disegnaCoda();
+	};
+	$('codaPulisci').onclick = function () { coda = coda.filter(function (c) { return c.stato === 'attesa' || c.stato === 'lavoro'; }); salvaCoda(); disegnaCoda(); };
+	$('codaRiprendi').onclick = function () { avviaCoda(); };
+
+	function pulisciModulo() {
+		rifai = null; $('rifaiInfo').hidden = true; $('rifaiTogli').hidden = true;
+		file = ''; copertina = ''; $('artista').value = $('titolo').value = $('anno').value = $('testo').value = $('testoVoce').value = $('videoUrl').value = '';
+		$('esitoVoce').textContent = $('esitoConfronto').textContent = $('esitoTesto').textContent = ''; $('confronto').hidden = true;
+		document.querySelector('input[name="quale"][value="sx"]').checked = true;
+		$('nomeFile').textContent = 'Trascina qui il file della canzone'; $('infoFile').textContent = 'oppure clicca per sceglierlo · mp3, m4a, ogg, flac, wav, mp4, mkv, webm';
+		$('caduta').classList.remove('scelto'); $('nomeCopertina').textContent = ''; controllaModulo();
+	}
+	/* durante la creazione il modulo si apre sotto, per preparare la prossima */
+	function vistaLavoro(preparo) {
+		mostraSolo('lavoro');
+		$('modulo').hidden = !preparo; $('chiudiModulo').hidden = !preparo; $('preparaAltra').hidden = !!preparo;
+		if (preparo) $('modulo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+	$('preparaAltra').onclick = function () { bip('scegli'); errore(''); pulisciModulo(); vistaLavoro(true); };
+	$('chiudiModulo').onclick = function () { pulisciModulo(); vistaLavoro(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
 	$('crea').onclick = function () {
 		if (this.disabled) return;
 		errore('');
@@ -396,43 +473,87 @@
 		if (vu && !/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)[A-Za-z0-9_-]{11}/.test(vu) && !/^[A-Za-z0-9_-]{11}$/.test(vu)) { errore('Il link del video non sembra un video di YouTube: correggilo o lascia il campo vuoto.'); return; }
 		var rich = richiesta(false);
 		if (!rich) return;
-		occupato = true; ultimoPct = 0; restoLiscio = 0; disegnaPct(0); inizio = performance.now();
-		mostraSolo('lavoro'); segnaFase($('fasiCrea'), 'audio'); $('consiglio').textContent = CONSIGLI[0];
-		clearInterval(timer); timer = setInterval(orologio, 1000); orologio();
-		invoke('crea_canzone', { richiesta: rich }).then(finito, function (e) {
-			occupato = false; clearInterval(timer); mostraSolo('modulo');
-			if (String(e) !== 'Annullato.') erroreCrea(e); else avviso('Creazione annullata.');
-		});
+		var v = { id: Date.now(), rich: rich, video: vu, nome: rich.artista + ' – ' + rich.titolo, stato: 'attesa' };
+		coda.push(v); salvaCoda();
+		if (inCorsa) {
+			bip('scegli');
+			avviso((window.SV_T ? SV_T('In coda') : 'In coda') + ': ' + v.nome);
+			pulisciModulo(); vistaLavoro(false); window.scrollTo({ top: 0, behavior: 'smooth' });
+		} else avviaCoda();
 	};
 	$('annullaCrea').onclick = function () { invoke('motore_annulla'); };
 
-	function finito(r) {
-		occupato = false; clearInterval(timer); disegnaPct(100); bip('scegli');
-		scrivi('svRiscan', '1');
-		if (window.SVtrofei) window.SVtrofei.assegna(null, 'creatore');
+	function avviaCoda() { giro = []; prossima(); }
+	function prossima() {
+		var v = inAttesa()[0];
+		if (!v) return fineCoda();
+		inCorsa = true; occupato = true; corrente = v; v.stato = 'lavoro'; salvaCoda();
+		ultimoPct = 0; restoLiscio = 0; disegnaPct(0); inizio = performance.now();
+		var tot = giro.length + inAttesa().length;
+		$('oraNome').textContent = '🎤 ' + v.nome + (tot > 1 ? ' · ' + (giro.length + 1) + ' / ' + tot : '');
+		segnaFase($('fasiCrea'), 'audio'); $('cosaFa').textContent = NOMI.audio; $('consiglio').textContent = CONSIGLI[0];
+		vistaLavoro(!$('modulo').hidden && $('lavoro').hidden === false && !$('chiudiModulo').hidden);
+		controllaModulo();
+		clearInterval(timer); timer = setInterval(orologio, 1000); orologio();
+		invoke('crea_canzone', { richiesta: v.rich }).then(function (r) {
+			v.stato = 'fatta'; v.esito = { fatto: r.fatto, cartella: r.cartella, righe: r.righe };
+			giro.push({ v: v, r: r }); salvaCoda();
+			scrivi('svRiscan', '1'); bip('scegli');
+			if (window.SVtrofei) window.SVtrofei.assegna(null, 'creatore');
+			if (v.video) invoke('video_online_imposta', { txt: r.fatto, url: v.video }).catch(function (e) { avviso(String(e)); });
+			prossima();
+		}, function (e) {
+			clearInterval(timer);
+			if (String(e) === 'Annullato.') {
+				/* annullata: torna in attesa e la coda si ferma */
+				v.stato = 'attesa'; corrente = null; inCorsa = false; occupato = false; salvaCoda();
+				avviso(inAttesa().length > 1 ? 'Creazione annullata. Le altre canzoni restano in coda.' : 'Creazione annullata.');
+				if (coda.length === 1) { coda = []; salvaCoda(); }
+				mostraSolo('modulo'); controllaModulo(); return;
+			}
+			var sp = spiega(e);
+			invoke('log_scrivi', { livello: 'CREA', testo: 'La canzone non è stata creata (' + v.nome + '): ' + sp.grezzo }).catch(function () {});
+			if (!giro.length && !inAttesa().some(function (c) { return c !== v; }) && coda.length === 1) {
+				/* una sola canzone: come prima, errore in alto e modulo ancora compilato */
+				coda = []; salvaCoda(); corrente = null; inCorsa = false; occupato = false;
+				mostraSolo('modulo'); controllaModulo(); erroreCrea(e); return;
+			}
+			v.stato = 'errore'; v.msg = sp.frase; giro.push({ v: v, errore: true }); salvaCoda();
+			prossima();
+		});
+	}
+	function fineCoda() {
+		inCorsa = false; occupato = false; corrente = null; clearInterval(timer); controllaModulo();
+		var fatte = giro.filter(function (g) { return !g.errore; });
+		if (giro.length === 1 && fatte.length === 1 && coda.length === 1) {
+			/* una sola canzone: la schermata «Canzone pronta!» di sempre */
+			coda = []; salvaCoda(); finito(fatte[0].r, fatte[0].v); return;
+		}
+		var modAperto = !$('chiudiModulo').hidden;
+		mostraSolo('modulo'); $('chiudiModulo').hidden = true;
+		if (!modAperto) pulisciModulo();
+		if (giro.length) {
+			var T = window.SV_T || function (x) { return x; };
+			avviso('🎉 ' + T('Coda finita') + ': ' + fatte.length + ' ' + T(fatte.length === 1 ? 'canzone pronta' : 'canzoni pronte') + (giro.length > fatte.length ? ', ' + (giro.length - fatte.length) + ' ' + T('non riuscite') : ''));
+			$('coda').scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
+
+	function finito(r, v) {
+		disegnaPct(100);
 		mostraSolo('fatto');
-		$('fattoNome').textContent = $('artista').value + ' – ' + $('titolo').value;
+		$('fattoNome').textContent = v.nome;
 		var min = Math.floor(r.sec / 60), sec = r.sec % 60;
 		var n = [['📝', r.righe, 'righe'], ['🎵', r.note, 'note'], ['⭐', r.oro, 'note d\'oro'], ['🥁', String(r.bpm).replace('.', ','), 'BPM'], ['⏱️', min + ':' + ('0' + sec).slice(-2), 'minuti di lavoro']];
 		if (r.incerte) n.push(['⚠️', r.incerte, 'note da controllare']);
 		if (r.duetto) n.push(['👥', '2', 'voci (duetto)']);
 		if (r.metodo === 'aligner') n.push(['🎯', '✓', 'sillabe a tempo']);
 		$('numeri').innerHTML = n.map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('');
-		/* link YouTube facoltativo: scritto nel .txt come #VIDEOURL */
-		var url = $('videoUrl').value.trim();
-		if (url) invoke('video_online_imposta', { txt: r.fatto, url: url }).catch(function (e) { avviso(String(e)); });
 		$('prova').href = 'canto.html?p=' + encodeURIComponent(r.fatto);
 		$('correggi').href = 'editor.html?p=' + encodeURIComponent(r.fatto);
 		$('apri').onclick = function () { invoke('apri_cartella', { percorso: r.cartella }); };
 	}
-	$('altra').onclick = function () {
-		rifai = null; $('rifaiInfo').hidden = true; $('rifaiTogli').hidden = true;
-		file = ''; copertina = ''; $('artista').value = $('titolo').value = $('anno').value = $('testo').value = $('testoVoce').value = $('videoUrl').value = '';
-		$('esitoVoce').textContent = $('esitoConfronto').textContent = ''; $('confronto').hidden = true;
-		document.querySelector('input[name="quale"][value="sx"]').checked = true;
-		$('nomeFile').textContent = 'Trascina qui il file della canzone'; $('infoFile').textContent = 'oppure clicca per sceglierlo · mp3, m4a, ogg, flac, wav, mp4, mkv, webm';
-		$('caduta').classList.remove('scelto'); $('nomeCopertina').textContent = ''; controllaModulo(); mostraSolo('modulo');
-	};
+	$('altra').onclick = function () { pulisciModulo(); mostraSolo('modulo'); };
 
 	window.addEventListener('beforeunload', function (e) { if (occupato) { e.preventDefault(); e.returnValue = ''; } });
 	document.addEventListener('keydown', function (e) {
@@ -440,8 +561,9 @@
 	});
 	document.addEventListener('click', function (e) {
 		var a = e.target.closest && e.target.closest('a[href="index.html"]');
-		if (a && occupato && !confirm('Sta ancora lavorando. Se esci, la creazione si ferma. Vuoi uscire?')) { e.preventDefault(); e.stopPropagation(); }
-		else if (a && occupato) invoke('motore_annulla');
+		var msg = inAttesa().length ? 'Sta ancora lavorando. Se esci, la canzone in corso si ferma; le altre restano in coda e le riprendi quando torni. Vuoi uscire?' : 'Sta ancora lavorando. Se esci, la creazione si ferma. Vuoi uscire?';
+		if (a && occupato && !confirm(window.SV_T ? SV_T(msg) : msg)) { e.preventDefault(); e.stopPropagation(); }
+		else if (a && occupato) { if (corrente) { corrente.stato = 'attesa'; salvaCoda(); } invoke('motore_annulla'); }
 	}, true);
 
 	controllaMotore().catch(function (e) { errore('Non riesco a controllare il motore: ' + e); });
