@@ -1,5 +1,10 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.19 — 2 gennaio 2027
+
+### Medley
+- ⌨️ Nella finestra del Medley **Invio** fa partire il medley ed **Esc** la chiude.
+
 ## 0.8.18 — 1 gennaio 2027
 
 ### Medley a scelta

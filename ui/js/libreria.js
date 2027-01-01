@@ -467,10 +467,15 @@
 	$('mdQuante').oninput = function () { MD.quante = parseInt(this.value, 10) || 5; mdDisegna(); };
 	[['mdPref', 'pref'], ['mdDuo', 'duo'], ['mdVid', 'vid'], ['mdRit', 'rit']].forEach(function (x) { $(x[0]).onchange = function () { MD[x[1]] = this.checked; mdDisegna(); }; });
 	$('mdAnnulla').onclick = function () { $('dlgMedley').close(); };
+	// Invio fa partire il medley (Esc chiude la finestra)
+	$('dlgMedley').addEventListener('keydown', function (e) {
+		if (e.key !== 'Enter' || e.target.tagName === 'BUTTON') return;
+		e.preventDefault(); if (!$('mdVia').disabled) $('mdVia').click();
+	});
 	$('medleyBtn').onclick = function (e) {
 		e.preventDefault();
 		if (canzoni.filter(function (c) { return c.audio; }).length < 2) { avviso('Servono almeno 2 canzoni per un medley.'); return; }
-		mdDisegna(); $('dlgMedley').showModal();
+		mdDisegna(); $('dlgMedley').showModal(); $('mdVia').focus();
 	};
 	$('mdVia').onclick = function () {
 		var l = mdCandidate();

@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.18** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.19** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Aggiornamento automatico: chiave delle firme nei Secrets di GitHub e chiave pubblica nel programma (dalla 0.8.0).
@@ -17,6 +17,9 @@ Versione attuale: **0.8.18** — novità in `docs/CHANGELOG.md`, formato dei fil
 
 ## Idee per dopo
 - **Versione online** (decisa l'1/1/2027, da fare quando StarVoice è stabile): al posto del prototipo «Canta» del forum (`forum/ext/ultrastar/canta/`, visibile solo a ultrastar e albi.archimede), una pagina web che usa **il codice di StarVoice** per la schermata di canto (gira già nel browser con «Gioca sulla TV»). Dal forum arrivano solo l'elenco delle canzoni e i video YouTube; aperta prima ai tester, poi agli iscritti. Canta resta com'è fino ad allora.
+
+## Da provare nella 0.8.19 (Gabriele)
+- [ ] Finestra del Medley: Invio fa partire il medley, Esc chiude.
 
 ## Da provare nella 0.8.18 (Gabriele)
 - [ ] Medley: dal menu si apre la finestra; cambia quante canzoni, lingue, generi, anni; il conto si aggiorna; «Inizia il medley» parte con il numero scelto.
