@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StarVoice · Guida completa</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="crea manuale-pag">
+	<header class="testata">
+		<a class="logo" href="index.html" title="Torna al menu (Esc)">📖</a>
+		<div><h1>Guida completa</h1><p>Tutto quello che c'è da sapere su StarVoice</p></div>
+		<button type="button" class="pulsante" id="stampa" title="Stampa la guida o salvala in PDF">🖨️ Stampa</button>
+		<a class="pulsante" href="index.html" title="Torna al menu (Esc)">🏠 Menu</a>
+	</header>
+
+	<div class="mn-cerca">
+		<input type="search" id="cerca" placeholder="Cerca nella guida…" aria-label="Cerca nella guida" autocomplete="off">
+		<span class="mn-esito" id="esito" aria-live="polite"></span>
+	</div>
+
+	<div class="mn-corpo">
+		<nav class="mn-indice" aria-label="Capitoli">
+			<b class="mn-indice-titolo">Capitoli</b>
+			<ol id="indice" data-no-traduci></ol>
+		</nav>
+		<div class="mn-testo" id="testo" data-no-traduci></div>
+	</div>
+</main>
+
+<script src="js/lingue.js"></script>
+<script src="js/traduci.js"></script>
+<script src="js/aiuto.js"></script>
+<script src="js/profili.js"></script>
+<script src="js/tendine.js"></script>
+<script src="js/manuale-testi.js"></script>
+<script src="js/manuale.js"></script>
+</body>
+</html>

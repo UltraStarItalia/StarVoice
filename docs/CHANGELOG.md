@@ -1,5 +1,13 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.14 — 1 gennaio 2027
+
+### Guida completa
+- 📖 Nuova **Guida completa** dentro il programma: 16 capitoli con tutte le funzioni di StarVoice (canto, libreria, Party, microfoni e telefono, opzioni, profili e trofei, Impara a cantare, Crea canzone, editor, TV, video, aggiornamenti e assistenza) e una sezione «Se qualcosa non va».
+- In italiano, inglese, francese, spagnolo e tedesco, segue la lingua del programma.
+- 🔎 Ricerca con le parole evidenziate, indice dei capitoli sempre visibile e pulsante **🖨️ Stampa** per stamparla o salvarla in PDF.
+- Si apre da «Come si gioca» › **📖 Guida completa**, con il tasto **F1** nel menu e da Assistenza › **📖 Guida**.
+
 ## 0.8.13 — 31 dicembre 2026
 
 ### Crea canzone

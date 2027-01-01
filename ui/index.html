@@ -74,7 +74,7 @@
 			<span class="icona"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6"/></svg></span>
 			<b>Impara a cantare</b><small>Lezioni col microfono</small>
 		</a>
-		<button class="riquadro piccolo" type="button" id="apriAiuto" data-desc="Come si gioca: note, punteggio, note d'oro, sincronia e tasti rapidi spiegati in breve." style="--c1:#10b981;--c2:#06b6d4">
+		<button class="riquadro piccolo" type="button" id="apriAiuto" data-desc="Come si gioca: note, punteggio, note d'oro, sincronia e tasti rapidi spiegati in breve. Da qui apri anche la Guida completa con tutte le funzioni (F1)." style="--c1:#10b981;--c2:#06b6d4">
 			<span class="icona"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a3 3 0 0 1 5.7 1c0 2-3 2.6-3 4.3M12 17.6v.2"/></svg></span>
 			<b>Come si gioca</b><small>Guida veloce</small>
 		</button>
@@ -140,7 +140,7 @@
 
 	<footer class="barra-aiuto">
 		<p id="descrizione">Scegli cosa fare.</p>
-		<span class="tasti"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> muovi <kbd>Invio</kbd> scegli <kbd>Esc</kbd>/<kbd>Maiusc</kbd> indietro <kbd>Alt</kbd>+<kbd>Invio</kbd> schermo intero</span>
+		<span class="tasti"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> muovi <kbd>Invio</kbd> scegli <kbd>Esc</kbd>/<kbd>Maiusc</kbd> indietro <kbd>Alt</kbd>+<kbd>Invio</kbd> schermo intero <kbd>F1</kbd> guida</span>
 	</footer>
 </main>
 
@@ -154,7 +154,7 @@
 		<div><b>🎚️ Senza cuffie</b><p>Con le casse premi "Calibra": il programma impara a ignorare la musica che rientra nel microfono.</p></div>
 		<div><b>⌨️ Tasti</b><p><kbd>Spazio</kbd> pausa · <kbd>R</kbd> ripeti riga · <kbd>←</kbd> indietro 5 s · <kbd>F</kbd> schermo intero · <kbd>Esc</kbd> torna indietro</p></div>
 	</div>
-	<form method="dialog"><button class="primario" autofocus>Ho capito</button></form>
+	<form method="dialog" class="azioni-dx"><button type="button" id="apriGuida" title="Tutte le funzioni di StarVoice spiegate passo passo, con la ricerca (F1)">📖 Guida completa</button><button class="primario" autofocus>Ho capito</button></form>
 </dialog>
 
 <dialog id="finestraLingua" class="finestra piccola">

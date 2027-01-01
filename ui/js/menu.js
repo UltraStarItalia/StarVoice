@@ -54,6 +54,7 @@
 		if (best) best.focus();
 	}
 	document.addEventListener('keydown', function (e) {
+		if (e.key === 'F1') { e.preventDefault(); bip('scegli'); location.href = 'manuale.html'; return; }
 		if ($('comeSiGioca').open || $('finestraEsci').open || $('finestraLingua').open || $('finestraNovita').open) return;
 		var k = e.key;
 		var suMusica = document.activeElement && document.activeElement.closest && document.activeElement.closest('#musica');
@@ -124,6 +125,7 @@
 		setTimeout(function () { window.__TAURI__.core.invoke('esci'); }, 250);
 	};
 	$('apriAiuto').onclick = function () { bip('scegli'); $('comeSiGioca').showModal(); };
+	$('apriGuida').onclick = function () { bip('scegli'); location.href = 'manuale.html'; };
 	Array.prototype.forEach.call(document.querySelectorAll('.spento'), function (el) { el.addEventListener('click', function () { bip('indietro'); el.classList.remove('scuoti'); void el.offsetWidth; el.classList.add('scuoti'); }); });
 
 	/* ---------- cielo stellato che si muove piano ---------- */
