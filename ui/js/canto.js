@@ -174,6 +174,7 @@
 			g.n = i; g.col = COLORI[i]; g.righe = costruisciRighe(traccia);
 			g.idx = 0; g.tratti = []; g.tAtt = null; g.preso = 0; g.bonus = 0; g.mostrato = 0; g.giud = null; g.combo = 0; g.comboMax = 0; g.righePerfette = 0; g.righeGiudicate = 0; g.oroTot = 0; g.oroPresi = 0;
 			g.storia = []; g.ultima = -1; g.ultimaT = 0; g.liv = 0;
+			g.fz = FURBO.nuovo();
 			calcolaTotali(g);
 			G.push(g);
 		}
@@ -801,7 +802,7 @@
 	function riavviaMicrofoni() { salvaConfigMic(); if (micAttivi) attivaMicrofoni().catch(erroreMic); }
 	ascolta('voce', function (ev) {
 		var ora = performance.now();
-		(ev.payload || []).forEach(function (v) { var g = G[v.g]; if (g) { g.nat = { midi: v.midi, liv: v.liv, t: ora }; if (calibra && v.g === 0) calibra.push(v.liv); } });
+		(ev.payload || []).forEach(function (v) { var g = G[v.g]; if (g) { g.nat = { midi: v.midi, liv: v.liv, t: ora }; if (calibra && v.g === 0) calibra.push(v.liv); FURBO.volume(g, v.liv); } });
 	});
 	/* avvisi sui microfoni (staccato, non trovato, due giocatori sullo stesso): si vedono ma la canzone continua */
 	ascolta('errore-microfono', function (ev) {
@@ -844,7 +845,7 @@
 	$('micBtn').addEventListener('click', function () { attivaMicrofoni().catch(erroreMic); });
 	$('soglia').value = Math.round(soglia * 1000);
 	$('soglia').addEventListener('input', function () { soglia = parseInt(this.value, 10) / 1000; scrivi('svSoglia', this.value); mostraTacca(); invoke('imposta_soglia', { soglia: soglia }); });
-	elencaMicrofoni();
+	controllaNuoviMicrofoni();
 	window.addEventListener('beforeunload', function () { invoke('ferma_microfoni'); });
 
 	/* ================= calibrazione: la musica suona, tu stai zitto ================= */
@@ -886,6 +887,133 @@
 		} else if (camFlusso) { camFlusso.getTracks().forEach(function (t) { t.stop(); }); camFlusso = null; v.hidden = true; }
 	}
 
+	/* ================= microfoni furbi ================= */
+	/* 1. il ritardo si misura mentre canti: per ogni ritardo possibile conto quante volte la tua voce cade
+	      sulla nota giusta; se uno funziona chiaramente meglio di quello in uso, passo a quello.
+	   2. la musica delle casse si impara da sola: nei pezzi senza note ascolto quanto arriva al microfono
+	      e sotto quel volume non lo conto come voce (come «Calibra», ma senza stare zitti 8 secondi). */
+	var FURBO = (function () {
+		var OFF = []; for (var o = -200; o <= 300; o += 20) OFF.push(o);
+		var I0 = OFF.indexOf(0);
+		function nuovo() { return { h: new Float32Array(OFF.length), n: 0, corr: 0, cambi: 0, bleed: [], voce: [], sa: 0, tUlt: 0, avvisato: 0 }; }
+		function notaA(g, bb) {
+			for (var k = Math.max(0, g.idx - 1); k <= Math.min(g.righe.length - 1, g.idx + 1); k++) {
+				var rr = g.righe[k]; if (bb < rr.da - 1 || bb > rr.a + 1) continue;
+				for (var q = 0; q < rr.note.length; q++) { var nn = rr.note[q]; if (!senzaPunti(nn) && bb >= nn.inizio && bb < nn.inizio + nn.durata) return nn; }
+			}
+			return null;
+		}
+		function vicino(g, bb) {
+			for (var k = Math.max(0, g.idx - 1); k <= Math.min(g.righe.length - 1, g.idx + 1); k++) {
+				var rr = g.righe[k]; if (bb >= rr.da - 3 && bb <= rr.a + 3) return true;
+			}
+			return false;
+		}
+		function frame(g, b, base, midi, ora) {
+			var fz = g.fz;
+			/* i conti sono in «fotogrammi da 60 al secondo», qualunque sia la velocità dello schermo */
+			var peso = fz.tF ? Math.min(6, (ora - fz.tF) / 16.7) : 1; fz.tF = ora;
+			if (!fz || OPZ.modo === 'karaoke' || !inRiproduzione || velocita !== 1) return;
+			if (midi > 0) {
+				for (var j = 0; j < OFF.length; j++) {
+					var bb = b - Math.max(0, base + OFF[j]) / msBattuta, nn = notaA(g, bb);
+					if (!nn) continue;
+					var d = mod12(Math.round(midi) - nn.tono); if (d > 6) d -= 12;
+					if (Math.abs(d) <= 1) { fz.h[j] += peso; if (j === OFF.indexOf(fz.corr) && g.nat) { fz.voce.push(g.nat.liv); if (fz.voce.length > 600) fz.voce.shift(); } }
+				}
+				fz.n += peso;
+			}
+			if (ora - fz.tUlt > 3000) { fz.tUlt = ora; decidi(g); }
+		}
+		function perc(a, p) { var v = a.slice().sort(function (x, y) { return x - y; }); return v[Math.min(v.length - 1, Math.floor(v.length * p))] || 0; }
+		function decidi(g) {
+			var fz = g.fz;
+			if (fz.n > 240) {
+				var best = 0; for (var j = 1; j < OFF.length; j++) if (fz.h[j] > fz.h[best]) best = j;
+				var cur = OFF.indexOf(fz.corr);
+				if (best !== cur && fz.h[best] > fz.h[cur] * 1.15 && fz.h[best] - fz.h[cur] > 40) { fz.corr = OFF[best]; fz.cambi++; }
+			}
+			for (var k = 0; k < OFF.length; k++) fz.h[k] *= 0.97;
+			if (fz.bleed.length >= 150) {
+				var sa = Math.min(0.06, perc(fz.bleed, 0.8) * 1.3);
+				/* mai sopra metà del volume a cui canti davvero: se qualcuno parla nelle pause non ti spegne */
+				if (fz.voce.length >= 60) sa = Math.min(sa, perc(fz.voce, 0.5) * 0.5);
+				if (sa > soglia * 1.2) {
+					fz.sa = sa;
+					if (!fz.avvisato && sa > 0.012) { fz.avvisato = 1; avvisoBreve('🔊 Il microfono sente la musica delle casse: la ignoro da solo, così non fa punti.'); }
+				} else fz.sa = 0;
+			}
+		}
+		function fine() {
+			var misurati = function (tel) {
+				return G.filter(function (g) { var t = window.SVtelefono && SVtelefono.posto(g.mic.dev); return !!t === tel && g.fz && g.fz.cambi && g.fz.n > 600; }).map(function (g) { return g.fz.corr; });
+			};
+			var med = function (a) { var v = a.slice().sort(function (x, y) { return x - y; }); return v[Math.floor(v.length / 2)]; };
+			var m = misurati(false), t = misurati(true), T = window.SV_T || function (x) { return x; }, msg = [];
+			if (m.length && Math.abs(med(m)) >= 20) {
+				var prima = ritardo; ritardo = clamp(ritardo + med(m), 0, 500); scrivi('svRitardo', ritardo);
+				$('ritardo').value = ritardo; $('ritardoV').textContent = ritardo + ' ms';
+				msg.push(T('Ritardo del microfono') + ': ' + prima + ' → ' + ritardo + ' ms');
+			}
+			if (t.length && Math.abs(med(t)) >= 20) {
+				var pt = ritTel; ritTel = clamp(ritTel + med(t), 0, 600); scrivi('svRitardoTel', ritTel);
+				msg.push(T('Ritardo in più dei telefoni') + ': ' + pt + ' → ' + ritTel + ' ms');
+			}
+			if (msg.length) avvisoBreve('🎯 ' + T('Ho misurato il ritardo mentre cantavi') + '. ' + msg.join(' · '));
+		}
+		/* ogni volume che arriva dal microfono: se in quel momento nessuno deve cantare, è la musica delle casse */
+		function volume(g, liv) {
+			var fz = g.fz;
+			if (!fz || OPZ.modo === 'karaoke' || !inRiproduzione || velocita !== 1) return;
+			var telP = window.SVtelefono ? SVtelefono.posto(g.mic.dev) : 0;
+			var bx = (tempoMs() - GAP - (ritardo + (telP ? ritTel : 0))) / msBattuta;
+			if (!G.some(function (x) { return vicino(x, bx); })) { fz.bleed.push(liv); if (fz.bleed.length > 900) fz.bleed.shift(); }
+		}
+		return { nuovo: nuovo, frame: frame, fine: fine, volume: volume };
+	})();
+
+	/* ================= microfoni assegnati da soli ================= */
+	/* se il microfono scelto per un giocatore non c'è, prendo uno libero; se ne colleghi uno nuovo,
+	   va a chi non ne ha o a chi lo divide con un altro giocatore */
+	var idVisti = null;
+	function eTelefono(dev) { return !!(window.SVtelefono && SVtelefono.posto(dev)); }
+	function assegnaDaSoli(nuovi) {
+		if (!G.length) return;
+		var T = window.SV_T || function (x) { return x; }, cambiati = [];
+		var c = function (id) { return dispositivi.some(function (d) { return d.id === id; }); };
+		var usato = function (id, tranne) { return G.some(function (x) { return x !== tranne && x.mic.dev === id; }); };
+		var liberi = function () { return dispositivi.filter(function (d) { return !eTelefono(d.id) && !usato(d.id); }); };
+		G.forEach(function (g) {
+			if (!g.mic.dev || eTelefono(g.mic.dev) || c(g.mic.dev)) return;
+			var l = (nuovi && nuovi.length ? nuovi.filter(function (d) { return !usato(d.id); }) : []).concat(liberi())[0];
+			g.mic.dev = l ? l.id : ''; g.mic.can = -1; cambiati.push([g, l ? l.nome : T('Microfono predefinito')]);
+		});
+		(nuovi || []).forEach(function (d) {
+			if (eTelefono(d.id) || usato(d.id)) return;
+			/* chi divide lo stesso microfono e canale con un giocatore prima di lui */
+			var g = G.filter(function (x, i) { return i > 0 && G.slice(0, i).some(function (y) { return y.mic.dev === x.mic.dev && (y.mic.can === x.mic.can || x.mic.can < 0 || y.mic.can < 0); }); })[0];
+			if (!g) return;
+			g.mic.dev = d.id; g.mic.can = -1; cambiati.push([g, d.nome]);
+		});
+		if (!cambiati.length) return;
+		salvaConfigMic(); disegnaRigheGiocatori();
+		avvisoBreve('🎤 ' + cambiati.map(function (x) { return nomeDi(x[0]) + ' → ' + x[1]; }).join(' · '));
+		if (micAttivi) attivaMicrofoni().catch(erroreMic);
+	}
+	function controllaNuoviMicrofoni() {
+		invoke('elenca_microfoni').then(function (l) {
+			l = l || [];
+			var ids = l.map(function (d) { return d.id; }).sort().join('|');
+			if (idVisti !== null && ids === idVisti) return;
+			var prima = idVisti === null ? null : idVisti.split('|');
+			idVisti = ids; dispositivi = l;
+			var nuovi = prima ? l.filter(function (d) { return prima.indexOf(d.id) < 0; }) : [];
+			disegnaRigheGiocatori();
+			assegnaDaSoli(nuovi);
+		}).catch(function () {});
+	}
+	setInterval(function () { if (!document.hidden) controllaNuoviMicrofoni(); }, 4000);
+
 	/* ================= riconoscimento della nota ================= */
 	var NOMI = window.SV_NOTE || ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
 	var mod12 = function (x) { return ((x % 12) + 12) % 12; };
@@ -893,6 +1021,8 @@
 		var n = g.nat;
 		if (!n || ora - n.t > 200) { g.liv *= 0.9; return -1; }
 		g.liv = Math.max(n.liv, g.liv * 0.9);
+		/* la musica delle casse che arriva al microfono, imparata da sola: sotto quel volume non è voce */
+		if (g.fz && g.fz.sa && n.liv < g.fz.sa) return -1;
 		if (n.midi !== null && n.midi !== undefined) { g.ultMidi = n.midi; g.ultT = ora; return n.midi; }
 		/* la voce c'è ma per un attimo non si capisce la nota: tengo l'ultima (come fa l'orecchio) */
 		if (g.ultT && ora - g.ultT < 180 && n.liv >= soglia) return g.ultMidi;
@@ -1227,7 +1357,7 @@
 		}
 		$('resoconto').innerHTML = html;
 		$('fine').hidden = false;
-		REG.fine(); VOCE.salva();
+		REG.fine(); VOCE.salva(); FURBO.fine();
 		prossimaDallaCoda();
 	}
 
@@ -1298,9 +1428,11 @@
 			if (i !== g.idx) { for (var j = 0; j < i; j++) giudica(g, g.righe[j]); g.idx = i; g.tratti = []; g.tAtt = null; }
 			var r = g.righe[g.idx], nota = null, rN = r;
 			var telP = window.SVtelefono ? SVtelefono.posto(g.mic.dev) : 0;
-			var bE = b - (ritardo + (telP ? ritTel : 0)) * velocita / msBattuta;
+			var baseR = ritardo + (telP ? ritTel : 0);
+			var bE = b - (baseR + (g.fz ? g.fz.corr : 0)) * velocita / msBattuta;
 			[g.righe[g.idx - 1], r].forEach(function (rr) { if (!rr) return; for (var q = 0; q < rr.note.length; q++) { var nn = rr.note[q]; if (bE >= nn.inizio && bE < nn.inizio + nn.durata) { nota = nn; rN = rr; } } });
 			var midi = analizza(g, ora), sung = null;
+			FURBO.frame(g, b, baseR, midi, ora);
 			VOCE.frame(g, nota, midi, ora);
 			if (g.el) { g.el.liv.style.width = Math.min(100, g.liv * 500) + '%'; g.el.nota.textContent = midi > 0 ? NOMI[mod12(Math.round(midi))] : ''; }
 			if (punti && inRiproduzione && midi > 0 && b >= INT.da - 1 && b <= INT.a + 1) {

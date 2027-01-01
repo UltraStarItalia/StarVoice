@@ -33,7 +33,7 @@ CAPITOLI = [
   ]),
   ("Il menu principale", [
    "- **Canta**: la tua libreria di canzoni.",
-   "- **Medley**, **A caso**, **Jukebox**, **Duetti**: modi diversi di cantare (vedi il capitolo «Modi di gioco»).",
+   "- **Medley**: ritornelli uno dopo l'altro, con il punteggio totale alla fine. Scegli tu quante canzoni (da 2 a 30), lingue, generi, anni ed edizioni, oppure solo preferiti, duetti o canzoni con il video. Se il .txt non indica il ritornello, lo trova il programma.",
    "- **Party**: sfide e tornei tra amici.",
    "- **Trofei e record**: i premi sbloccati e le classifiche.",
    "- **Impostazioni**, **Crea canzone**, **Impara a cantare**, **Come si gioca**.",
@@ -106,7 +106,7 @@ CAPITOLI = [
    "- Video piccolo, medio o grande, e la forma dell'area di gioco (tutto lo schermo, 16:9, 21:9 o 32:9, utile sugli schermi molto larghi).",
   ]),
   ("Con le casse, senza cuffie", [
-   "Con le casse il microfono sente anche la musica, che potrebbe fare punti da sola. Premi **🎚️ Calibra** e stai zitto 8 secondi mentre suona la musica: il programma impara a ignorarla.",
+   "Con le casse il microfono sente anche la musica, che potrebbe fare punti da sola. Premi **🎚️ Calibra** e stai zitto 8 secondi mentre suona la musica: il programma impara a ignorarla. Di solito però non serve: mentre canti StarVoice ascolta cosa arriva al microfono nelle parti senza note e impara da solo a ignorare la musica.",
   ]),
  ]),
  ("modi", "🎲", "Modi di gioco", [
@@ -138,7 +138,7 @@ CAPITOLI = [
  ("microfoni", "🎙️", "Microfoni", [
   ("Scegliere i microfoni", [
    "Da **Impostazioni › Microfoni** scegli quante persone cantano e, per ognuna, nome, microfono e **canale**. Con un mixer o una scheda audio a più canali, ogni microfono può essere un canale diverso dello stesso dispositivo.",
-   "Parla in ogni microfono: la sua barra deve muoversi e accanto compare la nota.",
+   "Parla in ogni microfono: la sua barra deve muoversi e accanto compare la nota. Se il microfono scelto non c'è, StarVoice ne prende uno libero; se ne colleghi uno nuovo, anche a canzone aperta, va da solo a chi non ne ha o a chi lo divide con un altro giocatore.",
   ]),
   ("Microfoni per PlayStation", [
    "I microfoni per PlayStation (blu e rosso, anche senza fili) funzionano senza installare niente: il PC li vede come **un solo microfono con due canali**, blu = canale 1, rosso = canale 2.",
@@ -156,7 +156,7 @@ CAPITOLI = [
   ]),
   ("Le regolazioni", [
    "- **Soglia del microfono**: sotto questo volume i suoni vengono ignorati. Stando zitti, la barra del volume deve restare sotto la tacca bianca.",
-   "- **Ritardo del microfono**: compensa il tempo tra la tua voce e quando il programma la sente. Si misura con i bip; con microfoni senza fili o mixer prova tra 150 e 250 millisecondi.",
+   "- **Ritardo del microfono**: compensa il tempo tra la tua voce e quando il programma la sente. Si misura con i bip; con microfoni senza fili o mixer prova tra 150 e 250 millisecondi. In più StarVoice lo misura da solo mentre canti: se trova un ritardo migliore lo usa subito e a fine canzone lo salva.",
    "- **Sentirti in cuffia**: la tua voce passa nelle cuffie con un po' di eco, come al karaoke. Con le casse meglio di no, perché fischia.",
   ]),
  ]),
@@ -320,7 +320,7 @@ CAPITOLI = [
    "Controlla in **Impostazioni › Microfoni** di aver scelto il microfono giusto e che la sua barra si muova quando parli. Controlla anche che Windows permetta l'uso del microfono (Impostazioni › Privacy › Microfono). Se la barra si muove poco, rifai la misura del silenzio.",
   ]),
   ("Le note risultano sempre in ritardo", [
-   "Rifai la misura del **ritardo** (Impostazioni › Microfoni) o alzalo a mano. Con i telefoni alza il ritardo in più dei telefoni.",
+   "Di solito StarVoice lo corregge da solo dopo una decina di secondi di canto, e a fine canzone salva il ritardo giusto. Se non basta, rifai la misura del **ritardo** (Impostazioni › Microfoni) o alzalo a mano. Con i telefoni alza il ritardo in più dei telefoni.",
   ]),
   ("Il testo non è a tempo con la musica", [
    "È la canzone: usa la **sincronia** con [+] e [−] mentre canti, poi **💾 Salva nel .txt**.",

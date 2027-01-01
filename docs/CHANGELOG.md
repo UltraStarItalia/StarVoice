@@ -1,5 +1,18 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.18 — 1 gennaio 2027
+
+### Medley a scelta
+- 🎶 Scegliendo **Medley** si apre una finestra: **quante canzoni** (da 2 a 30), **lingue**, **generi**, **anni** ed **edizioni**, oppure solo **preferiti**, **duetti**, canzoni **con il video** o con il ritornello indicato nel .txt. Vedi subito quante canzoni vanno bene; poi le pesco a caso. Le scelte restano salvate per la prossima volta.
+
+### Microfoni più furbi
+- 🎯 **Ritardo misurato mentre canti**: StarVoice confronta la tua voce con le note e, se il microfono arriva in ritardo (microfoni senza fili, mixer, telefono), lo corregge da solo durante la canzone. A fine canzone salva il ritardo giusto nelle impostazioni.
+- 🔊 **Musica delle casse ignorata da sola**: nelle parti senza note il programma ascolta cosa sente il microfono e impara a non dare punti alla musica che rientra dalle casse, anche senza premere «Calibra».
+- 🎙️ **Microfoni assegnati da soli**: se il microfono scelto non è collegato, ne prende uno libero; se ne attacchi uno nuovo, anche a canzone aperta, va da solo al giocatore che non ne ha o che lo divideva con un altro.
+
+### Guida
+- Aggiornati i capitoli Modi di gioco, Microfoni e «Se qualcosa non va», in tutte le lingue.
+
 ## 0.8.17 — 1 gennaio 2027
 
 ### Crea canzone

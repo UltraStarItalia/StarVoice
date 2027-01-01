@@ -2,7 +2,7 @@
 
 Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windows, Mac e Linux**, fatto dalla community di [UltraStar Italia](https://ultrastar.altervista.org).
 
-**Versione attuale: 0.8.17** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+**Versione attuale: 0.8.18** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Cosa fa
 
@@ -11,6 +11,7 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 - Tutti i tipi di nota di UltraStar: normali, d'oro, libere e rap (più scure, senza punti). Supporto a `#START`, `#END`, `#GAP`, duetti `P1`/`P2`.
 - Se il testo parte subito, un conto alla rovescia lascia il tempo di leggere la prima riga.
 - Fino a **4 giocatori**: sfida sulla stessa canzone o duetto con voce 1 e voce 2. Ognuno ha la sua difficoltà.
+- **Microfoni furbi**: il ritardo si misura da solo mentre canti, la musica delle casse viene ignorata, i microfoni nuovi vanno da soli ai giocatori.
 - **Microfoni gestiti dal programma**: mixer e interfacce a più canali, microfoni per PlayStation e il **telefono come microfono**, senza app, inquadrando un codice QR.
 - Video della canzone dietro le note, anche **in diretta da YouTube** (riga `#VIDEOURL`) senza scaricarlo. Se manca l'mp3 la musica può arrivare dal video YouTube.
 - **Riascolta l'esibizione** (da attivare nelle opzioni): a fine canzone ti senti sopra la musica e salvi il file.
@@ -18,7 +19,7 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 - Volumi separati di musica e voce del cantante, per le canzoni con voce e base separate.
 
 **Divertirsi in compagnia**
-- **Party** con sfide a turni, squadre ed eliminazione; **Medley** di 5 ritornelli; **Jukebox** per le feste.
+- **Party** con sfide a turni, squadre ed eliminazione; **Medley** a scelta (quante canzoni, lingue, generi, anni); **Jukebox** per le feste.
 - **Coda con «chi canta»** e **telefono come telecomando**.
 - **Gioca sulla TV senza cavi**: il browser della TV (per esempio LG) apre StarVoice dalla rete di casa.
 - **Profili** per ogni persona della famiglia, con avatar, PIN facoltativo, record e progressi separati.

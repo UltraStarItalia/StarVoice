@@ -30,7 +30,7 @@ CAPITOLI = [
   ]),
   ("Le menu principal", [
    "- **Chanter** : ta bibliothèque de chansons.",
-   "- **Medley**, **Au hasard**, **Jukebox**, **Duos** : différentes façons de chanter (voir le chapitre « Modes de jeu »).",
+   "- **Medley** : des refrains à la suite, avec le score total à la fin. Tu choisis combien de chansons (de 2 à 30), les langues, les genres, les années et les éditions, ou seulement les favoris, les duos ou les chansons avec vidéo. Si le .txt n'indique pas le refrain, le programme le trouve.",
    "- **Party** : défis et tournois entre amis.",
    "- **Trophées et records** : les récompenses débloquées et les classements.",
    "- **Réglages**, **Créer une chanson**, **Apprendre à chanter**, **Comment jouer**.",
@@ -103,7 +103,7 @@ CAPITOLI = [
    "- Vidéo petite, moyenne ou grande, et forme de la zone de jeu (tout l'écran, 16:9, 21:9 ou 32:9, utile sur les écrans très larges).",
   ]),
   ("Avec des enceintes, sans casque", [
-   "Avec des enceintes, le micro entend aussi la musique, qui pourrait marquer des points toute seule. Appuie sur **🎚️ Calibrer** et tais-toi 8 secondes pendant que la musique joue : le programme apprend à l'ignorer.",
+   "Avec des enceintes, le micro entend aussi la musique, qui pourrait marquer des points toute seule. Appuie sur **🎚️ Calibrer** et tais-toi 8 secondes pendant que la musique joue : le programme apprend à l'ignorer. En général ce n'est pourtant pas nécessaire : pendant que tu chantes, StarVoice écoute ce qui arrive au micro dans les parties sans notes et apprend tout seul à ignorer la musique.",
   ]),
  ]),
  ("modi", "🎲", "Modes de jeu", [
@@ -135,7 +135,7 @@ CAPITOLI = [
  ("microfoni", "🎙️", "Micros", [
   ("Choisir les micros", [
    "Dans **Réglages › Micros**, choisis combien de personnes chantent et, pour chacune, le nom, le micro et le **canal**. Avec une table de mixage ou une carte son à plusieurs canaux, chaque micro peut être un canal différent du même appareil.",
-   "Parle dans chaque micro : sa barre doit bouger et la note s'affiche à côté.",
+   "Parle dans chaque micro : sa barre doit bouger et la note s'affiche à côté. Si le micro choisi n'est pas là, StarVoice en prend un libre ; si tu en branches un nouveau, même avec une chanson ouverte, il va tout seul à celui qui n'en a pas ou qui le partage avec un autre joueur.",
   ]),
   ("Micros PlayStation", [
    "Les micros PlayStation (bleu et rouge, sans fil aussi) fonctionnent sans rien installer : le PC les voit comme **un seul micro à deux canaux**, bleu = canal 1, rouge = canal 2.",
@@ -153,7 +153,7 @@ CAPITOLI = [
   ]),
   ("Les réglages", [
    "- **Seuil du micro** : les sons sous ce volume sont ignorés. En silence, la barre de volume doit rester sous le repère blanc.",
-   "- **Retard du micro** : compense le temps entre ta voix et le moment où le programme l'entend. Il se mesure avec les bips ; avec des micros sans fil ou une table de mixage, essaie entre 150 et 250 millisecondes.",
+   "- **Retard du micro** : compense le temps entre ta voix et le moment où le programme l'entend. Il se mesure avec les bips ; avec des micros sans fil ou une table de mixage, essaie entre 150 et 250 millisecondes. En plus, StarVoice le mesure tout seul pendant que tu chantes : s'il trouve un meilleur retard, il l'utilise tout de suite et l'enregistre à la fin de la chanson.",
    "- **T'entendre dans le casque** : ta voix passe dans le casque avec un peu d'écho, comme au karaoké. Avec des enceintes, mieux vaut pas : ça siffle.",
   ]),
  ]),
@@ -317,7 +317,7 @@ CAPITOLI = [
    "Dans **Réglages › Micros**, vérifie que tu as choisi le bon micro et que sa barre bouge quand tu parles. Vérifie aussi que Windows autorise le micro (Paramètres › Confidentialité › Microphone). Si la barre bouge peu, refais la mesure du silence.",
   ]),
   ("Les notes sont toujours en retard", [
-   "Refais la mesure du **retard** (Réglages › Micros) ou augmente-le à la main. Avec les téléphones, augmente le retard en plus des téléphones.",
+   "En général StarVoice le corrige tout seul après une dizaine de secondes de chant, et enregistre le bon retard à la fin de la chanson. Si ça ne suffit pas, refais la mesure du **retard** (Réglages › Micros) ou augmente-le à la main. Avec les téléphones, augmente le retard en plus des téléphones.",
   ]),
   ("Les paroles ne sont pas en rythme avec la musique", [
    "C'est la chanson : utilise la **synchro** avec [+] et [−] pendant que tu chantes, puis **💾 Enregistrer dans le .txt**.",

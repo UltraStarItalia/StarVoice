@@ -30,7 +30,7 @@ CAPITOLI = [
   ]),
   ("The main menu", [
    "- **Sing**: your song library.",
-   "- **Medley**, **Random**, **Jukebox**, **Duets**: different ways to sing (see the chapter «Game modes»).",
+   "- **Medley**: choruses one after another, with the total score at the end. You choose how many songs (2 to 30), languages, genres, years and editions, or only favourites, duets or songs with video. If the .txt doesn't mark the chorus, the program finds it.",
    "- **Party**: challenges and tournaments with friends.",
    "- **Trophies and records**: unlocked awards and rankings.",
    "- **Settings**, **Create song**, **Learn to sing**, **How to play**.",
@@ -103,7 +103,7 @@ CAPITOLI = [
    "- Small, medium or large video, and the shape of the play area (whole screen, 16:9, 21:9 or 32:9, useful on very wide screens).",
   ]),
   ("With speakers, no headphones", [
-   "With speakers the microphone also hears the music, which could score points by itself. Press **🎚️ Calibrate** and stay quiet for 8 seconds while the music plays: the program learns to ignore it.",
+   "With speakers the microphone also hears the music, which could score points by itself. Press **🎚️ Calibrate** and stay quiet for 8 seconds while the music plays: the program learns to ignore it. Usually you don't need it, though: while you sing, StarVoice listens to what reaches the microphone in the parts without notes and learns to ignore the music by itself.",
   ]),
  ]),
  ("modi", "🎲", "Game modes", [
@@ -135,7 +135,7 @@ CAPITOLI = [
  ("microfoni", "🎙️", "Microphones", [
   ("Choosing microphones", [
    "In **Settings › Microphones** choose how many people sing and, for each one, the name, microphone and **channel**. With a mixer or a multi-channel audio interface, each microphone can be a different channel of the same device.",
-   "Talk into each microphone: its bar should move and the note appears next to it.",
+   "Talk into each microphone: its bar should move and the note appears next to it. If the chosen microphone isn't there, StarVoice takes a free one; if you plug in a new one, even with a song open, it goes by itself to whoever has none or shares one with another player.",
   ]),
   ("PlayStation microphones", [
    "PlayStation microphones (blue and red, wireless too) work without installing anything: the PC sees them as **one microphone with two channels**, blue = channel 1, red = channel 2.",
@@ -153,7 +153,7 @@ CAPITOLI = [
   ]),
   ("Adjustments", [
    "- **Microphone threshold**: sounds below this volume are ignored. When you're quiet, the volume bar should stay below the white mark.",
-   "- **Microphone delay**: makes up for the time between your voice and when the program hears it. It's measured with beeps; with wireless mics or mixers try between 150 and 250 milliseconds.",
+   "- **Microphone delay**: makes up for the time between your voice and when the program hears it. It's measured with beeps; with wireless mics or mixers try between 150 and 250 milliseconds. StarVoice also measures it by itself while you sing: if it finds a better delay it uses it right away and saves it at the end of the song.",
    "- **Hear yourself in headphones**: your voice goes to the headphones with a bit of echo, like at karaoke. Better not with speakers, because it whistles.",
   ]),
  ]),
@@ -317,7 +317,7 @@ CAPITOLI = [
    "In **Settings › Microphones** check that you chose the right microphone and that its bar moves when you talk. Also check that Windows allows microphone access (Settings › Privacy › Microphone). If the bar barely moves, redo the silence measurement.",
   ]),
   ("The notes always come out late", [
-   "Redo the **delay** measurement (Settings › Microphones) or raise it by hand. With phones, raise the extra delay for phones.",
+   "Usually StarVoice fixes this by itself after about ten seconds of singing, and saves the right delay at the end of the song. If that's not enough, redo the **delay** measurement (Settings › Microphones) or raise it by hand. With phones, raise the extra delay for phones.",
   ]),
   ("The lyrics aren't in time with the music", [
    "It's the song: use **sync** with [+] and [−] while singing, then **💾 Save to the .txt**.",

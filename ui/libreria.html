@@ -15,7 +15,7 @@
 		<a class="pulsante menu-btn" href="index.html" title="Torna al menu principale (Esc)">🏠 Menu</a>
 		<a class="caso" id="caso" href="#" title="Una canzone a caso tra quelle filtrate">🎲 A caso</a>
 		<a class="playlist-btn" id="jukeboxBtn" href="#" title="Le canzoni filtrate partono una dopo l'altra a caso, con il testo e senza punti: musica per la festa">📻 Jukebox</a>
-		<a class="playlist-btn" id="medleyBtn" href="#" title="5 ritornelli di fila tra le canzoni filtrate, con punteggio totale">🎶 Medley</a>
+		<a class="playlist-btn" id="medleyBtn" href="#" title="Ritornelli di fila con il punteggio totale: scegli tu quanti, lingue, generi e anni">🎶 Medley</a>
 		<a class="playlist-btn" id="playlistBtn" href="#" hidden></a>
 		<button type="button" class="playlist-btn" id="gestisciCoda" title="Vedi la coda, cambia l'ordine, scegli chi canta, salva e carica le playlist">📋 Playlist</button>
 		<button id="aggiornaTesta" class="ingranaggio" title="Cerca di nuovo le canzoni nelle cartelle (anche quelle appena aggiunte)">↻ Aggiorna</button>
@@ -87,6 +87,29 @@
 	<ul class="pl-lista" id="plLista" data-no-traduci></ul>
 	<p class="vuoto" id="plVuota">Nessuna playlist salvata.</p>
 	<div class="dlg-piede"><button type="button" class="primario" id="codaChiudi">Fatto</button></div>
+</dialog>
+<dialog id="dlgMedley" class="finestra medley-finestra">
+	<h2>🎶 Il tuo medley</h2>
+	<p class="aiuto">Ritornelli di fila, con il punteggio totale alla fine. Scegli quante canzoni e quali: le pesco a caso tra quelle che vanno bene.</p>
+	<div class="md-gruppo">
+		<h3>Quante canzoni</h3>
+		<div class="md-quante">
+			<input type="range" id="mdQuante" min="2" max="30" value="5" aria-label="Quante canzoni">
+			<b id="mdQuanteV">5</b>
+		</div>
+	</div>
+	<div class="md-gruppo"><h3>Lingue</h3><div class="md-chips" id="mdLingue" data-no-traduci></div></div>
+	<div class="md-gruppo"><h3>Generi</h3><div class="md-chips" id="mdGeneri" data-no-traduci></div></div>
+	<div class="md-gruppo"><h3>Anni</h3><div class="md-chips" id="mdDecenni" data-no-traduci></div></div>
+	<div class="md-gruppo"><h3>Edizioni</h3><div class="md-chips" id="mdEdizioni" data-no-traduci></div></div>
+	<div class="md-gruppo md-altre">
+		<label><input type="checkbox" id="mdPref"> ♥ Solo i preferiti</label>
+		<label><input type="checkbox" id="mdDuo"> 👥 Solo duetti</label>
+		<label><input type="checkbox" id="mdVid"> 🎬 Solo con video</label>
+		<label><input type="checkbox" id="mdRit" title="Solo le canzoni il cui .txt indica il ritornello (#MEDLEYSTARTBEAT): i pezzi sono più giusti"> 🎯 Solo con il ritornello indicato nel .txt</label>
+	</div>
+	<p class="md-conto" id="mdConto"></p>
+	<div class="dlg-piede"><button type="button" id="mdAnnulla">Annulla</button><button type="button" class="primario" id="mdVia">🎶 Inizia il medley</button></div>
 </dialog>
 <div id="toast" class="toast" hidden></div>
 <script src="js/lingue.js"></script>

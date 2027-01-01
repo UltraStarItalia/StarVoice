@@ -30,7 +30,7 @@ CAPITOLI = [
   ]),
   ("Das Hauptmenü", [
    "- **Singen**: deine Liederbibliothek.",
-   "- **Medley**, **Zufall**, **Jukebox**, **Duette**: verschiedene Arten zu singen (siehe Kapitel «Spielmodi»).",
+   "- **Medley**: Refrains nacheinander, mit Gesamtpunktzahl am Ende. Du wählst, wie viele Lieder (2 bis 30), Sprachen, Genres, Jahre und Editionen, oder nur Favoriten, Duette oder Lieder mit Video. Steht der Refrain nicht in der .txt, findet ihn das Programm.",
    "- **Party**: Herausforderungen und Turniere mit Freunden.",
    "- **Trophäen und Rekorde**: freigeschaltete Preise und Ranglisten.",
    "- **Einstellungen**, **Lied erstellen**, **Singen lernen**, **So wird gespielt**.",
@@ -103,7 +103,7 @@ CAPITOLI = [
    "- Video klein, mittel oder groß und die Form der Spielfläche (ganzer Bildschirm, 16:9, 21:9 oder 32:9, nützlich auf sehr breiten Bildschirmen).",
   ]),
   ("Mit Lautsprechern, ohne Kopfhörer", [
-   "Mit Lautsprechern hört das Mikrofon auch die Musik, die allein Punkte machen könnte. Drücke **🎚️ Kalibrieren** und sei 8 Sekunden still, während die Musik läuft: Das Programm lernt, sie zu ignorieren.",
+   "Mit Lautsprechern hört das Mikrofon auch die Musik, die allein Punkte machen könnte. Drücke **🎚️ Kalibrieren** und sei 8 Sekunden still, während die Musik läuft: Das Programm lernt, sie zu ignorieren. Meist ist das aber nicht nötig: Während du singst, hört StarVoice in den Teilen ohne Noten, was am Mikrofon ankommt, und lernt von selbst, die Musik zu ignorieren.",
   ]),
  ]),
  ("modi", "🎲", "Spielmodi", [
@@ -135,7 +135,7 @@ CAPITOLI = [
  ("microfoni", "🎙️", "Mikrofone", [
   ("Mikrofone wählen", [
    "Unter **Einstellungen › Mikrofone** wählst du, wie viele singen, und für jeden Name, Mikrofon und **Kanal**. Mit einem Mischpult oder einem mehrkanaligen Audio-Interface kann jedes Mikrofon ein anderer Kanal desselben Geräts sein.",
-   "Sprich in jedes Mikrofon: Sein Balken muss sich bewegen und daneben erscheint der Ton.",
+   "Sprich in jedes Mikrofon: Sein Balken muss sich bewegen und daneben erscheint der Ton. Ist das gewählte Mikrofon nicht da, nimmt StarVoice ein freies; steckst du ein neues ein, auch bei geöffnetem Lied, geht es von selbst an den, der keins hat oder es mit einem anderen Spieler teilt.",
   ]),
   ("PlayStation-Mikrofone", [
    "PlayStation-Mikrofone (blau und rot, auch kabellos) funktionieren ohne Installation: Der PC sieht sie als **ein Mikrofon mit zwei Kanälen**, blau = Kanal 1, rot = Kanal 2.",
@@ -153,7 +153,7 @@ CAPITOLI = [
   ]),
   ("Die Einstellungen", [
    "- **Mikrofonschwelle**: Geräusche unter dieser Lautstärke werden ignoriert. Wenn du still bist, muss der Lautstärkebalken unter der weißen Markierung bleiben.",
-   "- **Mikrofonverzögerung**: gleicht die Zeit zwischen deiner Stimme und dem Moment aus, in dem das Programm sie hört. Sie wird mit den Pieptönen gemessen; mit Funkmikrofonen oder Mischpult probiere 150 bis 250 Millisekunden.",
+   "- **Mikrofonverzögerung**: gleicht die Zeit zwischen deiner Stimme und dem Moment aus, in dem das Programm sie hört. Sie wird mit den Pieptönen gemessen; mit Funkmikrofonen oder Mischpult probiere 150 bis 250 Millisekunden. Außerdem misst StarVoice sie beim Singen selbst: Findet es eine bessere Verzögerung, nutzt es sie sofort und speichert sie am Ende des Liedes.",
    "- **Dich im Kopfhörer hören**: Deine Stimme kommt mit etwas Hall in den Kopfhörer, wie beim Karaoke. Mit Lautsprechern besser nicht, weil es pfeift.",
   ]),
  ]),
@@ -317,7 +317,7 @@ CAPITOLI = [
    "Prüfe unter **Einstellungen › Mikrofone**, ob du das richtige Mikrofon gewählt hast und sein Balken sich beim Sprechen bewegt. Prüfe auch, ob Windows den Mikrofonzugriff erlaubt (Einstellungen › Datenschutz › Mikrofon). Bewegt sich der Balken kaum, wiederhole die Stillemessung.",
   ]),
   ("Die Noten kommen immer zu spät", [
-   "Wiederhole die Messung der **Verzögerung** (Einstellungen › Mikrofone) oder erhöhe sie von Hand. Bei Handys erhöhe die zusätzliche Verzögerung der Handys.",
+   "Meist korrigiert StarVoice das nach etwa zehn Sekunden Singen selbst und speichert am Ende des Liedes die richtige Verzögerung. Reicht das nicht, wiederhole die Messung der **Verzögerung** (Einstellungen › Mikrofone) oder erhöhe sie von Hand. Bei Handys erhöhe die zusätzliche Verzögerung der Handys.",
   ]),
   ("Der Text passt nicht zur Musik", [
    "Das liegt am Lied: Nutze beim Singen die **Synchronisierung** mit [+] und [−], dann **💾 In der .txt speichern**.",

@@ -30,7 +30,7 @@ CAPITOLI = [
   ]),
   ("El menú principal", [
    "- **Cantar**: tu biblioteca de canciones.",
-   "- **Medley**, **Al azar**, **Jukebox**, **Dúos**: distintas formas de cantar (ver el capítulo «Modos de juego»).",
+   "- **Medley**: estribillos uno tras otro, con la puntuación total al final. Tú eliges cuántas canciones (de 2 a 30), idiomas, géneros, años y ediciones, o solo favoritas, dúos o canciones con vídeo. Si el .txt no indica el estribillo, lo encuentra el programa.",
    "- **Party**: desafíos y torneos con amigos.",
    "- **Trofeos y récords**: los premios desbloqueados y las clasificaciones.",
    "- **Ajustes**, **Crear canción**, **Aprende a cantar**, **Cómo se juega**.",
@@ -103,7 +103,7 @@ CAPITOLI = [
    "- Vídeo pequeño, mediano o grande, y la forma de la zona de juego (toda la pantalla, 16:9, 21:9 o 32:9, útil en pantallas muy anchas).",
   ]),
   ("Con altavoces, sin auriculares", [
-   "Con altavoces el micrófono también oye la música, que podría sumar puntos sola. Pulsa **🎚️ Calibrar** y quédate callado 8 segundos mientras suena la música: el programa aprende a ignorarla.",
+   "Con altavoces el micrófono también oye la música, que podría sumar puntos sola. Pulsa **🎚️ Calibrar** y quédate callado 8 segundos mientras suena la música: el programa aprende a ignorarla. Aunque normalmente no hace falta: mientras cantas, StarVoice escucha lo que llega al micrófono en las partes sin notas y aprende solo a ignorar la música.",
   ]),
  ]),
  ("modi", "🎲", "Modos de juego", [
@@ -135,7 +135,7 @@ CAPITOLI = [
  ("microfoni", "🎙️", "Micrófonos", [
   ("Elegir los micrófonos", [
    "En **Ajustes › Micrófonos** eliges cuántas personas cantan y, para cada una, nombre, micrófono y **canal**. Con una mesa de mezclas o una interfaz de audio de varios canales, cada micrófono puede ser un canal distinto del mismo dispositivo.",
-   "Habla por cada micrófono: su barra debe moverse y al lado aparece la nota.",
+   "Habla por cada micrófono: su barra debe moverse y al lado aparece la nota. Si el micrófono elegido no está, StarVoice coge uno libre; si conectas uno nuevo, incluso con una canción abierta, va solo a quien no tiene o a quien lo comparte con otro jugador.",
   ]),
   ("Micrófonos de PlayStation", [
    "Los micrófonos de PlayStation (azul y rojo, también inalámbricos) funcionan sin instalar nada: el PC los ve como **un solo micrófono con dos canales**, azul = canal 1, rojo = canal 2.",
@@ -153,7 +153,7 @@ CAPITOLI = [
   ]),
   ("Los ajustes", [
    "- **Umbral del micrófono**: por debajo de este volumen los sonidos se ignoran. En silencio, la barra de volumen debe quedar por debajo de la marca blanca.",
-   "- **Retardo del micrófono**: compensa el tiempo entre tu voz y el momento en que el programa la oye. Se mide con los pitidos; con micrófonos inalámbricos o mesa de mezclas prueba entre 150 y 250 milisegundos.",
+   "- **Retardo del micrófono**: compensa el tiempo entre tu voz y el momento en que el programa la oye. Se mide con los pitidos; con micrófonos inalámbricos o mesa de mezclas prueba entre 150 y 250 milisegundos. Además StarVoice lo mide solo mientras cantas: si encuentra un retardo mejor lo usa enseguida y lo guarda al final de la canción.",
    "- **Oírte en los auriculares**: tu voz pasa a los auriculares con un poco de eco, como en el karaoke. Con altavoces mejor no, porque se acopla.",
   ]),
  ]),
@@ -317,7 +317,7 @@ CAPITOLI = [
    "En **Ajustes › Micrófonos** comprueba que has elegido el micrófono correcto y que su barra se mueve cuando hablas. Comprueba también que Windows permite el micrófono (Configuración › Privacidad › Micrófono). Si la barra se mueve poco, repite la medida del silencio.",
   ]),
   ("Las notas salen siempre con retraso", [
-   "Repite la medida del **retardo** (Ajustes › Micrófonos) o súbelo a mano. Con teléfonos, sube el retraso extra de los teléfonos.",
+   "Normalmente StarVoice lo corrige solo tras unos diez segundos de canto, y guarda el retardo correcto al final de la canción. Si no basta, repite la medida del **retardo** (Ajustes › Micrófonos) o súbelo a mano. Con teléfonos, sube el retraso extra de los teléfonos.",
   ]),
   ("La letra no va a tiempo con la música", [
    "Es la canción: usa la **sincronía** con [+] y [−] mientras cantas, luego **💾 Guardar en el .txt**.",

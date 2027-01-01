@@ -406,13 +406,77 @@
 	$('griglia').addEventListener('mouseleave', fermaAnteprima);
 	window.addEventListener('blur', fermaAnteprima);
 
-	/* ---------- medley: 5 ritornelli di fila ---------- */
+	/* ---------- medley: scegli tu quante canzoni, lingue, generi, anni ed edizioni ---------- */
+	var MD = json('svMedleyOpz', { quante: 5, lingue: [], generi: [], decenni: [], edizioni: [], pref: false, duo: false, vid: false, rit: false });
+	function mdChiave(tipo, c) {
+		if (tipo === 'lingue') return codiceLingua(c);
+		if (tipo === 'generi') return (c.genere || '').trim().toLowerCase();
+		if (tipo === 'decenni') return decennio(c);
+		return (c.edizione || '').trim().toLowerCase();
+	}
+	function mdCandidate(tranne) {
+		var pref = MD.pref ? preferiti() : null;
+		return canzoni.filter(function (c) {
+			if (!c.audio) return false;
+			if (pref && pref.indexOf(c.percorso) < 0) return false;
+			if (MD.duo && !c.duetto) return false;
+			if (MD.vid && !c.video && !c.videoOnline) return false;
+			if (MD.rit && !c.medley) return false;
+			return ['lingue', 'generi', 'decenni', 'edizioni'].every(function (t) { return t === tranne || !MD[t].length || MD[t].indexOf(mdChiave(t, c)) >= 0; });
+		});
+	}
+	function mdChips(tipo, id, max) {
+		/* i conti tengono conto delle altre scelte, così si vede subito quante ne restano */
+		var conta = {}, nomi = {};
+		mdCandidate(tipo).forEach(function (c) { var k = mdChiave(tipo, c); if (!k) return; conta[k] = (conta[k] || 0) + 1; if (!nomi[k]) nomi[k] = tipo === 'generi' ? (c.genere || '').trim() : tipo === 'edizioni' ? (c.edizione || '').trim() : k; });
+		var chiavi = Object.keys(conta);
+		if (tipo === 'decenni') chiavi.sort(function (a, b) { return a - b; });
+		else if (tipo === 'lingue') chiavi.sort(function (a, b) { var ia = LINGUE.findIndex(function (L) { return L[0] === a; }), ib = LINGUE.findIndex(function (L) { return L[0] === b; }); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+		else chiavi.sort(function (a, b) { return conta[b] - conta[a]; });
+		MD[tipo].forEach(function (k) { if (chiavi.indexOf(k) < 0) { chiavi.push(k); conta[k] = 0; nomi[k] = nomi[k] || k; } });
+		if (max) chiavi = chiavi.filter(function (k, i) { return i < max || MD[tipo].indexOf(k) >= 0; });
+		var etich = function (k) {
+			if (tipo === 'lingue') { var L = LINGUE.filter(function (x) { return x[0] === k; })[0]; return L ? BAND[k] + L[1] : BAND.mondo + SV_T('Altre'); }
+			if (tipo === 'decenni') return nomeDecennio(k);
+			return String(nomi[k]).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+		};
+		var h = '<button type="button" class="md-chip' + (!MD[tipo].length ? ' attivo' : '') + '" data-md="' + tipo + '" data-k="">' + SV_T(tipo === 'lingue' ? 'Tutte le lingue' : tipo === 'generi' ? 'Tutti i generi' : tipo === 'decenni' ? 'Tutti gli anni' : 'Tutte le edizioni') + '</button>';
+		chiavi.forEach(function (k) { h += '<button type="button" class="md-chip' + (MD[tipo].indexOf(k) >= 0 ? ' attivo' : '') + '" data-md="' + tipo + '" data-k="' + String(k).replace(/"/g, '&quot;') + '">' + etich(k) + ' <small>' + conta[k] + '</small></button>'; });
+		$(id).innerHTML = h;
+		$(id).closest('.md-gruppo').hidden = chiavi.length < 2 && !MD[tipo].length;
+	}
+	function mdDisegna() {
+		mdChips('lingue', 'mdLingue'); mdChips('generi', 'mdGeneri', 16); mdChips('decenni', 'mdDecenni'); mdChips('edizioni', 'mdEdizioni', 12);
+		$('mdQuante').value = MD.quante; $('mdQuanteV').textContent = MD.quante;
+		$('mdPref').checked = MD.pref; $('mdDuo').checked = MD.duo; $('mdVid').checked = MD.vid; $('mdRit').checked = MD.rit;
+		var n = mdCandidate().length;
+		$('mdConto').textContent = n < 2 ? SV_T('Con queste scelte ci sono meno di 2 canzoni: togline qualcuna.') :
+			n < MD.quante ? SV_T('Ne trovo solo') + ' ' + n + ': ' + SV_T('il medley avrà') + ' ' + n + ' ' + SV_T('canzoni.') :
+			n + ' ' + SV_T('canzoni vanno bene: ne pesco') + ' ' + MD.quante + ' ' + SV_T('a caso.');
+		$('mdConto').classList.toggle('poche', n < MD.quante);
+		$('mdVia').disabled = n < 2;
+		scrivi('svMedleyOpz', JSON.stringify(MD));
+	}
+	$('dlgMedley').addEventListener('click', function (e) {
+		var b = e.target.closest('.md-chip'); if (!b) return;
+		var t = b.dataset.md, k = b.dataset.k;
+		if (!k) MD[t] = [];
+		else { var i = MD[t].indexOf(k); if (i >= 0) MD[t].splice(i, 1); else MD[t].push(k); }
+		mdDisegna();
+	});
+	$('mdQuante').oninput = function () { MD.quante = parseInt(this.value, 10) || 5; mdDisegna(); };
+	[['mdPref', 'pref'], ['mdDuo', 'duo'], ['mdVid', 'vid'], ['mdRit', 'rit']].forEach(function (x) { $(x[0]).onchange = function () { MD[x[1]] = this.checked; mdDisegna(); }; });
+	$('mdAnnulla').onclick = function () { $('dlgMedley').close(); };
 	$('medleyBtn').onclick = function (e) {
 		e.preventDefault();
-		var l = filtrate().filter(function (c) { return c.audio; });
-		if (l.length < 2) { avviso('Servono almeno 2 canzoni per un medley.'); return; }
+		if (canzoni.filter(function (c) { return c.audio; }).length < 2) { avviso('Servono almeno 2 canzoni per un medley.'); return; }
+		mdDisegna(); $('dlgMedley').showModal();
+	};
+	$('mdVia').onclick = function () {
+		var l = mdCandidate();
+		if (l.length < 2) return;
 		for (var i = l.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[k]; l[k] = t; }
-		var scelte = l.slice(0, 5).map(function (c) { return { p: c.percorso, n: c.artista + ' - ' + c.titolo }; });
+		var scelte = l.slice(0, MD.quante).map(function (c) { return { p: c.percorso, n: c.artista + ' - ' + c.titolo }; });
 		scrivi('svCoda', JSON.stringify(scelte));
 		try { sessionStorage.removeItem('svMedleyGiro'); } catch (er) {}
 		location.href = 'canto.html?p=' + encodeURIComponent(scelte[0].p) + '&coda=1&medley=1';
