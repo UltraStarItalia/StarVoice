@@ -235,7 +235,7 @@ CAPITOLI = [
    "Si sales de la página, la canción en curso se detiene pero las demás siguen en la cola: al volver pulsa **▶ Reanudar la cola**. **Cancelar** detiene solo la que está en curso. También vale si cierras StarVoice o apagas el PC: la cola queda guardada y la canción interrumpida sigue desde donde se quedó (los pasos ya hechos no se repiten).",
   ]),
   ("Dúos y opciones", [
-   "Para un dúo escribe **[P1]** (o **[P1: Nombre]**) antes de las líneas del primer cantante, **[P2]** para el segundo y **[Tutti]** para las líneas cantadas a la vez.",
+   "Para un dúo escribe **[P1]** (o **[P1: Nombre]**) antes de las líneas del primer cantante, **[P2]** para el segundo y **[Tutti]** para las líneas cantadas a la vez. El texto **entre paréntesis** se convierte en notas libres (se ven pero no dan puntos) solo cuando el motor está seguro de que lo cantan los coros: Whisper no lo ha oído, la afinación es confusa y el volumen es bajo. En la duda queda normal; en el editor puedes cambiarlo a mano.",
    "- **Separación de la voz**: normal, o mejor pero más lenta.",
    "- **Precisión**: rápida, recomendada o máxima (mucho más lenta).",
    "- Puedes añadir un vídeo de YouTube y una portada, y elegir dónde guardar la canción. Con **🔍 Buscar en internet** ves las portadas encontradas y eliges la que te guste.",

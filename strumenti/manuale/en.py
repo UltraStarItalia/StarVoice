@@ -235,7 +235,7 @@ CAPITOLI = [
    "If you leave the page, the current song stops but the others stay in the queue: when you come back press **▶ Resume the queue**. **Cancel** stops only the current one. This also works if you close StarVoice or turn off the PC: the queue stays saved and the interrupted song starts again where it left off (finished steps aren't redone).",
   ]),
   ("Duets and options", [
-   "For a duet write **[P1]** (or **[P1: Name]**) before the first singer's lines, **[P2]** for the second and **[Tutti]** for lines sung together.",
+   "For a duet write **[P1]** (or **[P1: Name]**) before the first singer's lines, **[P2]** for the second and **[Tutti]** for lines sung together. Text **in round brackets** becomes freestyle notes (visible but worth no points) only when the engine is sure the backing vocals sing it: Whisper didn't hear it, the pitch is muddled and the volume is low. When in doubt it stays normal; you can change it by hand in the editor.",
    "- **Voice separation**: normal, or better but slower.",
    "- **Precision**: fast, recommended or maximum (much slower).",
    "- You can add a YouTube video and a cover, and choose where to save the song. With **🔍 Search online** you see the covers found on the internet and pick the one you like.",

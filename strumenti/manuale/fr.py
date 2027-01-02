@@ -235,7 +235,7 @@ CAPITOLI = [
    "Si tu quittes la page, la chanson en cours s'arrête mais les autres restent dans la file : à ton retour, appuie sur **▶ Reprendre la file**. **Annuler** n'arrête que celle en cours. Ça marche aussi si tu fermes StarVoice ou éteins le PC : la file reste enregistrée et la chanson interrompue reprend là où elle s'était arrêtée (les étapes déjà faites ne sont pas refaites).",
   ]),
   ("Duos et options", [
-   "Pour un duo, écris **[P1]** (ou **[P1: Nom]**) avant les lignes du premier chanteur, **[P2]** pour le second et **[Tutti]** pour les lignes chantées ensemble.",
+   "Pour un duo, écris **[P1]** (ou **[P1: Nom]**) avant les lignes du premier chanteur, **[P2]** pour le second et **[Tutti]** pour les lignes chantées ensemble. Le texte **entre parenthèses** devient des notes libres (visibles mais sans points) seulement quand le moteur est sûr que ce sont les chœurs : Whisper ne l'a pas entendu, la justesse est confuse et le volume est bas. Dans le doute il reste normal ; tu peux le changer à la main dans l'éditeur.",
    "- **Séparation de la voix** : normale, ou meilleure mais plus lente.",
    "- **Précision** : rapide, conseillée ou maximale (beaucoup plus lente).",
    "- Tu peux ajouter une vidéo YouTube et une pochette, et choisir où enregistrer la chanson. Avec **🔍 Chercher en ligne** tu vois les pochettes trouvées sur internet et tu choisis celle qui te plaît.",

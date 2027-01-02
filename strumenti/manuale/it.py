@@ -238,7 +238,7 @@ CAPITOLI = [
    "Se esci dalla pagina, la canzone in corso si ferma ma le altre restano in coda: quando torni premi **▶ Riprendi la coda**. **Annulla** ferma solo quella in corso. Vale anche se chiudi StarVoice o spegni il PC: la coda resta salvata e la canzone interrotta riparte da dove era arrivata (i passi già fatti non si rifanno).",
   ]),
   ("Duetti e opzioni", [
-   "Per un duetto scrivi **[P1]** (o **[P1: Nome]**) prima delle righe del primo cantante, **[P2]** per il secondo e **[Tutti]** per le righe cantate insieme.",
+   "Per un duetto scrivi **[P1]** (o **[P1: Nome]**) prima delle righe del primo cantante, **[P2]** per il secondo e **[Tutti]** per le righe cantate insieme. Il testo **tra parentesi tonde** diventa note libere (si vedono ma non danno punti) solo quando il motore è sicuro che lo canta il coro: Whisper non l'ha sentito, l'intonazione è confusa e il volume è basso. Nel dubbio resta normale; nell'editor puoi cambiarlo a mano.",
    "- **Separazione della voce**: normale, oppure migliore ma più lenta.",
    "- **Precisione**: veloce, consigliata o massima (molto più lenta).",
    "- Puoi aggiungere un video YouTube e una copertina, e scegliere dove salvare la canzone. Con **🔍 Cerca online** vedi le copertine trovate su internet e scegli quella che ti piace.",

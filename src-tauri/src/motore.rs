@@ -512,6 +512,8 @@ fn registra_tempi(v: &Value) {
         let mut t = format!("note unite {}", n["unite"].as_u64().unwrap_or(0));
         if let Some(k) = n["tonalita"].as_str() { t += &format!(", tonalità {k} ({}% delle note nella scala)", n["note_nella_scala"].as_u64().unwrap_or(0)); }
         if let Some(m) = n["motivo"].as_str() { t += &format!(", {m}"); } else { t += &format!(", note fuori tonalità corrette {}", n["corrette"].as_u64().unwrap_or(0)); }
+        let (l, k) = (n["libere"].as_u64().unwrap_or(0), n["tenute"].as_u64().unwrap_or(0));
+        if l + k > 0 { t += &format!(", testo tra parentesi: {l} note libere (coro), {k} cantate dalla voce principale"); }
         cose.push(t);
     }
     if !cose.is_empty() { crate::registro::info(&format!("Crea canzone · {}", cose.join(" · "))); }

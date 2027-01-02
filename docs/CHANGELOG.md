@@ -1,5 +1,10 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.26 — 2 gennaio 2027
+
+### Crea canzone
+- 🎶 Il testo **tra parentesi tonde** diventa **note libere** (si vedono ma non danno punti, niente note d'oro) solo quando è chiaramente il coro, es. «in doubt **(always be in)**». Per ogni pezzo tra parentesi il motore guarda tre indizi della voce principale: Whisper l'ha sentito, l'intonazione è chiara, il volume è normale. Basta un indizio e resta normale (es. «(Woa h-oh)» o «(thing that gets to me)» cantati dalla cantante): nel dubbio non cambia niente, e nell'editor si può rendere libero a mano. Una parentesi dimenticata vale solo fino a fine riga.
+
 ## 0.8.25 — 2 gennaio 2027
 
 ### Correzioni

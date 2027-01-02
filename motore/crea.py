@@ -595,6 +595,75 @@ def pulisci_note(dati):
     return esito
 
 
+def segna_libere(dati, parole_w=None, midi=None, vol=None, sicuro=None):
+    """Il testo tra parentesi tonde spesso lo canta il coro ("in doubt (always be in)"): quelle note diventano libere
+    (F, si vedono ma non danno punti). Ma a volte tra parentesi c'è la cantante stessa ("(Woa h-oh)"): allora restano
+    normali. Per ogni pezzo tra parentesi tre indizi che lo canta la voce principale:
+    - Whisper ha sentito quelle parole in quel momento (di solito sente la voce principale, non il coro);
+    - l'intonazione è chiara (una voce sola: i due modelli sono d'accordo);
+    - il volume è come quello del resto della canzone (il coro di solito è più basso).
+    Si rende libero solo se non c'è nessun indizio (Gabriele: «se non si distinguono bene, meglio non fare niente»):
+    nel dubbio il pezzo resta normale, e nell'editor si può sempre rendere libero a mano. Una parentesi aperta continua nella riga dopo solo se lì si
+    chiude; se no vale fino a fine riga (così una parentesi dimenticata non rende libera tutta la canzone)."""
+    righe = dati['righe']
+    gruppi, attuale, dentro = [], None, False
+    for ir, r in enumerate(righe):
+        for x in r['note']:
+            t = x['testo']
+            if '(' in t and not dentro:
+                dentro, attuale = True, []
+                gruppi.append(attuale)
+            if dentro:
+                attuale.append(x)
+            if ')' in t and t.rfind(')') > t.rfind('('):
+                dentro = False
+        if dentro:
+            dopo = ''.join(x['testo'] for x in righe[ir + 1]['note']) if ir + 1 < len(righe) else ''
+            if ')' not in dopo or (0 <= dopo.find('(') < dopo.find(')')):
+                dentro = False
+    fps = 100.0
+    vol_tipico = None
+    if vol is not None and midi is not None:
+        n = min(len(vol), len(midi))
+        cantato = vol[:n][midi[:n] > 0]
+        vol_tipico = float(np.median(cantato)) if len(cantato) > 50 else None
+
+    def frame(t, lung):
+        return int(max(0, min(lung - 1, t * fps)))
+
+    libere = principali = 0
+    for g in gruppi:
+        s0, e1 = min(x.get('s', 0) for x in g), max(x.get('e', 0) for x in g)
+        voti = 0
+        # 1) Whisper ha sentito quelle parole lì?
+        if parole_w:
+            mie = [normalizza(w) for w in re.findall(r"[^\s()~]+", ' '.join(x['testo'] for x in g)) if normalizza(w)]
+            sentite = [normalizza(w['w']) for w in parole_w if w['e'] > s0 - 0.6 and w['s'] < e1 + 0.6]
+            if mie and sentite:
+                trovate = sum(1 for m in mie if any(difflib.SequenceMatcher(None, m, q).ratio() >= 0.6 for q in sentite))
+                if trovate / len(mie) >= 0.5:
+                    voti += 1
+        # 2) intonazione chiara e 3) volume normale
+        if midi is not None and e1 > s0:
+            a, b = frame(s0, len(midi)), frame(e1, len(midi)) + 1
+            seg = midi[a:b]
+            if len(seg):
+                chiara = (seg > 0) & (sicuro[a:b] if sicuro is not None and len(sicuro) >= b else (seg > 0))
+                if float(np.mean(chiara)) >= 0.6:
+                    voti += 1
+            if vol_tipico and vol is not None:
+                v = vol[a:min(b, len(vol))]
+                if len(v) and float(np.median(v)) >= 0.5 * vol_tipico:
+                    voti += 1
+        if voti >= 1:
+            principali += len(g)
+            continue
+        for x in g:
+            x['libera'] = True
+        libere += len(g)
+    return {'libere': libere, 'tenute': principali}
+
+
 def scegli_oro(dati):
     """Note d'oro come nei .txt fatti a mano: poche, sulle note tenute davvero.
     - la nota deve durare molto più delle altre della sua riga (non una sillaba qualsiasi un po' lunga);
@@ -613,7 +682,7 @@ def scegli_oro(dati):
         med = float(np.median([x['e'] - x['s'] for x in nn]))
         for j, x in enumerate(nn):
             dur = x['e'] - x['s']
-            if x['l'] < 3 or dur < 0.4 or x.get('incerta') or dur < 1.8 * med:
+            if x['l'] < 3 or dur < 0.4 or x.get('incerta') or x.get('libera') or dur < 1.8 * med:
                 continue
             fine = j == len(nn) - 1 or nn[j + 1]['s'] - x['e'] > 0.25
             punti = dur * (1.0 / (1.0 + x['dev'])) * x['voc'] * (2.0 if fine else 0.6)
@@ -692,7 +761,7 @@ def scrivi_txt(percorso, intest, dati, nomi=None):
             nn = r['note']
             testi = spazi_davanti([x['testo'] for x in nn])
             for x, testo in zip(nn, testi):
-                linee.append('%s %d %d %d %s' % ('*' if x['oro'] else ':', x['b'], x['l'], x['tono'], testo))
+                linee.append('%s %d %d %d %s' % ('F' if x.get('libera') else '*' if x['oro'] else ':', x['b'], x['l'], x['tono'], testo))
             if ir < len(lista) - 1:
                 fine = nn[-1]['b'] + nn[-1]['l']
                 dopo = lista[ir + 1]['note'][0]['b']
@@ -1135,6 +1204,7 @@ def main():
     dati = costruisci(righe, midi, vol, bpm, altezze, sicuro)
     avanza('note', 96, 'Pulisco le note')
     RESOCONTO['note'] = pulisci_note(dati)
+    RESOCONTO['note'].update(segna_libere(dati, parole_w, midi, vol, sicuro))
     rit = trova_ritornello(dati['righe'], dati['msb'], dati['gap'])
     scegli_oro(dati)
     avanza('note', 100)

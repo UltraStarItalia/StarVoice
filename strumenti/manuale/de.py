@@ -235,7 +235,7 @@ CAPITOLI = [
    "Verlässt du die Seite, stoppt das laufende Lied, aber die anderen bleiben in der Warteschlange: Wenn du zurückkommst, drücke **▶ Warteschlange fortsetzen**. **Abbrechen** stoppt nur das laufende. Das gilt auch, wenn du StarVoice schließt oder den PC ausschaltest: Die Warteschlange bleibt gespeichert und das unterbrochene Lied macht dort weiter, wo es aufgehört hat (fertige Schritte werden nicht wiederholt).",
   ]),
   ("Duette und Optionen", [
-   "Für ein Duett schreibst du **[P1]** (oder **[P1: Name]**) vor die Zeilen des ersten Sängers, **[P2]** für den zweiten und **[Tutti]** für Zeilen, die beide singen.",
+   "Für ein Duett schreibst du **[P1]** (oder **[P1: Name]**) vor die Zeilen des ersten Sängers, **[P2]** für den zweiten und **[Tutti]** für Zeilen, die beide singen. Text **in runden Klammern** wird nur dann zu freien Noten (sichtbar, aber ohne Punkte), wenn das Programm sicher ist, dass der Chor ihn singt: Whisper hat ihn nicht gehört, die Tonhöhe ist unklar und die Lautstärke niedrig. Im Zweifel bleibt er normal; im Editor kannst du ihn von Hand ändern.",
    "- **Stimmtrennung**: normal oder besser, aber langsamer.",
    "- **Genauigkeit**: schnell, empfohlen oder maximal (viel langsamer).",
    "- Du kannst ein YouTube-Video und ein Cover hinzufügen und wählen, wo das Lied gespeichert wird. Mit **🔍 Online suchen** siehst du die im Internet gefundenen Cover und wählst das, das dir gefällt.",
