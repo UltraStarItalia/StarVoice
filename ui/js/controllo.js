@@ -27,7 +27,7 @@
 		$('elenco').innerHTML = lista.slice(0, max).map(function (e) {
 			var enc = encodeURIComponent(e.percorso);
 			return '<div class="voce-controllo"><div class="vc-testa"><b>' + esc(e.titolo) + '</b><small>' + esc(e.artista) + '</small>' +
-				'<span class="vc-azioni"><a class="pulsante" href="editor.html?p=' + enc + '" title="Apri nell\'editor per correggere">✏️ Editor</a><button data-apri="' + esc(e.cartella) + '" title="Apri la cartella della canzone">📁</button><a class="pulsante" href="canto.html?p=' + enc + '" title="Prova a cantarla">🎤</a></span></div>' +
+				'<span class="vc-azioni"><a class="pulsante" href="editor.html?da=controllo&p=' + enc + '" title="Apri nell\'editor per correggere">✏️ Editor</a><button data-apri="' + esc(e.cartella) + '" title="Apri la cartella della canzone">📁</button><a class="pulsante" href="canto.html?p=' + enc + '" title="Prova a cantarla">🎤</a></span></div>' +
 				'<ul>' + e.problemi.filter(passa).sort(function (a, b) { return PESO[a.gravita] - PESO[b.gravita]; }).map(function (p) { return '<li class="g-' + p.gravita + '">' + esc(p.testo) + '</li>'; }).join('') + '</ul></div>';
 		}).join('') + (lista.length > max ? '<p class="aiuto">…e altre ' + (lista.length - max) + ' canzoni: usa la ricerca per trovarle.</p>' : '');
 		$('vuoto').hidden = lista.length > 0;

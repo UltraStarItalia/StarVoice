@@ -564,7 +564,7 @@
 			else if (c.stato === 'fatta') {
 				st = '✅ ' + T('Pronta') + (c.esito && c.esito.righe ? ' · ' + c.esito.righe + ' ' + T('righe') : '');
 				az = '<a class="pulsante piccolo" href="canto.html?p=' + encodeURIComponent(c.esito.fatto) + '" title="' + escH(T('Prova a cantarla')) + '">🎤</a>' +
-					'<a class="pulsante piccolo" href="editor.html?p=' + encodeURIComponent(c.esito.fatto) + '" title="' + escH(T('Correggi nell\'editor')) + '">✏️</a>' +
+					'<a class="pulsante piccolo" href="editor.html?da=crea&p=' + encodeURIComponent(c.esito.fatto) + '" title="' + escH(T('Correggi nell\'editor')) + '">✏️</a>' +
 					'<button class="piccolo" data-apri="' + c.id + '" title="' + escH(T('Apri la cartella')) + '">📁</button>';
 			} else {
 				st = '⚠️ ' + T('Non creata');
@@ -654,7 +654,7 @@
 		$('storiaLista').innerHTML = mostra.map(function (c) {
 			var st = (c.controllata ? '✅ ' + T('Controllata') : '⏳ ' + T('Da controllare')) + ' · ' + escH(quandoFa(c.quando)) + (c.righe ? ' · ' + c.righe + ' ' + T('righe') : '');
 			return '<li class="cc-voce ' + (c.controllata ? 'st-fatta' : 'st-dacontrollare') + '" data-txt="' + escH(c.txt) + '"><div class="cc-info"><b data-no-traduci>' + escH(c.nome) + '</b><span class="cc-stato">' + st + '</span></div><div class="cc-azioni">' +
-				'<a class="pulsante piccolo" href="editor.html?p=' + encodeURIComponent(c.txt) + '" title="' + escH(T('Correggi nell\'editor')) + '">✏️</a>' +
+				'<a class="pulsante piccolo" href="editor.html?da=crea&p=' + encodeURIComponent(c.txt) + '" title="' + escH(T('Correggi nell\'editor')) + '">✏️</a>' +
 				'<a class="pulsante piccolo" href="canto.html?p=' + encodeURIComponent(c.txt) + '" title="' + escH(T('Prova a cantarla')) + '">🎤</a>' +
 				'<button class="piccolo" data-apri-storia="' + escH(c.cartella) + '" title="' + escH(T('Apri la cartella')) + '">📁</button>' +
 				'<button class="piccolo" data-togli-storia title="' + escH(T('Togli dall\'elenco (la canzone resta sul disco)')) + '">✕</button></div></li>';
@@ -757,7 +757,7 @@
 		if (r.metodo === 'aligner') n.push(['🎯', '✓', 'sillabe a tempo']);
 		$('numeri').innerHTML = n.map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('');
 		$('prova').href = 'canto.html?p=' + encodeURIComponent(r.fatto);
-		$('correggi').href = 'editor.html?p=' + encodeURIComponent(r.fatto);
+		$('correggi').href = 'editor.html?da=crea&p=' + encodeURIComponent(r.fatto);
 		$('apri').onclick = function () { invoke('apri_cartella', { percorso: r.cartella }); };
 	}
 	$('altra').onclick = function () { pulisciModulo(); mostraSolo('modulo'); };

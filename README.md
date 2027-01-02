@@ -2,7 +2,7 @@
 
 Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windows, Mac e Linux**, fatto dalla community di [UltraStar Italia](https://ultrastar.altervista.org).
 
-**Versione attuale: 0.8.28** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+**Versione attuale: 0.8.29** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Cosa fa
 
@@ -34,7 +34,7 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 **Le tue canzoni**
 - Programma in **italiano, inglese, francese, spagnolo, tedesco ed esperanto**.
 - Libreria con copertine, ricerca (anche senza accenti), lettere A–Z, lingue con bandierine, filtri per genere, edizione e decennio, preferiti, playlist; le canzoni nuove compaiono da sole e quelle spostate si ricollegano a record e playlist.
-- **Crea canzone**: da un mp3 (o un video) a un .txt già a tempo, con voce e base separate e note d'oro: ogni sillaba messa sulla voce, note trovate con l'intelligenza artificiale (intonazione controllata da due modelli, note pulite e portate nella tonalità), duetti e canzoni in due lingue, **23 lingue** della voce (anche giapponese, coreano, cinese, russo e greco). Il testo si cerca online (consigliato) o si ricava dalla voce; anche l'anno e la copertina si trovano online con un clic. Mentre lavora puoi mettere **in coda** altre canzoni, che partono da sole una dopo l'altra; quelle finite restano nell'elenco **Canzoni create**, da riaprire nell'editor quando hai tempo. Con una scheda video NVIDIA tutti i passi usano la scheda (a video vedi per ogni passo se lavora la scheda video o il processore). Poi si sistema nell'**editor** integrato.
+- **Crea canzone**: da un mp3 (o un video) a un .txt già a tempo, con voce e base separate e note d'oro: ogni sillaba messa sulla voce, note trovate con l'intelligenza artificiale (intonazione controllata da due modelli, note pulite e portate nella tonalità), duetti e canzoni in due lingue, **23 lingue** della voce (anche giapponese, coreano, cinese, russo e greco). Il testo si cerca online (consigliato) o si ricava dalla voce; anche l'anno e la copertina si trovano online con un clic. Mentre lavora puoi mettere **in coda** altre canzoni, che partono da sole una dopo l'altra; quelle finite restano nell'elenco **Canzoni create**, da riaprire nell'editor quando hai tempo. Con una scheda video NVIDIA tutti i passi usano la scheda (a video vedi per ogni passo se lavora la scheda video o il processore). Poi si sistema nell'**editor** integrato, che alla fine riporta a Crea canzone.
 - **Controlla le canzoni**: trova e corregge gli errori dei file .txt.
 
 **Per tutti**

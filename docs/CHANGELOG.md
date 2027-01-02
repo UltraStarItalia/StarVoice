@@ -1,5 +1,10 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.29 — 2 gennaio 2027
+
+### Editor
+- ↩️ L'editor torna **da dove l'hai aperto**: se l'apri da Crea canzone, con ← o Esc torni a Crea canzone; dal Controllo canzoni torni al controllo; dalla libreria torni alla libreria.
+
 ## 0.8.28 — 2 gennaio 2027
 
 ### Lingue

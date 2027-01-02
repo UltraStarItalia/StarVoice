@@ -6,6 +6,15 @@
 	var tutti = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 	var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 	var PERCORSO = new URLSearchParams(location.search).get('p') || '';
+	/* dove tornare: da dove è stato aperto l'editor (Crea canzone, Controllo canzoni o libreria) */
+	var DA = new URLSearchParams(location.search).get('da') || '';
+	var RITORNO = { crea: 'crea.html', controllo: 'controllo.html' }[DA] || 'libreria.html';
+	(function () {
+		var e = document.getElementById('esci'); if (!e) return;
+		e.href = RITORNO;
+		if (DA === 'crea') e.title = 'Torna a Crea canzone (Esc)';
+		else if (DA === 'controllo') e.title = 'Torna al controllo delle canzoni (Esc)';
+	})();
 	function avviso(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(avviso.t); avviso.t = setTimeout(function () { el.hidden = true; }, 4500); }
 	function errore(t) { $('errore').textContent = t; $('errore').hidden = !t; }
 	var NOMI = window.SV_NOTE || ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
@@ -516,7 +525,7 @@
 			return;
 		}
 		var r = rigaCorr(), n = notaSel();
-		if (k === 'Escape') { if (!sporco || confirm('Ci sono modifiche non salvate. Uscire senza salvare?')) { sporco = false; location.href = 'libreria.html'; } return; }
+		if (k === 'Escape') { if (!sporco || confirm('Ci sono modifiche non salvate. Uscire senza salvare?')) { sporco = false; location.href = RITORNO; } return; }
 		if (k === ' ') { e.preventDefault(); $('suona').click(); }
 		else if (k === 'Home') { e.preventDefault(); $('suonaInizio').click(); }
 		else if (k === 'Enter' && e.shiftKey) { e.preventDefault(); $('acapo').click(); }
