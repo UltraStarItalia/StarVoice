@@ -34,7 +34,28 @@ T0 = time.time()
 
 
 
+TEMPI = {}          # secondi di ogni passo, per il log
+RESOCONTO = {}      # cosa hanno fatto intonazione e pulizia delle note, per il log
+_FASE = [None, 0.0]
+
+
+def _segna_tempo(fase):
+    ora = time.time()
+    if _FASE[0] is not None:
+        TEMPI[_FASE[0]] = TEMPI.get(_FASE[0], 0.0) + (ora - _FASE[1])
+    _FASE[0], _FASE[1] = fase, ora
+
+
+def manda_tempi(esito):
+    _segna_tempo(None)
+    print(json.dumps({'tempi': {k: round(v) for k, v in TEMPI.items()}, 'totale': round(time.time() - T0), 'esito': esito,
+                      'resoconto': RESOCONTO},
+                     ensure_ascii=False), flush=True)
+
+
 def avanza(fase, pct, msg=''):
+    if fase != _FASE[0]:
+        _segna_tempo(fase)
     print(json.dumps({'fase': fase, 'pct': round(float(pct), 1), 'msg': msg, 'sec': round(time.time() - T0)}, ensure_ascii=False), flush=True)
 
 
@@ -46,6 +67,7 @@ def dispositivo(fase, dove, nota=''):
 
 
 def errore(msg):
+    manda_tempi('errore')
     print(json.dumps({'errore': msg}, ensure_ascii=False), flush=True)
     sys.exit(2)
 
@@ -376,7 +398,7 @@ def taglia_code(righe, m_lisce, vol, fps=100.0):
     return tagliate
 
 
-def costruisci(righe_in, midi, vol, bpm, altezze_game=None):
+def costruisci(righe_in, midi, vol, bpm, altezze_game=None, sicuro=None):
     """righe_in: [{'chi', 'parole': [{'w', 'sillabe', 's', 'e', 'tempi' (facoltativo)}]}].
     altezze_game: {(riga, parola, sillaba): (altezza, seconda altezza, quando)} se GAME ha trovato le note."""
     prima = next(p for r in righe_in for p in r['parole'])
@@ -398,6 +420,7 @@ def costruisci(righe_in, midi, vol, bpm, altezze_game=None):
 
     righe = []
     n_parola = 0
+    ottave_game = [0]
     for ir, r in enumerate(righe_in):
         riga = []
         for ip, p in enumerate(r['parole']):
@@ -407,7 +430,18 @@ def costruisci(righe_in, midi, vol, bpm, altezze_game=None):
                 t, dev, voc = tono(a, b)
                 g = (altezze_game or {}).get((ir, ip, i))
                 if g and g[0] is not None:
-                    t = g[0]
+                    g0 = g[0]
+                    # GAME un'ottava sopra o sotto la voce, dove i due modelli dell'intonazione sono d'accordo:
+                    # vale la curva (succede nei passaggi acuti o con la voce soffiata)
+                    if t is not None and sicuro is not None:
+                        quota = float(np.mean(sicuro[frame(a):max(frame(a) + 1, frame(b))]))
+                        salto = round((g0 - t) / 12.0)
+                        if salto and quota >= 0.6 and abs(g0 - 12 * salto - t) <= 1.0:
+                            g0 -= 12 * salto
+                            ottave_game[0] += 1
+                            if g[1] is not None:
+                                g = (g0, g[1] - 12 * salto, g[2])
+                    t = g0
                     voc = max(voc, 0.8)
                 testo = p['sillabe'][i] + (' ' if i == n - 1 else '')
                 x = {'s': a, 'e': b, 't': t, 'dev': dev, 'voc': voc, 'testo': testo, 'fine_parola': i == n - 1, 'parola': n_parola}
@@ -471,8 +505,94 @@ def costruisci(righe_in, midi, vol, bpm, altezze_game=None):
 
     for x in note:
         x['oro'] = False   # le sceglie scegli_oro() dopo aver trovato il ritornello
+    RESOCONTO['ottave_game'] = ottave_game[0]
     return {'note': note, 'righe': righe, 'gap': gap, 'msb': msb}
 
+
+
+# ------------------------------------------------------------------ pulizia delle note
+MAGGIORE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88]   # profili di Krumhansl-Kessler
+MINORE = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]
+SCALA_MAGG = [0, 2, 4, 5, 7, 9, 11]
+NOMI_NOTE = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Lab', 'La', 'Sib', 'Si']
+
+
+def tonalita(note):
+    """La scala che contiene più note (pesate per durata): {'scala': insieme di 7 note, 'nome', 'dentro' (0-1),
+    'stacco' (quanto batte la seconda scala)} oppure None. Le 12 scale maggiori (che sono anche le minori naturali)
+    e le 12 minori armoniche; il nome (maggiore o la relativa minore) lo decide il profilo di Krumhansl."""
+    ist = np.zeros(12)
+    for x in note:
+        ist[(x['tono'] + 60) % 12] += max(1, x['l'])
+    if ist.sum() < 30:
+        return None
+    prove = []
+    for t in range(12):
+        prove.append((set((t + k) % 12 for k in SCALA_MAGG), t, 'maggiore'))
+        prove.append((set((t + k) % 12 for k in (0, 2, 3, 5, 7, 8, 11)), t, 'minore armonica'))
+    punti = sorted(((sum(ist[k] for k in sc) / ist.sum(), sc, t, tipo) for sc, t, tipo in prove), key=lambda x: -x[0])
+    dentro, sc, t, tipo = punti[0]
+    stacco = dentro - punti[1][0]
+    if tipo == 'maggiore':
+        rel = (t + 9) % 12
+        r_magg = np.corrcoef(ist, np.roll(MAGGIORE, t))[0, 1]
+        r_min = np.corrcoef(ist, np.roll(MINORE, rel))[0, 1]
+        nome = NOMI_NOTE[t] + ' maggiore' if r_magg >= r_min else NOMI_NOTE[rel] + ' minore'
+    else:
+        nome = NOMI_NOTE[t] + ' minore'
+    return {'scala': sc, 'nome': nome, 'dentro': float(dentro), 'stacco': float(stacco)}
+
+
+def pulisci_note(dati):
+    """1) unisce i pezzetti "~" della stessa altezza dentro una sillaba; 2) se la tonalità è chiara, porta nella
+    scala le note brevissime fuori tonalità in mezzo a note giuste (di solito un errore di mezzo tono)."""
+    note, righe = dati['note'], dati['righe']
+    unite = 0
+    for r in righe:
+        nn, tenute = r['note'], []
+        for x in nn:
+            p = tenute[-1] if tenute else None
+            if (p is not None and x['testo'].startswith('~') and x['tono'] == p['tono'] and x['parola'] == p['parola']
+                    and x['b'] - (p['b'] + p['l']) <= 1):
+                resto = x['testo'][1:]
+                p['l'] = x['b'] + x['l'] - p['b']
+                p['e'] = x['e']
+                p['testo'] = p['testo'].rstrip() + resto if resto.strip() == '' else p['testo'] + resto
+                p['fine_parola'] = x['fine_parola']
+                unite += 1
+                continue
+            tenute.append(x)
+        r['note'] = tenute
+    dati['note'] = note = [x for r in righe for x in r['note']]
+    esito = {'unite': unite, 'corrette': 0}
+    k = tonalita(note)
+    if not k:
+        return esito
+    esito['tonalita'] = k['nome']
+    esito['note_nella_scala'] = round(100 * k['dentro'])
+    # solo se la scala è chiara: quasi tutte le note dentro e nessun'altra scala vicina
+    if k['dentro'] < 0.88 or k['stacco'] < 0.03:
+        esito['motivo'] = 'tonalità poco chiara: note lasciate come sono'
+        return esito
+    scala = k['scala']
+    for rg in righe:
+        nn = rg['note']
+        for j, x in enumerate(nn):
+            if x['l'] > 2 or (x['tono'] + 60) % 12 in scala or x.get('oro'):
+                continue
+            vicine = [nn[j - 1]] if j > 0 else []
+            vicine += [nn[j + 1]] if j + 1 < len(nn) else []
+            if not vicine or any((v['tono'] + 60) % 12 not in scala for v in vicine):
+                continue   # anche le vicine sono fuori scala: è voluto (un passaggio cromatico)
+            grezza = x['t'] - 60
+            candidati = [c for c in (x['tono'] - 1, x['tono'] + 1) if (c + 60) % 12 in scala]
+            if not candidati:
+                continue
+            c = min(candidati, key=lambda c: abs(c - grezza))
+            if abs(c - grezza) <= 1.0:
+                x['tono'] = c
+                esito['corrette'] += 1
+    return esito
 
 
 def scegli_oro(dati):
@@ -957,6 +1077,22 @@ def main():
             usato_fcpe = True
         except Exception as e:
             avanza('note', 5, 'Uso il metodo semplice per l\'intonazione (' + str(e)[:100] + ')')
+    sicuro = None
+    if usato_fcpe:
+        # secondo parere sull'intonazione (RMVPE): corregge gli errori di ottava di FCPE
+        try:
+            import note as nt
+            p_rm = modelli.percorso_hf(a.cartella_ai, modelli.RMVPE)
+            if not p_rm:
+                avanza('note', 5, 'Scarico il secondo modello dell\'intonazione (una volta sola)')
+                p_rm = modelli.scarica_hf(a.cartella_ai, modelli.RMVPE, lambda t: avanza('note', 5, t))
+            avanza('note', 6, 'Controllo l\'intonazione con un secondo modello')
+            rm = nt.intonazione_rmvpe(p_rm, v16)
+            midi, sicuro, resoconto = nt.unisci_intonazione(midi, rm)
+            RESOCONTO['intonazione'] = resoconto
+        except Exception as e:
+            RESOCONTO['intonazione'] = {'usato': False, 'motivo': str(e)[:150]}
+            print('Avviso: RMVPE non usato: ' + str(e)[:200], file=sys.stderr, flush=True)
     if not usato_fcpe:
         midi, vol = yin(v16)
     if metodo != 'aligner':
@@ -996,7 +1132,9 @@ def main():
     mix22 = leggi_mono(ff, wav, 22050)
     bpm = stima_bpm(mix22)
     avanza('note', 92, 'Divido le sillabe')
-    dati = costruisci(righe, midi, vol, bpm, altezze)
+    dati = costruisci(righe, midi, vol, bpm, altezze, sicuro)
+    avanza('note', 96, 'Pulisco le note')
+    RESOCONTO['note'] = pulisci_note(dati)
     rit = trova_ritornello(dati['righe'], dati['msb'], dati['gap'])
     scegli_oro(dati)
     avanza('note', 100)
@@ -1019,6 +1157,22 @@ def main():
         esegui([ff, '-v', 'error', '-y', '-i', base_wav, '-c:a', 'libmp3lame', '-b:a', '256k', os.path.join(dest, base + ' [base].mp3')])
     avanza('scrivo', 70, 'Scrivo il .txt')
     copertina = ''
+    if re.match(r'https?://', a.copertina or ''):
+        # copertina trovata online: la scarico adesso (se non riesce, la canzone si crea lo stesso, senza copertina)
+        try:
+            import modelli
+            scaricata = modelli.scarica_url(a.copertina, os.path.join(lavoro, 'copertina-online'), nome='copertina')
+            with open(scaricata, 'rb') as f:
+                testa = f.read(12)
+            est = '.png' if testa.startswith(b'\x89PNG') else '.webp' if testa[8:12] == b'WEBP' else '.jpg'
+            if len(testa) < 12 or not (est != '.jpg' or testa.startswith(b'\xff\xd8')):
+                raise RuntimeError('non è un\'immagine')
+            a.copertina = scaricata + est
+            os.replace(scaricata, a.copertina)
+        except Exception as e:
+            print('Avviso: copertina online non scaricata: ' + str(e)[:200], file=sys.stderr, flush=True)
+            avanza('scrivo', 70, 'Copertina online non scaricata: continuo senza')
+            a.copertina = ''
     if a.copertina and os.path.isfile(a.copertina):
         copertina = base + ' [CO]' + os.path.splitext(a.copertina)[1].lower()
         shutil.copyfile(a.copertina, os.path.join(dest, copertina))
@@ -1036,6 +1190,7 @@ def main():
     duetto = scrivi_txt(txt, intest, dati, nomi)
     shutil.rmtree(lavoro, ignore_errors=True)
     note_tutte = dati['note']
+    manda_tempi('fatto')
     print(json.dumps({'fatto': txt, 'cartella': dest, 'righe': len(dati['righe']), 'note': len(note_tutte),
                       'oro': sum(1 for x in note_tutte if x['oro']), 'parole': sum(len(r['parole']) for r in righe), 'bpm': round(bpm, 2),
                       'incerte': sum(1 for x in note_tutte if x.get('incerta')), 'lingua': lingua, 'ritornello': bool(rit),

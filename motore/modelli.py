@@ -30,6 +30,9 @@ ALIGNER_VOCAB = {'repo': ALIGNER['repo'], 'rev': ALIGNER['rev'], 'file': 'vocab.
 FCPE = {'repo': 'tuneperfect/fcpe-onnx', 'rev': 'f99224c40e48c8c84fa9935ff2cc6c3e92ec6ccf',
         'file': 'fcpe.onnx', 'bytes': 47805126,
         'sha256': '09c5717de92ddd5e4efc5177104f973d205102b2b5596ba91eeb19711cb90d12'}
+# RMVPE: intonazione della voce cantata, la versione ONNX del progetto RVC (MIT). Serve a controllare FCPE:
+# dove i due non sono d'accordo di un'ottava, vince quello che segue la melodia intorno.
+RMVPE = {'repo': 'lj1995/VoiceConversionWebUI', 'rev': 'main', 'file': 'rmvpe.onnx'}
 ROFORMER = {'repo': 'audiojs/mel-roformer', 'rev': 'main', 'file': 'mel-roformer.fp16.onnx', 'bytes': 464050097}
 GAME_ZIP = {'url': 'https://github.com/openvpi/GAME/releases/download/v1.0.3/GAME-1.0.3-large-onnx.zip',
             'bytes': 361619205, 'sha256': '8a5480539fe7d995800dc0efe149b83a1cd4f4e4a36aa2a1f7665f1765dcac08',
@@ -304,7 +307,7 @@ def lingue_game(base):
 
 def stato(base):
     return {'aligner': bool(percorso_hf(base, ALIGNER)) and bool(percorso_hf(base, ALIGNER_VOCAB)),
-            'fcpe': bool(percorso_hf(base, FCPE)), 'game': game_pronto(base),
+            'fcpe': bool(percorso_hf(base, FCPE)), 'rmvpe': bool(percorso_hf(base, RMVPE)), 'game': game_pronto(base),
             'roformer': bool(percorso_hf(base, ROFORMER))}
 
 
@@ -420,6 +423,10 @@ def main():
             scarica_whisper(a.cartella, a.whisper, scrivi)
         scrivi('Modello delle parole pronto')
     scarica_hf(a.cartella, FCPE, scrivi)
+    try:  # il secondo modello dell'intonazione è un aiuto: se non si scarica, si va avanti con FCPE
+        scarica_hf(a.cartella, RMVPE, scrivi)
+    except Exception as e:
+        print('Avviso: RMVPE non scaricato: ' + str(e)[:200], file=sys.stderr, flush=True)
     scrivi('Modello dell\'intonazione pronto')
     scarica_game(a.cartella, scrivi)
     scrivi('Modello delle note pronto')

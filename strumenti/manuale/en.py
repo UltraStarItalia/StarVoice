@@ -212,7 +212,7 @@ CAPITOLI = [
  ]),
  ("crea", "✨", "Create song", [
   ("What it does", [
-   "Start from an audio or video file (mp3, m4a, ogg, flac, wav, mp4, mkv, webm) and StarVoice creates the UltraStar song by itself: it separates the voice from the music, recognizes words and notes, times the syllables, adds golden notes and writes the .txt. Then you polish it in the editor.",
+   "Start from an audio or video file (mp3, m4a, ogg, flac, wav, mp4, mkv, webm) and StarVoice creates the UltraStar song by itself: it separates the voice from the music, recognizes words and notes, times the syllables, adds golden notes and writes the .txt. Two models measure the pitch and check each other, and at the end the notes are cleaned up: fragments joined and very short off-key notes corrected. Then you polish it in the editor.",
   ]),
   ("The engine (first time only)", [
    "To listen to and understand the song, StarVoice uses free artificial intelligence programs (Demucs, Whisper and others). The first time it downloads them into its own folder, without touching the rest of the computer:",
@@ -223,7 +223,7 @@ CAPITOLI = [
    "Remove the engine with **🗑️ Uninstall the engine**: the songs you created stay.",
   ]),
   ("Creating a song", [
-   "- Drag the file into the box (or click it to choose) and enter artist, title and year.",
+   "- Drag the file into the box (or click it to choose) and enter artist, title and year. With **🔍** next to the year I look it up online.",
    "- Choose the language (or let it detect it) and, if needed, a second language.",
    "- **The lyrics** are the most important part: press **🔎 Search lyrics online** or paste them yourself. It's the **recommended choice**: the words will be right and lines will break where you break them. The **👂 lyrics heard in the voice** work, but are less accurate. **🔍 Compare the two lyrics** shows where they differ.",
    "- Lines in square brackets, like [Chorus], are skipped.",
@@ -238,7 +238,7 @@ CAPITOLI = [
    "For a duet write **[P1]** (or **[P1: Name]**) before the first singer's lines, **[P2]** for the second and **[Tutti]** for lines sung together.",
    "- **Voice separation**: normal, or better but slower.",
    "- **Precision**: fast, recommended or maximum (much slower).",
-   "- You can add a YouTube video and a cover, and choose where to save the song.",
+   "- You can add a YouTube video and a cover, and choose where to save the song. With **🔍 Search online** you see the covers found on the internet and pick the one you like.",
   ]),
   ("Redoing a song you already have", [
    "With **📚 Start from a song you already have** StarVoice takes the audio and lyrics of a library song and redoes the timing and notes. The new version goes into a separate folder: the original stays as it is.",

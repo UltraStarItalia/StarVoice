@@ -212,7 +212,7 @@ CAPITOLI = [
  ]),
  ("crea", "✨", "Créer une chanson", [
   ("Ce que ça fait", [
-   "Pars d'un fichier audio ou vidéo (mp3, m4a, ogg, flac, wav, mp4, mkv, webm) et StarVoice crée tout seul la chanson UltraStar : il sépare la voix de la musique, reconnaît les mots et les notes, cale les syllabes, ajoute des notes en or et écrit le .txt. Ensuite tu la peaufines dans l'éditeur.",
+   "Pars d'un fichier audio ou vidéo (mp3, m4a, ogg, flac, wav, mp4, mkv, webm) et StarVoice crée tout seul la chanson UltraStar : il sépare la voix de la musique, reconnaît les mots et les notes, cale les syllabes, ajoute des notes en or et écrit le .txt. Deux modèles mesurent la justesse et se contrôlent l'un l'autre, et à la fin les notes sont nettoyées : petits morceaux réunis et notes très courtes hors tonalité corrigées. Ensuite tu la peaufines dans l'éditeur.",
   ]),
   ("Le moteur (seulement la première fois)", [
    "Pour écouter et comprendre la chanson, StarVoice utilise des programmes d'intelligence artificielle gratuits (Demucs, Whisper et d'autres). La première fois, il les télécharge dans son propre dossier, sans toucher au reste de l'ordinateur :",
@@ -223,7 +223,7 @@ CAPITOLI = [
    "Le moteur s'enlève avec **🗑️ Désinstaller le moteur** : les chansons créées restent.",
   ]),
   ("Créer une chanson", [
-   "- Glisse le fichier dans le cadre (ou clique pour le choisir) et écris l'artiste, le titre et l'année.",
+   "- Glisse le fichier dans le cadre (ou clique pour le choisir) et écris l'artiste, le titre et l'année. Avec **🔍** à côté de l'année, je la cherche en ligne.",
    "- Choisis la langue (ou laisse-le la reconnaître) et, si besoin, une deuxième langue.",
    "- **Les paroles** sont la partie la plus importante : appuie sur **🔎 Chercher les paroles en ligne** ou colle-les toi-même. C'est le **choix conseillé** : les mots seront justes et les lignes iront à la ligne là où tu l'as fait. Les **👂 paroles entendues dans la voix** fonctionnent, mais sont moins précises. **🔍 Comparer les deux paroles** montre où elles diffèrent.",
    "- Les lignes entre crochets, comme [Refrain], sont ignorées.",
@@ -238,7 +238,7 @@ CAPITOLI = [
    "Pour un duo, écris **[P1]** (ou **[P1: Nom]**) avant les lignes du premier chanteur, **[P2]** pour le second et **[Tutti]** pour les lignes chantées ensemble.",
    "- **Séparation de la voix** : normale, ou meilleure mais plus lente.",
    "- **Précision** : rapide, conseillée ou maximale (beaucoup plus lente).",
-   "- Tu peux ajouter une vidéo YouTube et une pochette, et choisir où enregistrer la chanson.",
+   "- Tu peux ajouter une vidéo YouTube et une pochette, et choisir où enregistrer la chanson. Avec **🔍 Chercher en ligne** tu vois les pochettes trouvées sur internet et tu choisis celle qui te plaît.",
   ]),
   ("Refaire une chanson que tu as déjà", [
    "Avec **📚 Partir d'une chanson que tu as déjà**, StarVoice prend l'audio et les paroles d'une chanson de la bibliothèque et refait le calage et les notes. La nouvelle version va dans un dossier à part : l'original ne change pas.",

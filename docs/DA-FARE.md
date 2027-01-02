@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.21** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.25** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Aggiornamento automatico: chiave delle firme nei Secrets di GitHub e chiave pubblica nel programma (dalla 0.8.0).
@@ -16,7 +16,33 @@ Versione attuale: **0.8.21** — novità in `docs/CHANGELOG.md`, formato dei fil
 - [x] Licenza del programma: GPL-3.0.
 
 ## Idee per dopo
+- **Motore di Crea canzone, prossime migliorie** (analisi del 2/1/2027; decidere guardando i tempi dei passi nel log):
+  - **Righe da controllare**: alla fine il motore dà un voto di sicurezza a ogni riga e l'editor segna in giallo quelle da guardare.
+  - **Whisper a blocchi** (BatchedInferencePipeline di faster-whisper): 2-4 volte più veloce sulla scheda video, stesso risultato.
+  - **RoFormer con meno sovrapposizione** (un quarto invece di metà): separazione circa 1,5 volte più veloce; confrontare a orecchio su 3-4 canzoni.
+  - **Aligner in mezza precisione** (fp16) sulla scheda video: circa 2 volte più veloce; controllare le sillabe.
+  - **Separazione migliore**: modelli RoFormer più recenti e RoFormer predefinito con la scheda video (controllare le licenze).
+  - **Voce principale separata dai cori**: note giuste nei ritornelli con i cori.
+  - **Whisper large-v3 al posto di turbo** quando non c'è il testo incollato.
+  - **Coda sovrapposta**: la canzone dopo separa la voce mentre quella prima fa le note.
+  - **Modelli caricati una volta** per tutta la coda (motore sempre acceso durante la coda).
+- **Impara a cantare più preciso**: nel riconoscimento in diretta (intonazione.rs) un controllo degli errori d'ottava sulle ultime letture (come fa RMVPE nel motore, ma leggero); RMVPE/FCPE veri non vanno bene in diretta (troppo pesanti e servono il motore installato).
 - **Versione online** (decisa l'1/1/2027, da fare quando StarVoice è stabile): al posto del prototipo «Canta» del forum (`forum/ext/ultrastar/canta/`, visibile solo a ultrastar e albi.archimede), una pagina web che usa **il codice di StarVoice** per la schermata di canto (gira già nel browser con «Gioca sulla TV»). Dal forum arrivano solo l'elenco delle canzoni e i video YouTube; aperta prima ai tester, poi agli iscritti. Canta resta com'è fino ad allora.
+
+## Da provare nella 0.8.25 (Gabriele)
+- [ ] Crea canzone parte di nuovo: compare «Preparo la scheda video per tutti i passi» e poi la canzone si crea. Nel log: «Motore sistemato: onnxruntime-gpu…».
+
+## Da provare nella 0.8.24 (Gabriele)
+- [ ] Crea una canzone: la prima volta compare «Scarico il secondo modello dell'intonazione» (una volta sola).
+- [ ] Nel log ci sono due righe nuove: «Crea canzone · tempi: …» (quanto dura ogni passo) e «Crea canzone · intonazione con FCPE + RMVPE … · tonalità …».
+- [ ] Rifai una canzone già creata con la versione prima (Crea › Rifai) e confronta: meno note un'ottava sopra/sotto? meno note spezzettate?
+
+## Da provare nella 0.8.23 (Gabriele)
+- [ ] Crea canzone: «🔍 Cerca online» accanto alla copertina mostra le copertine; cliccane una, crea la canzone: nella cartella c'è «Artista - Titolo [CO].jpg» e in libreria si vede.
+- [ ] Con più canzoni in coda, in alto il conto è giusto (es. la quarta di quattro: «4 / 4») e cresce se ne aggiungi altre mentre lavora.
+
+## Da provare nella 0.8.22 (Gabriele)
+- [ ] Crea canzone: scrivi artista e titolo, premi 🔍 accanto ad Anno. Prova con 3-4 canzoni (italiane, straniere, vecchie): l'anno è quello dell'uscita originale?
 
 ## Da provare nella 0.8.21 (Gabriele)
 - [ ] Crea canzone: la prima volta compare «Preparo la scheda video per tutti i passi» (scarica circa 200 MB, una volta sola).

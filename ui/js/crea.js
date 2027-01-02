@@ -284,6 +284,116 @@
 			.catch(function () { $('esitoTesto').textContent = 'Ricerca non riuscita (manca internet?). Puoi incollarlo tu.'; })
 			.then(function () { clearTimeout(t); b.disabled = false; });
 	};
+	/* anno da internet: prima MusicBrainz (l'anno della prima uscita), se no iTunes; vince l'anno più vecchio */
+	function normale(s) {
+		return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+			.replace(/\([^)]*\)|\[[^\]]*\]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+	}
+	function stessoArtista(a, b) { a = normale(a); b = normale(b); return !!a && !!b && (a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0); }
+	function annoDa(d) { var m = /^(\d{4})/.exec(d || ''); var y = m ? parseInt(m[1], 10) : 0; return y >= 1900 && y <= new Date().getFullYear() ? y : 0; }
+	function piuVecchio(lista) { var y = lista.filter(Boolean); return y.length ? Math.min.apply(null, y) : 0; }
+	function scarica(url, ms) {
+		var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 10000);
+		return fetch(url, { signal: ctl ? ctl.signal : undefined, headers: { Accept: 'application/json' } })
+			.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+			.then(function (j) { clearTimeout(t); return j; }, function (e) { clearTimeout(t); throw e; });
+	}
+	function annoMusicBrainz(ar, ti) {
+		var q = 'recording:"' + ti.replace(/"/g, '') + '" AND artist:"' + ar.replace(/"/g, '') + '"';
+		return scarica('https://musicbrainz.org/ws/2/recording?fmt=json&limit=50&query=' + encodeURIComponent(q)).then(function (j) {
+			return piuVecchio((j.recordings || []).filter(function (r) {
+				var chi = (r['artist-credit'] || []).map(function (c) { return c.name || (c.artist && c.artist.name) || ''; }).join(' ');
+				return (r.score || 0) >= 80 && normale(r.title) === normale(ti) && stessoArtista(chi, ar);
+			}).map(function (r) { return annoDa(r['first-release-date']); }));
+		});
+	}
+	function annoItunes(ar, ti) {
+		return scarica('https://itunes.apple.com/search?media=music&entity=song&limit=50&term=' + encodeURIComponent(ar + ' ' + ti)).then(function (j) {
+			return piuVecchio((j.results || []).filter(function (r) {
+				return normale(r.trackName) === normale(ti) && stessoArtista(r.artistName, ar);
+			}).map(function (r) { return annoDa(r.releaseDate); }));
+		});
+	}
+	$('cercaAnno').onclick = function () {
+		var ar = $('artista').value.trim(), ti = $('titolo').value.trim(), b = this, t = window.SV_T || function (x) { return x; };
+		if (!ar || !ti) { avviso(t('Scrivi prima artista e titolo.')); return; }
+		b.disabled = true; b.textContent = '⏳';
+		var fonte = 'MusicBrainz';
+		annoMusicBrainz(ar, ti).catch(function () { return 0; }).then(function (y) {
+			if (y) return y;
+			fonte = 'iTunes';
+			return annoItunes(ar, ti).catch(function () { return -1; });
+		}).then(function (y) {
+			if (y > 0) { $('anno').value = String(y); avviso('✓ ' + t('Anno trovato') + ': ' + y + ' (' + fonte + '). ' + t('Controlla che sia giusto.')); }
+			else if (y === 0) avviso(t('Non ho trovato l\'anno: scrivilo tu.'));
+			else avviso(t('Ricerca non riuscita (manca internet?). Puoi scriverlo tu.'));
+		}).then(function () { b.disabled = false; b.textContent = '🔍'; });
+	};
+	/* copertina da internet: iTunes (grande, 1000×1000) e Cover Art Archive (MusicBrainz); si sceglie guardandole.
+	   Si scarica solo quando la canzone viene creata (la scarica il motore) */
+	function copertineItunes(ar, ti) {
+		return scarica('https://itunes.apple.com/search?media=music&entity=song&limit=50&term=' + encodeURIComponent(ar + ' ' + ti)).then(function (j) {
+			return (j.results || []).filter(function (r) {
+				return r.artworkUrl100 && normale(r.trackName) === normale(ti) && stessoArtista(r.artistName, ar);
+			}).map(function (r) {
+				return { mini: r.artworkUrl100.replace(/\/\d+x\d+bb\./, '/300x300bb.'), url: r.artworkUrl100.replace(/\/\d+x\d+bb\./, '/1000x1000bb.'),
+					nome: r.collectionName || r.trackName, anno: annoDa(r.releaseDate), fonte: 'iTunes' };
+			});
+		});
+	}
+	function copertineMusicBrainz(ar, ti) {
+		var q = 'recording:"' + ti.replace(/"/g, '') + '" AND artist:"' + ar.replace(/"/g, '') + '"';
+		return scarica('https://musicbrainz.org/ws/2/recording?fmt=json&limit=50&query=' + encodeURIComponent(q)).then(function (j) {
+			var gruppi = {};
+			(j.recordings || []).filter(function (r) {
+				var chi = (r['artist-credit'] || []).map(function (c) { return c.name || (c.artist && c.artist.name) || ''; }).join(' ');
+				return (r.score || 0) >= 80 && normale(r.title) === normale(ti) && stessoArtista(chi, ar);
+			}).forEach(function (r) {
+				(r.releases || []).forEach(function (rel) {
+					var g = rel['release-group']; if (!g || !g.id || gruppi[g.id]) return;
+					var tipo = g['primary-type'] || '';
+					gruppi[g.id] = { mini: 'https://coverartarchive.org/release-group/' + g.id + '/front-250', url: 'https://coverartarchive.org/release-group/' + g.id + '/front',
+						nome: rel.title || g.title || '', anno: annoDa(rel.date), fonte: 'MusicBrainz', peso: tipo === 'Album' ? 0 : tipo === 'Single' ? 1 : 2 };
+				});
+			});
+			return Object.keys(gruppi).map(function (k) { return gruppi[k]; })
+				.sort(function (a, b) { return a.peso - b.peso || (a.anno || 9999) - (b.anno || 9999); }).slice(0, 6);
+		});
+	}
+	function mostraCopertinaScelta(c) {
+		var el = $('nomeCopertina'); el.textContent = '';
+		var im = document.createElement('img'); im.className = 'cop-scelta'; im.src = c.mini; im.alt = ''; el.appendChild(im);
+		var s = document.createElement('span'); s.setAttribute('data-no-traduci', ''); s.textContent = c.nome + (c.anno ? ' · ' + c.anno : '') + ' (' + c.fonte + ')'; el.appendChild(s);
+	}
+	$('cercaCopertina').onclick = function () {
+		var ar = $('artista').value.trim(), ti = $('titolo').value.trim(), t = window.SV_T || function (x) { return x; };
+		if (!ar || !ti) { avviso(t('Scrivi prima artista e titolo.')); return; }
+		var g = $('copGriglia'); g.innerHTML = ''; $('copEsito').textContent = t('Cerco…'); $('finestraCopertine').showModal();
+		var viste = {}, quante = 0, errori = 0;
+		function aggiungi(lista) {
+			lista.forEach(function (c) {
+				if (viste[c.url]) return; viste[c.url] = true; quante++;
+				var b = document.createElement('button'); b.type = 'button'; b.className = 'cop-scheda'; b.title = t('Scegli questa copertina');
+				var im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = c.mini;
+				im.onerror = function () { b.remove(); controlla(); };
+				var d = document.createElement('span'); d.setAttribute('data-no-traduci', ''); d.textContent = c.nome + (c.anno ? ' · ' + c.anno : '');
+				var f = document.createElement('small'); f.textContent = c.fonte;
+				b.appendChild(im); b.appendChild(d); b.appendChild(f);
+				b.onclick = function () { copertina = c.url; mostraCopertinaScelta(c); $('finestraCopertine').close(); bip('scegli'); };
+				g.appendChild(b);
+			});
+		}
+		var finite = 0;
+		function controlla() {
+			if (finite < 2) return;
+			var n = g.children.length;
+			$('copEsito').textContent = n ? t('Clicca quella che ti piace. La scarico quando crei la canzone.') : errori === 2 ? t('Ricerca non riuscita (manca internet?). Puoi sceglierla dal computer.') : t('Non ho trovato copertine: puoi sceglierla dal computer.');
+		}
+		[copertineItunes, copertineMusicBrainz].forEach(function (cerca) {
+			cerca(ar, ti).then(aggiungi, function () { errori++; }).then(function () { finite++; controlla(); });
+		});
+	};
+	$('copChiudi').onclick = function () { $('finestraCopertine').close(); };
 	$('lingua').value = leggi('svCreaLingua', 'it');
 	$('lingua2').value = leggi('svCreaLingua2', '');
 	$('separazione').value = leggi('svCreaSeparazione', 'demucs');
@@ -459,6 +569,7 @@
 				(c.stato === 'errore' && c.msg ? '<small class="cc-errore">' + escH(T(c.msg)) + '</small>' : '') + '</div><div class="cc-azioni">' + az + '</div></li>';
 		}).join('');
 		$('codaRiprendi').hidden = inCorsa || !attese.length;
+		scriviConto();
 		$('codaPulisci').hidden = !coda.some(function (c) { return c.stato === 'fatta' || c.stato === 'errore'; });
 		$('codaNota').textContent = T(inCorsa ? 'Le canzoni partono da sole, una dopo l\'altra. Puoi usare il computer mentre lavora.' : attese.length ? (dallaVoltaPrima ? 'Queste canzoni sono rimaste in coda dall\'ultima volta: premi «Riprendi la coda» per continuare.' : 'La coda è ferma: premi «Riprendi la coda» per continuare.') : 'Coda finita.');
 	}
@@ -510,13 +621,18 @@
 	$('annullaCrea').onclick = function () { invoke('motore_annulla'); };
 
 	function avviaCoda() { giro = []; prossima(); }
+	/* «3 / 4»: questa è la terza delle quattro di questo giro (fatte + questa + in attesa); si aggiorna se ne aggiungi altre */
+	function scriviConto() {
+		if (!inCorsa || !corrente) return;
+		var tot = giro.length + 1 + inAttesa().length;
+		$('oraNome').textContent = '🎤 ' + corrente.nome + (tot > 1 ? ' · ' + (giro.length + 1) + ' / ' + tot : '');
+	}
 	function prossima() {
 		var v = inAttesa()[0];
 		if (!v) return fineCoda();
 		inCorsa = true; occupato = true; corrente = v; v.stato = 'lavoro'; delete v.interrotta; dallaVoltaPrima = false; salvaCoda();
 		ultimoPct = 0; restoLiscio = 0; disegnaPct(0); inizio = performance.now();
-		var tot = giro.length + inAttesa().length;
-		$('oraNome').textContent = '🎤 ' + v.nome + (tot > 1 ? ' · ' + (giro.length + 1) + ' / ' + tot : '');
+		scriviConto();
 		segnaFase($('fasiCrea'), 'audio'); $('cosaFa').textContent = NOMI.audio; $('consiglio').textContent = CONSIGLI[0]; azzeraHw();
 		vistaLavoro(!$('modulo').hidden && $('lavoro').hidden === false && !$('chiudiModulo').hidden);
 		controllaModulo();

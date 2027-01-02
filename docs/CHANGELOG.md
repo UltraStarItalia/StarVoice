@@ -1,5 +1,29 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.25 — 2 gennaio 2027
+
+### Correzioni
+- 🔧 **Crea canzone non partiva** con la scheda video: il motore cercava onnxruntime-gpu 1.20.1, che non esiste. Ora usa la 1.20.2.
+- 🛟 Se la preparazione della scheda video per tutti i passi non riesce, la canzone si crea lo stesso (quei passi vanno col processore) e la volta dopo si riprova, invece di fermarsi con un errore.
+
+## 0.8.24 — 2 gennaio 2027
+
+### Crea canzone: note più giuste
+- 🎯 **Intonazione più sicura**: oltre a FCPE ora la misura anche **RMVPE**, un secondo modello molto usato per il canto. Dove sono d'accordo si usa la media; dove uno dei due sbaglia di un'ottava vince quello che segue la melodia intorno. Se i due non vanno d'accordo quasi mai, resta FCPE come prima. Le note di GAME un'ottava sopra o sotto la voce vengono riportate all'ottava giusta. La prima volta il motore scarica il nuovo modello.
+- 🧹 **Note più pulite**: i pezzetti «~» della stessa altezza dentro una sillaba diventano una nota sola; il motore trova la tonalità della canzone e, solo se è chiara, porta nella scala le note brevissime fuori tonalità in mezzo a note giuste (di solito un errore di mezzo tono). I passaggi cromatici voluti restano.
+- ⏱️ **Tempi nel log**: quanto è durato ogni passo (voce, parole, sillabe, note…), la tonalità trovata e quante note sono state corrette.
+
+## 0.8.23 — 2 gennaio 2027
+
+### Crea canzone
+- 🖼️ Accanto alla copertina c'è **🔍 Cerca online**: mostra le copertine trovate su iTunes (grandi, 1000×1000) e su MusicBrainz (Cover Art Archive), con album e anno. Clicchi quella che ti piace e viene scaricata quando la canzone viene creata. Se non si scarica, la canzone si crea lo stesso, senza copertina.
+- 🔢 Il conto della coda in alto era sbagliato (la quarta di quattro diceva «4 / 3»): ora dice «4 / 4» e si aggiorna se aggiungi canzoni mentre lavora.
+
+## 0.8.22 — 2 gennaio 2027
+
+### Crea canzone
+- 🔍 Accanto all'**Anno** c'è un pulsante che lo **cerca online** da artista e titolo: prima su MusicBrainz (l'anno della prima uscita), se no su iTunes. Se la canzone è uscita più volte (raccolte, ristampe) prende l'anno più vecchio.
+
 ## 0.8.21 — 2 gennaio 2027
 
 ### Crea canzone più veloce con la scheda video

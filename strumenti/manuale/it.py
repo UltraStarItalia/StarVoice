@@ -215,7 +215,7 @@ CAPITOLI = [
  ]),
  ("crea", "✨", "Crea canzone", [
   ("Cosa fa", [
-   "Parti da un file audio o video (mp3, m4a, ogg, flac, wav, mp4, mkv, webm) e StarVoice crea da solo la canzone UltraStar: separa la voce dalla musica, riconosce parole e note, mette le sillabe a tempo, aggiunge le note d'oro e scrive il .txt. Poi la rifinisci nell'editor.",
+   "Parti da un file audio o video (mp3, m4a, ogg, flac, wav, mp4, mkv, webm) e StarVoice crea da solo la canzone UltraStar: separa la voce dalla musica, riconosce parole e note, mette le sillabe a tempo, aggiunge le note d'oro e scrive il .txt. L'intonazione la misurano due modelli che si controllano a vicenda, e alla fine le note vengono pulite: pezzetti uniti e note brevissime fuori tonalità corrette. Poi la rifinisci nell'editor.",
   ]),
   ("Il motore (solo la prima volta)", [
    "Per ascoltare e capire la canzone StarVoice usa programmi di intelligenza artificiale gratuiti (Demucs, Whisper e altri). La prima volta li scarica in una sua cartella, senza toccare il resto del computer:",
@@ -226,7 +226,7 @@ CAPITOLI = [
    "Il motore si toglie con **🗑️ Disinstalla il motore**: le canzoni create restano.",
   ]),
   ("Creare una canzone", [
-   "- Trascina il file nel riquadro (o cliccaci per sceglierlo) e scrivi artista, titolo e anno.",
+   "- Trascina il file nel riquadro (o cliccaci per sceglierlo) e scrivi artista, titolo e anno. Con **🔍** accanto all'anno lo cerco io online.",
    "- Scegli la lingua (o lascia che la riconosca da sola) e, se serve, una seconda lingua.",
    "- **Il testo** è la parte più importante: premi **🔎 Cerca il testo online** o incollalo tu. È la **scelta consigliata**: le parole saranno giuste e le righe andranno a capo dove vai a capo tu. Il **👂 testo sentito dalla voce** funziona, ma è meno preciso. **🔍 Confronta i due testi** mostra dove sono diversi.",
    "- Le righe tra parentesi quadre, tipo [Ritornello], vengono saltate.",
@@ -241,7 +241,7 @@ CAPITOLI = [
    "Per un duetto scrivi **[P1]** (o **[P1: Nome]**) prima delle righe del primo cantante, **[P2]** per il secondo e **[Tutti]** per le righe cantate insieme.",
    "- **Separazione della voce**: normale, oppure migliore ma più lenta.",
    "- **Precisione**: veloce, consigliata o massima (molto più lenta).",
-   "- Puoi aggiungere un video YouTube e una copertina, e scegliere dove salvare la canzone.",
+   "- Puoi aggiungere un video YouTube e una copertina, e scegliere dove salvare la canzone. Con **🔍 Cerca online** vedi le copertine trovate su internet e scegli quella che ti piace.",
   ]),
   ("Rifare una canzone che hai già", [
    "Con **📚 Parti da una canzone che hai già** StarVoice prende audio e testo di una canzone della libreria e rifà tempi e note. La nuova versione va in una cartella a parte: l'originale resta com'è.",

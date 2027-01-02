@@ -212,7 +212,7 @@ CAPITOLI = [
  ]),
  ("crea", "✨", "Lied erstellen", [
   ("Was es macht", [
-   "Du gehst von einer Audio- oder Videodatei aus (mp3, m4a, ogg, flac, wav, mp4, mkv, webm) und StarVoice erstellt das UltraStar-Lied selbst: Es trennt die Stimme von der Musik, erkennt Wörter und Töne, setzt die Silben in den Takt, fügt goldene Noten hinzu und schreibt die .txt. Dann verfeinerst du es im Editor.",
+   "Du gehst von einer Audio- oder Videodatei aus (mp3, m4a, ogg, flac, wav, mp4, mkv, webm) und StarVoice erstellt das UltraStar-Lied selbst: Es trennt die Stimme von der Musik, erkennt Wörter und Töne, setzt die Silben in den Takt, fügt goldene Noten hinzu und schreibt die .txt. Zwei Modelle messen die Tonhöhe und kontrollieren sich gegenseitig, und am Ende werden die Noten aufgeräumt: Bruchstücke zusammengefügt und sehr kurze Töne außerhalb der Tonart korrigiert. Dann verfeinerst du es im Editor.",
   ]),
   ("Die Engine (nur beim ersten Mal)", [
    "Um das Lied zu hören und zu verstehen, nutzt StarVoice kostenlose KI-Programme (Demucs, Whisper und andere). Beim ersten Mal lädt es sie in einen eigenen Ordner, ohne den Rest des Computers anzufassen:",
@@ -223,7 +223,7 @@ CAPITOLI = [
    "Die Engine entfernst du mit **🗑️ Engine deinstallieren**: Die erstellten Lieder bleiben.",
   ]),
   ("Ein Lied erstellen", [
-   "- Zieh die Datei in das Feld (oder klick, um sie auszuwählen) und gib Künstler, Titel und Jahr ein.",
+   "- Zieh die Datei in das Feld (oder klick, um sie auszuwählen) und gib Künstler, Titel und Jahr ein. Mit **🔍** neben dem Jahr suche ich es online.",
    "- Wähle die Sprache (oder lass sie erkennen) und, falls nötig, eine zweite Sprache.",
    "- **Der Text** ist der wichtigste Teil: Drücke **🔎 Liedtext online suchen** oder füge ihn selbst ein. Das ist die **empfohlene Wahl**: Die Wörter stimmen und die Zeilen brechen dort um, wo du sie umbrichst. Der **👂 in der Stimme gehörte Text** funktioniert, ist aber weniger genau. **🔍 Beide Texte vergleichen** zeigt, wo sie sich unterscheiden.",
    "- Zeilen in eckigen Klammern, wie [Refrain], werden übersprungen.",
@@ -238,7 +238,7 @@ CAPITOLI = [
    "Für ein Duett schreibst du **[P1]** (oder **[P1: Name]**) vor die Zeilen des ersten Sängers, **[P2]** für den zweiten und **[Tutti]** für Zeilen, die beide singen.",
    "- **Stimmtrennung**: normal oder besser, aber langsamer.",
    "- **Genauigkeit**: schnell, empfohlen oder maximal (viel langsamer).",
-   "- Du kannst ein YouTube-Video und ein Cover hinzufügen und wählen, wo das Lied gespeichert wird.",
+   "- Du kannst ein YouTube-Video und ein Cover hinzufügen und wählen, wo das Lied gespeichert wird. Mit **🔍 Online suchen** siehst du die im Internet gefundenen Cover und wählst das, das dir gefällt.",
   ]),
   ("Ein vorhandenes Lied neu machen", [
    "Mit **📚 Von einem Lied ausgehen, das du schon hast** nimmt StarVoice Audio und Text eines Liedes aus der Bibliothek und macht Timing und Noten neu. Die neue Version kommt in einen eigenen Ordner: Das Original bleibt, wie es ist.",

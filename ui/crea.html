@@ -116,7 +116,7 @@
 		<div class="campi">
 			<label>Artista<input id="artista" placeholder="Es. Mahmood" title="Il nome dell'artista o del gruppo"></label>
 			<label>Titolo<input id="titolo" placeholder="Es. Tuta Gold" title="Il titolo della canzone"></label>
-			<label class="corto">Anno<input id="anno" inputmode="numeric" maxlength="4" placeholder="2024" title="Facoltativo"></label>
+			<label class="corto">Anno<span class="campo-con-btn"><input id="anno" inputmode="numeric" maxlength="4" placeholder="2024" title="Facoltativo"><button type="button" id="cercaAnno" class="piccolo" title="Cerca l'anno online (con artista e titolo)">🔍</button></span></label>
 			<label class="lungo" title="Facoltativo. Il video si guarda in diretta da YouTube dietro le note, senza scaricarlo: la canzone occupa meno spazio ma serve internet.">🌐 Video YouTube (facoltativo)<input id="videoUrl" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false"></label>
 			<label>Lingua
 				<select id="lingua" title="Se la scegli tu il riconoscimento delle parole è più preciso">
@@ -162,6 +162,7 @@
 		</section>
 		<div class="riga-copertina">
 			<button id="sceltaCopertina" title="Un'immagine jpg o png da mostrare nella libreria">🖼️ Copertina (facoltativa)</button>
+			<button id="cercaCopertina" title="Cerca la copertina online (con artista e titolo) e scegli quella che ti piace">🔍 Cerca online</button>
 			<span id="nomeCopertina" class="aiuto"></span>
 		</div>
 		<div class="azioni-sx"><button id="crea" class="primario grande" disabled title="Prima scegli il file della canzone">✨ Crea la canzone</button><button id="chiudiModulo" class="grande" hidden title="Chiude il modulo senza mettere in coda">Chiudi</button></div>
@@ -180,6 +181,12 @@
 	<input id="rifaiCerca" class="cerca-rifai" placeholder="Cerca per titolo o artista…" spellcheck="false">
 	<div class="lista-rifai" id="rifaiLista"></div>
 	<div class="azioni-sx"><button type="button" id="rifaiChiudi">Chiudi</button></div>
+</dialog>
+<dialog id="finestraCopertine" class="finestra">
+	<h2>🖼️ Scegli la copertina</h2>
+	<p class="aiuto" id="copEsito">Cerco…</p>
+	<div class="cop-griglia" id="copGriglia"></div>
+	<div class="azioni-sx"><button type="button" id="copChiudi">Chiudi</button></div>
 </dialog>
 <div id="toast" class="toast" hidden></div>
 <script src="js/lingue.js"></script>

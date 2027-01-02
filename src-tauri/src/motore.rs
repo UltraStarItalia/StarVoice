@@ -24,7 +24,7 @@ const SCRIPT: [(&str, &str); 6] = [
 /// 4: con la scheda video anche RoFormer, sillabe e note usano la scheda (onnxruntime-gpu al posto di onnxruntime)
 const VERSIONE_MOTORE: u32 = 4;
 /// onnxruntime per la scheda video NVIDIA (CUDA 12 e cuDNN 9, le stesse di PyTorch 2.5.1)
-const ORT_GPU: &str = "onnxruntime-gpu==1.20.1";
+const ORT_GPU: &str = "onnxruntime-gpu==1.20.2";
 /// librerie aggiunte nella versione 3
 const LIBRERIE_V3: [&str; 2] = ["requests==2.32.3", "huggingface_hub<1.0"];
 const MODELLO_PREDEFINITO: &str = "large-v3-turbo";
@@ -387,6 +387,7 @@ fn ripara(app: &AppHandle, dir: &Path) -> Result<(), String> {
         ambiente(&mut c, dir);
         esegui(app, "audio", c).map_err(|e| format!("Non riesco a sistemare il motore (serve internet una volta). {e}"))?;
         crate::registro::info("Motore sistemato: aggiunte requests e huggingface_hub.");
+        std::fs::write(dir.join("pronto.json"), json!({ "versione": 3, "gpu": gpu }).to_string()).map_err(|e| e.to_string())?;
     }
     if v < 4 && gpu && !cfg!(target_os = "macos") {
         let _ = app.emit("crea-avanza", json!({ "fase": "audio", "pct": 0, "msg": "Preparo la scheda video per tutti i passi (una volta sola, circa 200 MB)", "sec": 0 }));
@@ -399,12 +400,15 @@ fn ripara(app: &AppHandle, dir: &Path) -> Result<(), String> {
         c.args(["pip", "install", "--python"]).arg(python(dir)).arg(ORT_GPU);
         ambiente(&mut c, dir);
         if let Err(e) = esegui(app, "audio", c) {
-            // senza internet rimetto quello di prima (è nella cache di uv, se c'è): la canzone si crea lo stesso, col processore
+            // rimetto quello di prima (di solito è nella cache di uv) e la canzone si crea lo stesso, col processore;
+            // la prossima volta si riprova (pronto.json resta alla versione 3)
             let mut c = Command::new(&uv);
             c.args(["pip", "install", "--python"]).arg(python(dir)).arg("onnxruntime==1.20.1");
             ambiente(&mut c, dir);
             let _ = esegui(app, "audio", c);
-            return Err(format!("Non riesco a preparare la scheda video (serve internet una volta). {e}"));
+            crate::registro::info(&format!("Motore: non riesco a preparare la scheda video per tutti i passi, continuo col processore per RoFormer, sillabe e note. {}", e.lines().last().unwrap_or("")));
+            let _ = app.emit("crea-avanza", json!({ "fase": "audio", "pct": 0, "msg": "La scheda video per tutti i passi non si prepara: continuo (alcuni passi col processore)", "sec": 0 }));
+            return Ok(());
         }
         crate::registro::info("Motore sistemato: onnxruntime-gpu, così RoFormer, sillabe e note usano la scheda video.");
     }
@@ -450,6 +454,7 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
             if v.get("fatto").is_some() || v.get("testo").is_some() { fine = Some(v.clone()); }
             if let Some(e) = v.get("errore").and_then(|e| e.as_str()) { errore = Some(e.to_string()); }
             if let Some(f) = v.get("hw").and_then(|f| f.as_str()) { registra_dispositivo(f, &v); }
+            if v.get("tempi").is_some() { registra_tempi(&v); }
             let _ = app.emit("crea-avanza", v);
         }
     }
@@ -477,6 +482,39 @@ fn registra_dispositivo(fase: &str, v: &Value) {
     } else { "processore".to_string() };
     let nota = v["nota"].as_str().unwrap_or("");
     crate::registro::info(&format!("Crea canzone · {passo}: {dove}{}", if nota.is_empty() { String::new() } else { format!(" · {nota}") }));
+}
+
+fn durata(s: u64) -> String {
+    if s >= 60 { format!("{} min {} s", s / 60, s % 60) } else { format!("{s} s") }
+}
+
+/// Nel registro: quanto è durato ogni passo e cosa hanno fatto intonazione e pulizia delle note.
+fn registra_tempi(v: &Value) {
+    let nomi = [("audio", "audio"), ("voce", "voce"), ("parole", "parole"), ("allineo", "sillabe"), ("note", "note"), ("scrivo", "scrittura")];
+    let mut parti: Vec<String> = Vec::new();
+    for (k, n) in nomi {
+        if let Some(s) = v["tempi"][k].as_u64() { parti.push(format!("{n} {}", durata(s))); }
+    }
+    let tot = v["totale"].as_u64().unwrap_or(0);
+    let esito = if v["esito"].as_str() == Some("errore") { " (finita con un errore)" } else { "" };
+    crate::registro::info(&format!("Crea canzone · tempi: {} · totale {}{esito}", parti.join(" · "), durata(tot)));
+    let r = &v["resoconto"];
+    let mut cose: Vec<String> = Vec::new();
+    let i = &r["intonazione"];
+    if i["usato"].as_bool() == Some(true) {
+        cose.push(format!("intonazione con FCPE + RMVPE (d'accordo {}%, {} frame corretti d'ottava)", i["accordo"].as_u64().unwrap_or(0), i["ottave_corrette"].as_u64().unwrap_or(0)));
+    } else if i.is_object() {
+        cose.push(format!("intonazione solo con FCPE ({})", i["motivo"].as_str().unwrap_or("")));
+    }
+    if let Some(n) = r["ottave_game"].as_u64() { if n > 0 { cose.push(format!("{n} note riportate all'ottava giusta")); } }
+    let n = &r["note"];
+    if n.is_object() {
+        let mut t = format!("note unite {}", n["unite"].as_u64().unwrap_or(0));
+        if let Some(k) = n["tonalita"].as_str() { t += &format!(", tonalità {k} ({}% delle note nella scala)", n["note_nella_scala"].as_u64().unwrap_or(0)); }
+        if let Some(m) = n["motivo"].as_str() { t += &format!(", {m}"); } else { t += &format!(", note fuori tonalità corrette {}", n["corrette"].as_u64().unwrap_or(0)); }
+        cose.push(t);
+    }
+    if !cose.is_empty() { crate::registro::info(&format!("Crea canzone · {}", cose.join(" · "))); }
 }
 
 /// Apre la cartella nel gestore dei file del sistema.
