@@ -21,7 +21,10 @@ const SCRIPT: [(&str, &str); 6] = [
 ];
 /// 2: aligner delle sillabe, FCPE e GAME (onnxruntime e i loro modelli)
 /// 3: requests e huggingface_hub 0.x, che servono a faster-whisper (la 2 si sistema da sola, vedi ripara)
-const VERSIONE_MOTORE: u32 = 3;
+/// 4: con la scheda video anche RoFormer, sillabe e note usano la scheda (onnxruntime-gpu al posto di onnxruntime)
+const VERSIONE_MOTORE: u32 = 4;
+/// onnxruntime per la scheda video NVIDIA (CUDA 12 e cuDNN 9, le stesse di PyTorch 2.5.1)
+const ORT_GPU: &str = "onnxruntime-gpu==1.20.1";
 /// librerie aggiunte nella versione 3
 const LIBRERIE_V3: [&str; 2] = ["requests==2.32.3", "huggingface_hub<1.0"];
 const MODELLO_PREDEFINITO: &str = "large-v3-turbo";
@@ -129,7 +132,7 @@ pub fn stato(app: &AppHandle) -> Value {
     let dir = cartella(app);
     let pronto: Option<Value> = std::fs::read_to_string(dir.join("pronto.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
     // la versione 2 va bene lo stesso: le manca solo una libreria piccola, che crea() aggiunge da sola
-    let ok = pronto.as_ref().map(|p| matches!(p["versione"].as_u64(), Some(v) if v == 2 || v == VERSIONE_MOTORE as u64)).unwrap_or(false) && python(&dir).exists();
+    let ok = pronto.as_ref().map(|p| matches!(p["versione"].as_u64(), Some(v) if v >= 2 && v <= VERSIONE_MOTORE as u64)).unwrap_or(false) && python(&dir).exists();
     json!({
         "installato": ok,
         "daAggiornare": pronto.is_some() && !ok,
@@ -296,7 +299,7 @@ fn installa_passi(app: &AppHandle, gpu: bool) -> Result<(), String> {
     c.args(["pip", "install", "--python"]).arg(&py)
         .args(["demucs==4.0.1", "faster-whisper==1.1.1", "pyphen==0.17.2", "soundfile==0.12.1", "imageio-ffmpeg==0.5.1", "num2words==0.5.14"])
         .args(LIBRERIE_V3)
-        .args(if intel_mac { ["numpy<2", "onnxruntime==1.19.2"] } else { ["numpy<2.2", "onnxruntime==1.20.1"] });
+        .args(if intel_mac { ["numpy<2", "onnxruntime==1.19.2"] } else if gpu && !cfg!(target_os = "macos") { ["numpy<2.2", ORT_GPU] } else { ["numpy<2.2", "onnxruntime==1.20.1"] });
     ambiente(&mut c, &dir);
     esegui(app, "librerie", c)?;
 
@@ -370,18 +373,42 @@ pub struct Richiesta {
 }
 
 /// Crea la canzone. Blocca finché non ha finito: chiamarla da un thread a parte.
-/// Motore installato con la versione 2: aggiunge le librerie che mancavano (pochi secondi) e lo segna come 3.
+/// Motore di una versione precedente: aggiunge quello che manca e lo segna come VERSIONE_MOTORE.
+/// 2 → 3: requests e huggingface_hub (pochi secondi). 3 → 4: con la scheda video, onnxruntime-gpu (circa 200 MB, una volta).
 fn ripara(app: &AppHandle, dir: &Path) -> Result<(), String> {
     let pronto: Value = match std::fs::read_to_string(dir.join("pronto.json")).ok().and_then(|t| serde_json::from_str(&t).ok()) { Some(v) => v, None => return Ok(()) };
-    if pronto["versione"].as_u64() != Some(2) { return Ok(()); }
-    let uv = uv(dir).ok_or("Il motore va reinstallato: manca il programma di installazione.")?;
-    let mut c = Command::new(&uv);
-    c.args(["pip", "install", "--python"]).arg(python(dir)).args(LIBRERIE_V3);
-    ambiente(&mut c, dir);
-    esegui(app, "audio", c).map_err(|e| format!("Non riesco a sistemare il motore (serve internet una volta). {e}"))?;
+    let v = pronto["versione"].as_u64().unwrap_or(0);
+    if v < 2 || v >= VERSIONE_MOTORE as u64 { return Ok(()); }
     let gpu = pronto["gpu"].as_bool().unwrap_or(false);
+    let uv = uv(dir).ok_or("Il motore va reinstallato: manca il programma di installazione.")?;
+    if v < 3 {
+        let mut c = Command::new(&uv);
+        c.args(["pip", "install", "--python"]).arg(python(dir)).args(LIBRERIE_V3);
+        ambiente(&mut c, dir);
+        esegui(app, "audio", c).map_err(|e| format!("Non riesco a sistemare il motore (serve internet una volta). {e}"))?;
+        crate::registro::info("Motore sistemato: aggiunte requests e huggingface_hub.");
+    }
+    if v < 4 && gpu && !cfg!(target_os = "macos") {
+        let _ = app.emit("crea-avanza", json!({ "fase": "audio", "pct": 0, "msg": "Preparo la scheda video per tutti i passi (una volta sola, circa 200 MB)", "sec": 0 }));
+        // onnxruntime e onnxruntime-gpu usano lo stesso nome: prima tolgo quello per il processore
+        let mut c = Command::new(&uv);
+        c.args(["pip", "uninstall", "--python"]).arg(python(dir)).arg("onnxruntime");
+        ambiente(&mut c, dir);
+        let _ = esegui(app, "audio", c);
+        let mut c = Command::new(&uv);
+        c.args(["pip", "install", "--python"]).arg(python(dir)).arg(ORT_GPU);
+        ambiente(&mut c, dir);
+        if let Err(e) = esegui(app, "audio", c) {
+            // senza internet rimetto quello di prima (è nella cache di uv, se c'è): la canzone si crea lo stesso, col processore
+            let mut c = Command::new(&uv);
+            c.args(["pip", "install", "--python"]).arg(python(dir)).arg("onnxruntime==1.20.1");
+            ambiente(&mut c, dir);
+            let _ = esegui(app, "audio", c);
+            return Err(format!("Non riesco a preparare la scheda video (serve internet una volta). {e}"));
+        }
+        crate::registro::info("Motore sistemato: onnxruntime-gpu, così RoFormer, sillabe e note usano la scheda video.");
+    }
     std::fs::write(dir.join("pronto.json"), json!({ "versione": VERSIONE_MOTORE, "gpu": gpu }).to_string()).map_err(|e| e.to_string())?;
-    crate::registro::info("Motore sistemato: aggiunte requests e huggingface_hub.");
     Ok(())
 }
 
@@ -422,6 +449,7 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
         if let Ok(v) = serde_json::from_str::<Value>(&riga) {
             if v.get("fatto").is_some() || v.get("testo").is_some() { fine = Some(v.clone()); }
             if let Some(e) = v.get("errore").and_then(|e| e.as_str()) { errore = Some(e.to_string()); }
+            if let Some(f) = v.get("hw").and_then(|f| f.as_str()) { registra_dispositivo(f, &v); }
             let _ = app.emit("crea-avanza", v);
         }
     }
@@ -436,6 +464,19 @@ pub fn crea(app: &AppHandle, r: Richiesta) -> Result<Value, String> {
         (_, Some(e)) => Err(e),
         _ => Err(format!("Il motore si è fermato senza finire.\n{}", righe_err.join("\n"))),
     }
+}
+
+/// Nel registro: quale passo lavora con la scheda video e quale con il processore.
+fn registra_dispositivo(fase: &str, v: &Value) {
+    let passo = match fase {
+        "audio" => "Preparo l'audio", "voce" => "Separo la voce", "parole" => "Riconosco le parole",
+        "allineo" => "Sillabe a tempo", "note" => "Trovo le note", _ => fase,
+    };
+    let dove = if v["dove"].as_str() == Some("gpu") {
+        format!("scheda video ({})", v["scheda"].as_str().unwrap_or("NVIDIA"))
+    } else { "processore".to_string() };
+    let nota = v["nota"].as_str().unwrap_or("");
+    crate::registro::info(&format!("Crea canzone · {passo}: {dove}{}", if nota.is_empty() { String::new() } else { format!(" · {nota}") }));
 }
 
 /// Apre la cartella nel gestore dei file del sistema.

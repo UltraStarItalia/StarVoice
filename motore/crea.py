@@ -38,6 +38,13 @@ def avanza(fase, pct, msg=''):
     print(json.dumps({'fase': fase, 'pct': round(float(pct), 1), 'msg': msg, 'sec': round(time.time() - T0)}, ensure_ascii=False), flush=True)
 
 
+def dispositivo(fase, dove, nota=''):
+    """Dice all'app se un passo lavora con la scheda video o con il processore."""
+    import modelli
+    print(json.dumps({'hw': fase, 'dove': dove, 'scheda': modelli.SCHEDA if dove == 'gpu' else '', 'nota': nota},
+                     ensure_ascii=False), flush=True)
+
+
 def errore(msg):
     print(json.dumps({'errore': msg}, ensure_ascii=False), flush=True)
     sys.exit(2)
@@ -593,7 +600,7 @@ def carica_whisper(a):
         from faster_whisper import WhisperModel
     except Exception as e:
         errore('Il motore non è installato bene (Whisper): ' + str(e))
-    prove = [('cuda', 'float16'), ('cpu', 'int8')] if a.gpu else [('cpu', 'int8')]
+    prove = [('cuda', 'float16'), ('cpu', 'int8')] if a.gpu and not getattr(a, 'whisper_cpu', False) else [('cpu', 'int8')]
     quale = a.modello
     gia = None
     try:
@@ -615,10 +622,17 @@ def carica_whisper(a):
     ultimo = None
     for dev, ct in prove:
         try:
-            return WhisperModel(quale, device=dev, compute_type=ct, download_root=a.modelli or None,
-                                cpu_threads=max(1, (os.cpu_count() or 4) - 1))
+            m = WhisperModel(quale, device=dev, compute_type=ct, download_root=a.modelli or None,
+                             cpu_threads=max(1, (os.cpu_count() or 4) - 1))
+            if dev == 'cuda':
+                # prova di un secondo: se alla scheda video manca qualcosa lo scopro adesso, non a metà canzone
+                list(m.transcribe(np.zeros(16000, np.float32), language='en')[0])
+            dispositivo('parole', 'gpu' if dev == 'cuda' else 'cpu',
+                        'Whisper non parte sulla scheda video: ' + str(ultimo)[:120] if ultimo and dev == 'cpu' else '')
+            return m
         except Exception as e:
             ultimo = e
+            print('Avviso: Whisper con ' + dev + ' non va: ' + str(e)[:200], file=sys.stderr, flush=True)
     errore('Non riesco a caricare il modello delle parole: ' + str(ultimo))
 
 
@@ -724,8 +738,10 @@ def separa_demucs(a, wav, lavoro):
             modelli.scarica_demucs(os.environ['TORCH_HOME'], lambda t: avanza('voce', 0, t))
         except Exception as e:
             print('Avviso: ' + str(e), file=sys.stderr, flush=True)
+    dispositivo('voce', 'gpu' if a.gpu else 'cpu')
     ok, coda = demucs_una_volta(wav, lavoro, 'cuda' if a.gpu else 'cpu')
     if not ok and a.gpu:
+        dispositivo('voce', 'cpu', 'Demucs non è riuscito sulla scheda video')
         # con la scheda video non è andata (memoria piena, scheda troppo nuova o troppo vecchia): riprovo col processore
         print('Avviso: Demucs con la scheda video non è riuscito, riprovo con il processore.\n' + '\n'.join(coda[-5:]), file=sys.stderr, flush=True)
         avanza('voce', 0, 'La scheda video non ce la fa: riprovo con il processore (più lento)')
@@ -781,13 +797,23 @@ def main():
         errore('Il file non esiste: ' + a.ingresso)
     if not a.cartella_ai:
         a.cartella_ai = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'modelli')
+    import modelli as _m
+    _m.SEGNALA = dispositivo
+    if a.gpu:
+        va, chi = _m.prepara_gpu()
+        if va:
+            print('Scheda video: ' + chi, file=sys.stderr, flush=True)
+        else:
+            a.gpu = False
+            dispositivo('audio', 'cpu', 'Scheda video non usata: ' + chi)
     nome = os.path.splitext(os.path.basename(a.ingresso))[0]
     if not (a.artista and a.titolo) and ' - ' in nome:
         aa, tt = nome.split(' - ', 1)
         a.artista, a.titolo = a.artista or aa.strip(), a.titolo or tt.strip()
     a.artista, a.titolo = a.artista or 'Sconosciuto', a.titolo or nome
     base = pulisci_nome(a.artista + ' - ' + a.titolo)
-    cartella_nome = pulisci_nome(a.nome_cartella) if a.nome_cartella else base
+    # la cartella dice che la canzone l'ha creata StarVoice (i file dentro restano «Artista - Titolo»)
+    cartella_nome = pulisci_nome(a.nome_cartella) if a.nome_cartella else pulisci_nome(base + ' (StarVoice)')
     dest = os.path.join(a.uscita, cartella_nome)
     os.makedirs(dest, exist_ok=True)
     lavoro = os.path.join(dest, '.starvoice-lavoro')
@@ -871,7 +897,7 @@ def main():
                 if not a.gpu:
                     errore('Il riconoscimento delle parole non è riuscito: ' + str(e))
                 avanza('parole', 3, 'La scheda video non va: continuo con il processore (più lento)')
-                a.gpu = False
+                a.whisper_cpu = True
                 modello = carica_whisper(a)
                 parole_w, lingua = trascrivi(modello, v16, a.lingua, a.lingua2, prompt, durata)
             del modello
@@ -898,16 +924,13 @@ def main():
     if ai['aligner']:
         try:
             import allinea
-            import onnxruntime as ort
             avanza('allineo', 0, 'Metto le sillabe a tempo (la prima volta carico il modello)')
             lettere, vuoto, n_classi = allinea.carica_vocabolario(modelli.percorso_hf(a.cartella_ai, modelli.ALIGNER_VOCAB))
             emi_p = os.path.join(lavoro, 'emissioni.npy')
             if os.path.isfile(emi_p):
                 lp = np.load(emi_p)
             else:
-                opz = ort.SessionOptions()
-                opz.log_severity_level = 3
-                ses = ort.InferenceSession(modelli.percorso_hf(a.cartella_ai, modelli.ALIGNER), opz, providers=['CPUExecutionProvider'])
+                ses = modelli.SessioneOnnx(modelli.percorso_hf(a.cartella_ai, modelli.ALIGNER), 'allineo')
                 lp = allinea.emissioni(ses, v16, lambda pct: avanza('allineo', 5 + 85 * pct / 100, 'Ascolto ogni lettera'))
                 del ses
                 np.save(emi_p, lp)

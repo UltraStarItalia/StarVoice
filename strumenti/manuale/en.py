@@ -86,7 +86,7 @@ CAPITOLI = [
    "The score sits at the bottom right, just above the lyrics; in **Game options › Score** you can move it to the top.",
   ]),
   ("Keys while singing", [
-   "- [Space] pause.",
+   "- [Space] pause. A click on the game screen also pauses, and another click starts again.",
    "- [R] repeat the line.",
    "- [←] back 5 seconds.",
    "- [F] or [Alt]+[Enter] full screen.",
@@ -219,7 +219,7 @@ CAPITOLI = [
    "- it takes 15–40 minutes, depending on your connection;",
    "- it needs about 6 GB (about 10 GB with an NVIDIA graphics card); you can choose another drive if C: is full;",
    "- internet is only needed to install, then it works offline too;",
-   "- with a recent NVIDIA graphics card the song is created 5–10 times faster.",
+   "- with a recent NVIDIA graphics card the song is created 5–10 times faster. While it works, next to each step you see «⚡ graphics card» or «🧮 processor».",
    "Remove the engine with **🗑️ Uninstall the engine**: the songs you created stay.",
   ]),
   ("Creating a song", [
@@ -232,7 +232,7 @@ CAPITOLI = [
   ("Several songs in a queue", [
    "While a song is being created you can already prepare the next ones: press **➕ Prepare another song**, choose the file, enter artist and title, search the lyrics and pick the options as usual, then press **➕ Add to queue**.",
    "Songs start on their own, one after another. In the **📋 Song queue** you see the waiting ones (with ↑ to move them up and ✕ to remove them), the one in progress and the ready ones, with 🎤 to sing, ✏️ to fix and 📁 to open the folder. If one fails, there's an explanation and ↻ to put it back in the queue.",
-   "If you leave the page, the current song stops but the others stay in the queue: when you come back press **▶ Resume the queue**. **Cancel** stops only the current one.",
+   "If you leave the page, the current song stops but the others stay in the queue: when you come back press **▶ Resume the queue**. **Cancel** stops only the current one. This also works if you close StarVoice or turn off the PC: the queue stays saved and the interrupted song starts again where it left off (finished steps aren't redone).",
   ]),
   ("Duets and options", [
    "For a duet write **[P1]** (or **[P1: Name]**) before the first singer's lines, **[P2]** for the second and **[Tutti]** for lines sung together.",

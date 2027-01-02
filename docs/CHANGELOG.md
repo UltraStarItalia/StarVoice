@@ -1,5 +1,20 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.21 — 2 gennaio 2027
+
+### Crea canzone più veloce con la scheda video
+- ⚡ Con la scheda video NVIDIA ora usano la scheda **tutti** i passi: anche la separazione migliore (RoFormer), le **sillabe a tempo** e le **note**, che prima andavano solo con il processore. Il risultato è lo stesso, cambia solo la velocità. La prima volta il motore scarica un pezzo in più (circa 200 MB).
+- 🔧 Whisper (le parole) ora trova le librerie della scheda video che arrivano con PyTorch: prima in alcuni PC ripiegava sul processore senza dirlo.
+- 🛟 Se la scheda video si ferma (per esempio memoria piena), quel passo continua da solo con il processore.
+- 💾 **La coda si salva**: se chiudi StarVoice o spegni il PC con delle canzoni in coda, alla riapertura le ritrovi in Crea canzone con «▶ Riprendi la coda». Quella interrotta è segnata «⏸️ Interrotta» e riparte da dove era arrivata: i passi già fatti (voce separata, parole, sillabe) non si rifanno.
+- 📁 La cartella della canzone creata ora si chiama «Artista - Titolo **(StarVoice)**», così si riconosce subito. I file dentro restano «Artista - Titolo». Rifacendo una canzone già «(StarVoice)», la nuova va in «(StarVoice 2)» e l'originale non si tocca.
+- 👀 **A video** accanto a ogni passo vedi «⚡ scheda video» o «🧮 processore», e sotto l'orologio il nome della scheda. Le stesse informazioni finiscono nel **log**.
+
+## 0.8.20 — 2 gennaio 2027
+
+### Canto
+- 🖱️ Mentre canti, un **clic sullo schermo** (note, testo o video) mette in **pausa**; un altro clic fa ripartire. I pulsanti e i menu funzionano come prima.
+
 ## 0.8.19 — 2 gennaio 2027
 
 ### Medley

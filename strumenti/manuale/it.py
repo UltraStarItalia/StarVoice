@@ -89,7 +89,7 @@ CAPITOLI = [
    "Il punteggio sta in basso a destra, subito sopra il testo; in **Opzioni di gioco › Punteggio** puoi spostarlo in alto.",
   ]),
   ("Tasti durante il canto", [
-   "- [Spazio] pausa.",
+   "- [Spazio] pausa. Anche un clic sullo schermo di gioco mette in pausa, e un altro clic fa ripartire.",
    "- [R] ripeti la riga.",
    "- [←] indietro di 5 secondi.",
    "- [F] oppure [Alt]+[Invio] schermo intero.",
@@ -222,7 +222,7 @@ CAPITOLI = [
    "- ci vogliono 15–40 minuti, a seconda della connessione;",
    "- servono circa 6 GB (circa 10 GB con la scheda video NVIDIA); puoi scegliere un altro disco se C: è pieno;",
    "- internet serve solo per installare, poi funziona anche senza;",
-   "- con una scheda video NVIDIA recente la canzone si crea 5–10 volte più in fretta.",
+   "- con una scheda video NVIDIA recente la canzone si crea 5–10 volte più in fretta. Mentre lavora, accanto a ogni passo vedi «⚡ scheda video» o «🧮 processore».",
    "Il motore si toglie con **🗑️ Disinstalla il motore**: le canzoni create restano.",
   ]),
   ("Creare una canzone", [
@@ -235,7 +235,7 @@ CAPITOLI = [
   ("Più canzoni in coda", [
    "Mentre una canzone viene creata puoi già preparare le prossime: premi **➕ Prepara un'altra canzone**, scegli il file, scrivi artista e titolo, cerca il testo e scegli le opzioni come sempre, poi premi **➕ Metti in coda**.",
    "Le canzoni partono da sole, una dopo l'altra. Nella **📋 Coda delle canzoni** vedi quelle in attesa (con ↑ per anticiparle e ✕ per toglierle), quella in corso e quelle pronte, con 🎤 per cantarle, ✏️ per correggerle e 📁 per aprire la cartella. Se una non riesce, c'è la spiegazione e ↻ per rimetterla in coda.",
-   "Se esci dalla pagina, la canzone in corso si ferma ma le altre restano in coda: quando torni premi **▶ Riprendi la coda**. **Annulla** ferma solo quella in corso.",
+   "Se esci dalla pagina, la canzone in corso si ferma ma le altre restano in coda: quando torni premi **▶ Riprendi la coda**. **Annulla** ferma solo quella in corso. Vale anche se chiudi StarVoice o spegni il PC: la coda resta salvata e la canzone interrotta riparte da dove era arrivata (i passi già fatti non si rifanno).",
   ]),
   ("Duetti e opzioni", [
    "Per un duetto scrivi **[P1]** (o **[P1: Nome]**) prima delle righe del primo cantante, **[P2]** per il secondo e **[Tutti]** per le righe cantate insieme.",

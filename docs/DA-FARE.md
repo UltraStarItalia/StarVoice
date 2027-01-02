@@ -1,11 +1,11 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.19** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.21** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Aggiornamento automatico: chiave delle firme nei Secrets di GitHub e chiave pubblica nel programma (dalla 0.8.0).
-- [ ] Copia `costruisci.yml (da sostituire in .github-workflows)` sopra `.github\workflows\costruisci.yml` (così ogni versione ha una sola Release con tutti i programmi), poi cancella la copia.
-- [ ] Release v0.8.3 doppia: sposta i file Linux nella bozza, cancella la Release con solo Linux (tieni il tag) e pubblica la bozza come «latest».
+- [x] Copia `costruisci.yml (da sostituire in .github-workflows)` sopra `.github\workflows\costruisci.yml` (così ogni versione ha una sola Release con tutti i programmi), poi cancella la copia.
+- [x] Release v0.8.3 doppia: sposta i file Linux nella bozza, cancella la Release con solo Linux (tieni il tag) e pubblica la bozza come «latest».
 - [x] Repository pubblico su GitHub: https://github.com/UltraStarItalia/StarVoice (organizzazione UltraStarItalia, licenza GPL-3.0).
 - [x] Prima versione pubblicata in Releases: v0.6.1 (il Mac si aggiunge quando GitHub ha un Mac libero: *Re-run failed jobs*).
 - [x] Verifica in due passaggi su GitHub attiva.
@@ -17,6 +17,19 @@ Versione attuale: **0.8.19** — novità in `docs/CHANGELOG.md`, formato dei fil
 
 ## Idee per dopo
 - **Versione online** (decisa l'1/1/2027, da fare quando StarVoice è stabile): al posto del prototipo «Canta» del forum (`forum/ext/ultrastar/canta/`, visibile solo a ultrastar e albi.archimede), una pagina web che usa **il codice di StarVoice** per la schermata di canto (gira già nel browser con «Gioca sulla TV»). Dal forum arrivano solo l'elenco delle canzoni e i video YouTube; aperta prima ai tester, poi agli iscritti. Canta resta com'è fino ad allora.
+
+## Da provare nella 0.8.21 (Gabriele)
+- [ ] Crea canzone: la prima volta compare «Preparo la scheda video per tutti i passi» (scarica circa 200 MB, una volta sola).
+- [ ] Mentre lavora, accanto a ogni passo c'è «⚡ scheda video» o «🧮 processore», e sotto l'orologio la riga «Sto usando…». Sono tutti ⚡?
+- [ ] In Gestione attività, durante «Separo la voce» e «Metto le sillabe a tempo», la scheda video lavora (colonna GPU alta) e il processore meno di prima.
+- [ ] Il tempo totale di una canzone (prima 20-40 minuti): quanto ci mette adesso?
+- [ ] Nel log (Assistenza › Salva il log) ci sono le righe «Crea canzone · …: scheda video (NVIDIA GeForce RTX 3060 Ti)».
+- [ ] La canzone creata è buona come prima (sillabe a tempo, note).
+- [ ] La cartella nuova si chiama «Artista - Titolo (StarVoice)».
+- [ ] Metti 2-3 canzoni in coda, chiudi StarVoice a metà della prima, riaprilo: in Crea canzone la prima è «⏸️ Interrotta», premi «Riprendi la coda» e riparte senza rifare la separazione.
+
+## Da provare nella 0.8.20 (Gabriele)
+- [ ] Mentre canti, clic sullo schermo (note, testo o video): va in pausa; un altro clic riparte. I pulsanti in basso e i menu funzionano come prima, senza mettere in pausa. Prova anche con un video YouTube.
 
 ## Da provare nella 0.8.19 (Gabriele)
 - [ ] Finestra del Medley: Invio fa partire il medley, Esc chiude.

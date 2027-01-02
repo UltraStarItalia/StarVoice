@@ -1557,6 +1557,13 @@
 	});
 	$('ancora').addEventListener('click', riparti);
 	$('pausa').addEventListener('click', function () { if (!yt) return; if (inRiproduzione) yt.pauseVideo(); else yt.playVideo(); });
+	/* un clic sullo schermo di gioco (note, testo, video) mette in pausa o fa ripartire; i pulsanti e i menu funzionano come prima */
+	$('palco').addEventListener('click', function (ev) {
+		if (ev.button !== 0 || !$('partenza').classList.contains('via') || $('pausa').disabled || !$('fine').hidden) return;
+		if (ev.target.closest('button, a, input, select, textarea, label, dialog, .barravideo, .timeline, .partenza, .fine, [data-no-pausa]')) return;
+		if (window.getSelection && String(window.getSelection())) return;
+		$('pausa').click();
+	});
 	$('indietro5').addEventListener('click', function () { if (yt) vaiA(Math.max(0, yt.getCurrentTime() * 1000 - 5000)); });
 	$('ripeti').addEventListener('click', function () {
 		if (!yt) return;

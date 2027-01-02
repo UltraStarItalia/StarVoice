@@ -86,7 +86,7 @@ CAPITOLI = [
    "Die Punkte stehen unten rechts, direkt über dem Text; unter **Spieloptionen › Punktzahl** kannst du sie nach oben verschieben.",
   ]),
   ("Tasten beim Singen", [
-   "- [Leertaste] Pause.",
+   "- [Leertaste] Pause. Ein Klick auf den Spielbildschirm pausiert ebenfalls, ein weiterer Klick spielt weiter.",
    "- [R] Zeile wiederholen.",
    "- [←] 5 Sekunden zurück.",
    "- [F] oder [Alt]+[Enter] Vollbild.",
@@ -219,7 +219,7 @@ CAPITOLI = [
    "- das dauert 15–40 Minuten, je nach Verbindung;",
    "- es braucht etwa 6 GB (etwa 10 GB mit NVIDIA-Grafikkarte); du kannst ein anderes Laufwerk wählen, wenn C: voll ist;",
    "- Internet braucht es nur zur Installation, danach geht es auch offline;",
-   "- mit einer aktuellen NVIDIA-Grafikkarte wird das Lied 5- bis 10-mal schneller erstellt.",
+   "- mit einer aktuellen NVIDIA-Grafikkarte wird das Lied 5- bis 10-mal schneller erstellt. Während der Arbeit siehst du neben jedem Schritt «⚡ Grafikkarte» oder «🧮 Prozessor».",
    "Die Engine entfernst du mit **🗑️ Engine deinstallieren**: Die erstellten Lieder bleiben.",
   ]),
   ("Ein Lied erstellen", [
@@ -232,7 +232,7 @@ CAPITOLI = [
   ("Mehrere Lieder in der Warteschlange", [
    "Während ein Lied erstellt wird, kannst du schon die nächsten vorbereiten: Drücke **➕ Weiteres Lied vorbereiten**, wähle die Datei, gib Künstler und Titel ein, such den Text und wähle wie immer die Optionen, dann drücke **➕ In die Warteschlange**.",
    "Die Lieder starten von selbst, eins nach dem anderen. In der **📋 Lieder-Warteschlange** siehst du die wartenden (mit ↑ zum Vorziehen und ✕ zum Entfernen), das laufende und die fertigen, mit 🎤 zum Singen, ✏️ zum Korrigieren und 📁 zum Öffnen des Ordners. Schlägt eins fehl, steht dort die Erklärung und ↻, um es wieder einzureihen.",
-   "Verlässt du die Seite, stoppt das laufende Lied, aber die anderen bleiben in der Warteschlange: Wenn du zurückkommst, drücke **▶ Warteschlange fortsetzen**. **Abbrechen** stoppt nur das laufende.",
+   "Verlässt du die Seite, stoppt das laufende Lied, aber die anderen bleiben in der Warteschlange: Wenn du zurückkommst, drücke **▶ Warteschlange fortsetzen**. **Abbrechen** stoppt nur das laufende. Das gilt auch, wenn du StarVoice schließt oder den PC ausschaltest: Die Warteschlange bleibt gespeichert und das unterbrochene Lied macht dort weiter, wo es aufgehört hat (fertige Schritte werden nicht wiederholt).",
   ]),
   ("Duette und Optionen", [
    "Für ein Duett schreibst du **[P1]** (oder **[P1: Name]**) vor die Zeilen des ersten Sängers, **[P2]** für den zweiten und **[Tutti]** für Zeilen, die beide singen.",

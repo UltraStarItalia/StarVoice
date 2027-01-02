@@ -86,7 +86,7 @@ CAPITOLI = [
    "La puntuación está abajo a la derecha, justo encima de la letra; en **Opciones de juego › Puntuación** puedes ponerla arriba.",
   ]),
   ("Teclas mientras cantas", [
-   "- [Espacio] pausa.",
+   "- [Espacio] pausa. Un clic en la pantalla de juego también pausa, y otro clic vuelve a empezar.",
    "- [R] repetir la línea.",
    "- [←] atrás 5 segundos.",
    "- [F] o [Alt]+[Intro] pantalla completa.",
@@ -219,7 +219,7 @@ CAPITOLI = [
    "- tarda 15–40 minutos, según la conexión;",
    "- necesita unos 6 GB (unos 10 GB con tarjeta gráfica NVIDIA); puedes elegir otro disco si C: está lleno;",
    "- internet solo hace falta para instalar, luego funciona también sin conexión;",
-   "- con una tarjeta gráfica NVIDIA reciente la canción se crea de 5 a 10 veces más rápido.",
+   "- con una tarjeta gráfica NVIDIA reciente la canción se crea de 5 a 10 veces más rápido. Mientras trabaja, junto a cada paso ves «⚡ tarjeta gráfica» o «🧮 procesador».",
    "El motor se quita con **🗑️ Desinstalar el motor**: las canciones creadas se quedan.",
   ]),
   ("Crear una canción", [
@@ -232,7 +232,7 @@ CAPITOLI = [
   ("Varias canciones en cola", [
    "Mientras se crea una canción ya puedes preparar las siguientes: pulsa **➕ Preparar otra canción**, elige el archivo, escribe artista y título, busca la letra y elige las opciones como siempre, y luego pulsa **➕ Añadir a la cola**.",
    "Las canciones empiezan solas, una tras otra. En la **📋 Cola de canciones** ves las que esperan (con ↑ para adelantarlas y ✕ para quitarlas), la que está en curso y las que están listas, con 🎤 para cantarlas, ✏️ para corregirlas y 📁 para abrir la carpeta. Si una falla, aparece la explicación y ↻ para volver a ponerla en la cola.",
-   "Si sales de la página, la canción en curso se detiene pero las demás siguen en la cola: al volver pulsa **▶ Reanudar la cola**. **Cancelar** detiene solo la que está en curso.",
+   "Si sales de la página, la canción en curso se detiene pero las demás siguen en la cola: al volver pulsa **▶ Reanudar la cola**. **Cancelar** detiene solo la que está en curso. También vale si cierras StarVoice o apagas el PC: la cola queda guardada y la canción interrumpida sigue desde donde se quedó (los pasos ya hechos no se repiten).",
   ]),
   ("Dúos y opciones", [
    "Para un dúo escribe **[P1]** (o **[P1: Nombre]**) antes de las líneas del primer cantante, **[P2]** para el segundo y **[Tutti]** para las líneas cantadas a la vez.",

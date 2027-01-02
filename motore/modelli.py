@@ -308,6 +308,98 @@ def stato(base):
             'roformer': bool(percorso_hf(base, ROFORMER))}
 
 
+# ------------------------------------------------------------------ scheda video o processore
+# GPU: True se la scheda video NVIDIA si può usare; SCHEDA: il suo nome; SEGNALA(fase, dove, nota) lo dice a crea.py
+GPU = False
+SCHEDA = ''
+SEGNALA = None
+
+
+def segnala(fase, dove, nota=''):
+    if SEGNALA:
+        try:
+            SEGNALA(fase, dove, nota)
+        except Exception:
+            pass
+
+
+def prepara_gpu():
+    """Controlla la scheda video NVIDIA (con PyTorch) e rende disponibili le sue librerie CUDA anche a
+    onnxruntime e a Whisper. Ritorna (va, nome della scheda o motivo)."""
+    global GPU, SCHEDA
+    try:
+        import torch
+    except Exception as e:
+        GPU = False
+        return False, 'PyTorch non si carica (' + str(e)[:100] + ')'
+    # in Windows le librerie CUDA (cuBLAS, cuDNN) arrivano con PyTorch: le faccio trovare anche agli altri
+    lib = os.path.join(os.path.dirname(torch.__file__), 'lib')
+    if os.name == 'nt' and os.path.isdir(lib):
+        try:
+            os.add_dll_directory(lib)
+        except Exception:
+            pass
+        os.environ['PATH'] = lib + os.pathsep + os.environ.get('PATH', '')
+    try:
+        if not torch.cuda.is_available():
+            GPU = False
+            return False, 'la scheda video NVIDIA non si trova (driver da aggiornare?)'
+        SCHEDA = torch.cuda.get_device_name(0)
+        GPU = True
+        return True, SCHEDA
+    except Exception as e:
+        GPU = False
+        return False, str(e)[:120]
+
+
+class SessioneOnnx:
+    """Una sessione di onnxruntime sulla scheda video se si può, se no sul processore.
+    Se la scheda video si ferma a metà (memoria piena), rifà il pezzo con il processore:
+    il risultato è lo stesso, cambia solo la velocità."""
+
+    def __init__(self, percorso, fase):
+        import onnxruntime as ort
+        self.percorso, self.fase, self.ort = percorso, fase, ort
+        self.dove = 'cpu'
+        self.s = None
+        if GPU and 'CUDAExecutionProvider' in ort.get_available_providers():
+            try:
+                self.s = ort.InferenceSession(percorso, self._opz(), providers=[
+                    ('CUDAExecutionProvider', {'device_id': 0, 'arena_extend_strategy': 'kSameAsRequested'}),
+                    'CPUExecutionProvider'])
+                if self.s.get_providers()[0] == 'CUDAExecutionProvider':
+                    self.dove = 'gpu'
+            except Exception as e:
+                self.s = None
+                print('Avviso: onnxruntime con la scheda video non parte: ' + str(e)[:200], file=sys.stderr, flush=True)
+        if self.s is None or self.dove == 'cpu':
+            self.s = ort.InferenceSession(percorso, self._opz(), providers=['CPUExecutionProvider'])
+        segnala(fase, self.dove, '' if self.dove == 'gpu' or not GPU else 'questo passo non parte sulla scheda video')
+
+    def _opz(self):
+        o = self.ort.SessionOptions()
+        o.log_severity_level = 3
+        return o
+
+    def get_inputs(self):
+        return self.s.get_inputs()
+
+    def get_outputs(self):
+        return self.s.get_outputs()
+
+    def run(self, uscite, ingressi):
+        try:
+            return self.s.run(uscite, ingressi)
+        except Exception as e:
+            if self.dove != 'gpu':
+                raise
+            print('Avviso: la scheda video si è fermata, continuo con il processore: ' + str(e)[:200], file=sys.stderr, flush=True)
+            self.s = self.ort.InferenceSession(self.percorso, self._opz(), providers=['CPUExecutionProvider'])
+            self.dove = 'cpu'
+            segnala(self.fase, 'cpu', 'la scheda video si è fermata (memoria piena?)')
+            return self.s.run(uscite, ingressi)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cartella', required=True)

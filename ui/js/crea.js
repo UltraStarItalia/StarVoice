@@ -227,7 +227,10 @@
 			$('testo').value = testoDaTxt(r.txt || ''); $('dettTesto').open = true;
 			var lg = LINGUE[(info.lingua || '').trim().toLowerCase()]; if (lg && $('lingua').querySelector('option[value="' + lg + '"]')) $('lingua').value = lg;
 			if (info.copertina) { copertina = info.copertina; $('nomeCopertina').textContent = nomeDa(info.copertina); }
-			rifai = { cartella: (info.artista + ' - ' + info.titolo + ' (StarVoice)'), audio: info.audio, voce: info.voce || '', base: info.base || '' };
+			/* la nuova versione non deve mai finire sopra l'originale, anche se l'originale è già «(StarVoice)» */
+			var nuova = info.artista + ' - ' + info.titolo + ' (StarVoice)', vecchia = String(c.percorso || '').split(/[\\/]/).slice(-2, -1)[0] || '';
+			if (vecchia.toLowerCase() === nuova.toLowerCase()) nuova = info.artista + ' - ' + info.titolo + ' (StarVoice 2)';
+			rifai = { cartella: nuova, audio: info.audio, voce: info.voce || '', base: info.base || '' };
 			$('rifaiInfo').textContent = '🔁 ' + tr('Rifaccio') + ' «' + info.artista + ' - ' + info.titolo + '»: ' + tr('la nuova versione va nella cartella') + ' «' + rifai.cartella + '».'
 				+ (rifai.voce && rifai.base ? ' ' + tr('Voce e base ci sono già: salto la separazione e faccio prima.') : '');
 			$('rifaiInfo').hidden = false; $('rifaiTogli').hidden = false;
@@ -322,8 +325,29 @@
 		$('tempo').textContent = '⏱️ ' + t + stima;
 		if (s % 12 === 0) $('consiglio').textContent = CONSIGLI[(s / 12) % CONSIGLI.length];
 	}
+	/* scheda video o processore: il motore lo dice per ogni passo */
+	function mostraHw(v) {
+		var t = window.SV_T || function (x) { return x; }, gpu = v.dove === 'gpu';
+		var li = document.querySelector('#fasiCrea li[data-f="' + v.hw + '"]');
+		if (li) {
+			var b = li.querySelector('.hw') || li.appendChild(document.createElement('span'));
+			b.className = 'hw ' + (gpu ? 'hw-gpu' : 'hw-cpu');
+			b.textContent = gpu ? t('⚡ scheda video') : t('🧮 processore');
+			b.title = v.nota || '';
+		}
+		var el = $('hwCrea');
+		el.hidden = false; el.className = 'cc-hw ' + (gpu ? 'hw-gpu' : 'hw-cpu'); el.textContent = '';
+		var a = document.createElement('span'); a.textContent = gpu ? 'Sto usando la scheda video' : 'Sto usando il processore'; el.appendChild(a);
+		if (gpu && v.scheda) { var s = document.createElement('span'); s.setAttribute('data-no-traduci', ''); s.textContent = ' · ' + v.scheda; el.appendChild(s); }
+		if (v.nota) { var n = document.createElement('small'); n.textContent = v.nota; el.appendChild(n); }
+	}
+	function azzeraHw() {
+		$('hwCrea').hidden = true;
+		Array.prototype.forEach.call(document.querySelectorAll('#fasiCrea .hw'), function (b) { b.remove(); });
+	}
 	ascolta('crea-avanza', function (e) {
 		var v = e.payload;
+		if (v && v.hw) { if (!ascoltando) mostraHw(v); return; }
 		if (!v || !v.fase || !PESI[v.fase]) return;
 		if (ascoltando) {
 			var quota = { audio: [0, 3], voce: [3, 57], parole: [60, 40] }[v.fase] || [0, 0];
@@ -403,7 +427,9 @@
 
 	/* ---------------- coda: più canzoni, una dopo l'altra ---------------- */
 	var coda = json('svCreaCoda', []), corrente = null, giro = [];
-	coda.forEach(function (c) { if (c.stato === 'lavoro') c.stato = 'attesa'; });
+	/* StarVoice chiuso (o PC spento) a coda aperta: la canzone a metà torna in attesa e riparte da dove era (il lavoro fatto resta nella sua cartella) */
+	var dallaVoltaPrima = coda.some(function (c) { return c.stato === 'attesa' || c.stato === 'lavoro'; });
+	coda.forEach(function (c) { if (c.stato === 'lavoro') { c.stato = 'attesa'; c.interrotta = true; } });
 	function salvaCoda() { scrivi('svCreaCoda', JSON.stringify(coda)); }
 	function escH(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 	function inAttesa() { return coda.filter(function (c) { return c.stato === 'attesa'; }); }
@@ -416,7 +442,7 @@
 		$('codaLista').innerHTML = coda.map(function (c) {
 			var st = '', az = '';
 			if (c.stato === 'attesa') {
-				st = '⏳ ' + T('In attesa');
+				st = c.interrotta ? '⏸️ ' + T('Interrotta: riparte da dove era arrivata') : '⏳ ' + T('In attesa');
 				if (c !== primaAttesa) az += '<button class="piccolo" data-su="' + c.id + '" title="' + escH(T('Sposta prima')) + '">↑</button>';
 				az += '<button class="piccolo" data-togli="' + c.id + '" title="' + escH(T('Togli dalla coda')) + '">✕</button>';
 			} else if (c.stato === 'lavoro') st = '⚙️ ' + T('In corso') + ' · ' + Math.floor(ultimoPct) + '%';
@@ -434,7 +460,7 @@
 		}).join('');
 		$('codaRiprendi').hidden = inCorsa || !attese.length;
 		$('codaPulisci').hidden = !coda.some(function (c) { return c.stato === 'fatta' || c.stato === 'errore'; });
-		$('codaNota').textContent = T(inCorsa ? 'Le canzoni partono da sole, una dopo l\'altra. Puoi usare il computer mentre lavora.' : attese.length ? 'La coda è ferma: premi «Riprendi la coda» per continuare.' : 'Coda finita.');
+		$('codaNota').textContent = T(inCorsa ? 'Le canzoni partono da sole, una dopo l\'altra. Puoi usare il computer mentre lavora.' : attese.length ? (dallaVoltaPrima ? 'Queste canzoni sono rimaste in coda dall\'ultima volta: premi «Riprendi la coda» per continuare.' : 'La coda è ferma: premi «Riprendi la coda» per continuare.') : 'Coda finita.');
 	}
 	$('codaLista').onclick = function (e) {
 		var b = e.target.closest('button'); if (!b) return;
@@ -487,11 +513,11 @@
 	function prossima() {
 		var v = inAttesa()[0];
 		if (!v) return fineCoda();
-		inCorsa = true; occupato = true; corrente = v; v.stato = 'lavoro'; salvaCoda();
+		inCorsa = true; occupato = true; corrente = v; v.stato = 'lavoro'; delete v.interrotta; dallaVoltaPrima = false; salvaCoda();
 		ultimoPct = 0; restoLiscio = 0; disegnaPct(0); inizio = performance.now();
 		var tot = giro.length + inAttesa().length;
 		$('oraNome').textContent = '🎤 ' + v.nome + (tot > 1 ? ' · ' + (giro.length + 1) + ' / ' + tot : '');
-		segnaFase($('fasiCrea'), 'audio'); $('cosaFa').textContent = NOMI.audio; $('consiglio').textContent = CONSIGLI[0];
+		segnaFase($('fasiCrea'), 'audio'); $('cosaFa').textContent = NOMI.audio; $('consiglio').textContent = CONSIGLI[0]; azzeraHw();
 		vistaLavoro(!$('modulo').hidden && $('lavoro').hidden === false && !$('chiudiModulo').hidden);
 		controllaModulo();
 		clearInterval(timer); timer = setInterval(orologio, 1000); orologio();

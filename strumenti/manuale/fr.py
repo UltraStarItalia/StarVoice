@@ -86,7 +86,7 @@ CAPITOLI = [
    "Le score est en bas à droite, juste au-dessus des paroles ; dans **Options de jeu › Score** tu peux le mettre en haut.",
   ]),
   ("Touches pendant le chant", [
-   "- [Espace] pause.",
+   "- [Espace] pause. Un clic sur l'écran de jeu met aussi en pause, et un autre clic relance.",
    "- [R] répéter la ligne.",
    "- [←] reculer de 5 secondes.",
    "- [F] ou [Alt]+[Entrée] plein écran.",
@@ -219,7 +219,7 @@ CAPITOLI = [
    "- il faut 15 à 40 minutes, selon la connexion ;",
    "- il faut environ 6 Go (environ 10 Go avec une carte graphique NVIDIA) ; tu peux choisir un autre disque si C: est plein ;",
    "- internet ne sert qu'à l'installation, ensuite ça marche aussi hors ligne ;",
-   "- avec une carte graphique NVIDIA récente, la chanson se crée 5 à 10 fois plus vite.",
+   "- avec une carte graphique NVIDIA récente, la chanson se crée 5 à 10 fois plus vite. Pendant le travail, à côté de chaque étape tu vois «⚡ carte graphique» ou «🧮 processeur».",
    "Le moteur s'enlève avec **🗑️ Désinstaller le moteur** : les chansons créées restent.",
   ]),
   ("Créer une chanson", [
@@ -232,7 +232,7 @@ CAPITOLI = [
   ("Plusieurs chansons dans la file", [
    "Pendant qu'une chanson se crée, tu peux déjà préparer les suivantes : appuie sur **➕ Préparer une autre chanson**, choisis le fichier, écris l'artiste et le titre, cherche les paroles et choisis les options comme d'habitude, puis appuie sur **➕ Ajouter à la file**.",
    "Les chansons démarrent toutes seules, l'une après l'autre. Dans la **📋 File d'attente des chansons** tu vois celles en attente (avec ↑ pour les avancer et ✕ pour les retirer), celle en cours et celles qui sont prêtes, avec 🎤 pour les chanter, ✏️ pour les corriger et 📁 pour ouvrir le dossier. Si l'une échoue, il y a l'explication et ↻ pour la remettre dans la file.",
-   "Si tu quittes la page, la chanson en cours s'arrête mais les autres restent dans la file : à ton retour, appuie sur **▶ Reprendre la file**. **Annuler** n'arrête que celle en cours.",
+   "Si tu quittes la page, la chanson en cours s'arrête mais les autres restent dans la file : à ton retour, appuie sur **▶ Reprendre la file**. **Annuler** n'arrête que celle en cours. Ça marche aussi si tu fermes StarVoice ou éteins le PC : la file reste enregistrée et la chanson interrompue reprend là où elle s'était arrêtée (les étapes déjà faites ne sont pas refaites).",
   ]),
   ("Duos et options", [
    "Pour un duo, écris **[P1]** (ou **[P1: Nom]**) avant les lignes du premier chanteur, **[P2]** pour le second et **[Tutti]** pour les lignes chantées ensemble.",

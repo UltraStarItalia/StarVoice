@@ -17,10 +17,8 @@ _sessioni = {}
 
 def _sessione(percorso):
     if percorso not in _sessioni:
-        import onnxruntime as ort
-        opz = ort.SessionOptions()
-        opz.log_severity_level = 3
-        _sessioni[percorso] = ort.InferenceSession(percorso, opz, providers=['CPUExecutionProvider'])
+        import modelli
+        _sessioni[percorso] = modelli.SessioneOnnx(percorso, 'note')
     return _sessioni[percorso]
 
 

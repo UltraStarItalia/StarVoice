@@ -56,10 +56,8 @@ def _voce_di_un_pezzo(sessione, x, nome_in, nome_out):
 def separa(percorso_modello, stereo, avanza=None, sessione=None):
     """stereo: (2, campioni) a 44,1 kHz. Ritorna (voce, base) con la stessa forma."""
     if sessione is None:
-        import onnxruntime as ort
-        opz = ort.SessionOptions()
-        opz.log_severity_level = 3
-        sessione = ort.InferenceSession(percorso_modello, opz, providers=['CPUExecutionProvider'])
+        import modelli
+        sessione = modelli.SessioneOnnx(percorso_modello, 'voce')
     nome_in = sessione.get_inputs()[0].name
     uscite = [o.name for o in sessione.get_outputs()]
     nome_out = 'stems_spec' if 'stems_spec' in uscite else uscite[0]

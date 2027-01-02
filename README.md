@@ -2,7 +2,7 @@
 
 Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windows, Mac e Linux**, fatto dalla community di [UltraStar Italia](https://ultrastar.altervista.org).
 
-**Versione attuale: 0.8.19** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+**Versione attuale: 0.8.21** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Cosa fa
 
@@ -15,6 +15,7 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 - **Microfoni gestiti dal programma**: mixer e interfacce a più canali, microfoni per PlayStation e il **telefono come microfono**, senza app, inquadrando un codice QR.
 - Video della canzone dietro le note, anche **in diretta da YouTube** (riga `#VIDEOURL`) senza scaricarlo. Se manca l'mp3 la musica può arrivare dal video YouTube.
 - **Riascolta l'esibizione** (da attivare nelle opzioni): a fine canzone ti senti sopra la musica e salvi il file.
+- Pausa con la barra spaziatrice o con un clic sullo schermo.
 - Velocità rallentata, ripeti riga, versione corta (ritornello), solo karaoke, webcam, sentirsi in cuffia con eco.
 - Volumi separati di musica e voce del cantante, per le canzoni con voce e base separate.
 
@@ -32,7 +33,7 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 
 **Le tue canzoni**
 - Libreria con copertine, ricerca (anche senza accenti), lettere A–Z, lingue con bandierine, filtri per genere, edizione e decennio, preferiti, playlist; le canzoni nuove compaiono da sole e quelle spostate si ricollegano a record e playlist.
-- **Crea canzone**: da un mp3 (o un video) a un .txt già a tempo, con voce e base separate e note d'oro: ogni sillaba messa sulla voce, note trovate con l'intelligenza artificiale, duetti e canzoni in due lingue. Il testo si cerca online (consigliato) o si ricava dalla voce. Mentre lavora puoi mettere **in coda** altre canzoni, che partono da sole una dopo l'altra. Poi si sistema nell'**editor** integrato.
+- **Crea canzone**: da un mp3 (o un video) a un .txt già a tempo, con voce e base separate e note d'oro: ogni sillaba messa sulla voce, note trovate con l'intelligenza artificiale, duetti e canzoni in due lingue. Il testo si cerca online (consigliato) o si ricava dalla voce. Mentre lavora puoi mettere **in coda** altre canzoni, che partono da sole una dopo l'altra. Con una scheda video NVIDIA tutti i passi usano la scheda (a video vedi per ogni passo se lavora la scheda video o il processore). Poi si sistema nell'**editor** integrato.
 - **Controlla le canzoni**: trova e corregge gli errori dei file .txt.
 
 **Per tutti**
