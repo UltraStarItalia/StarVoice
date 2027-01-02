@@ -11,12 +11,13 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager};
 
 /// I file Python del motore, scritti nella sua cartella a ogni installazione e a ogni canzone.
-const SCRIPT: [(&str, &str); 6] = [
+const SCRIPT: [(&str, &str); 7] = [
     ("crea.py", include_str!("../../motore/crea.py")),
     ("sillabe.py", include_str!("../../motore/sillabe.py")),
     ("allinea.py", include_str!("../../motore/allinea.py")),
     ("note.py", include_str!("../../motore/note.py")),
     ("roformer.py", include_str!("../../motore/roformer.py")),
+    ("scritture.py", include_str!("../../motore/scritture.py")),
     ("modelli.py", include_str!("../../motore/modelli.py")),
 ];
 /// 2: aligner delle sillabe, FCPE e GAME (onnxruntime e i loro modelli)

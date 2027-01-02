@@ -10,9 +10,11 @@ Scritto da zero per StarVoice.
 import re
 
 LINGUE_SILLABE = {'it': 'it_IT', 'en': 'en_US', 'es': 'es', 'fr': 'fr', 'de': 'de_DE', 'pt': 'pt_PT', 'nl': 'nl_NL',
-                  'pl': 'pl_PL', 'ro': 'ro_RO', 'sv': 'sv', 'hu': 'hu_HU', 'cs': 'cs_CZ', 'da': 'da_DK', 'ru': 'ru_RU', 'hr': 'hr_HR'}
+                  'pl': 'pl_PL', 'ro': 'ro_RO', 'sv': 'sv', 'hu': 'hu_HU', 'cs': 'cs_CZ', 'da': 'da_DK', 'ru': 'ru_RU', 'hr': 'hr_HR',
+                  'no': 'nb_NO', 'uk': 'uk_UA', 'el': 'el_GR', 'sk': 'sk_SK', 'ca': 'ca', 'eo': 'eo'}
+# finlandese e turco non hanno un dizionario: si dividono sui gruppi di vocali (VOCALI le comprende)
 
-VOCALI = 'aeiouyàèéìíòóùúäöüâêîôûæœ'
+VOCALI = 'aeiouyàèéìíòóùúäöüâêîôûæœåøıãõ' + 'аеёиоуыэюяіїє' + 'αεηιουωάέήίόύώϊϋΐΰ'
 _cache = {}
 
 
@@ -126,8 +128,9 @@ def sillabe(parola, lingua):
     if not corpo:
         return [parola]
     syl = sillabatore(lingua)
-    parti = None
-    if lingua == 'en':
+    import scritture
+    parti = scritture.sillabe_asiatiche(corpo)     # giapponese, cinese, coreano: una per carattere o blocco
+    if lingua == 'en' and not parti:
         parti = _sillabe_inglesi(corpo, syl)
     if not parti:
         if syl and len(corpo) > 3:

@@ -40,7 +40,7 @@ CAPITOLI = [
    "Dans **Réglages › Mode TV**, le programme démarre en plein écran et tout devient plus grand, pour bien lire de loin.",
   ]),
   ("Langue", [
-   "StarVoice parle italien, anglais, français, espagnol et allemand. Change-la dans **Réglages › Langue**. Les titres et les paroles des chansons ne sont jamais traduits.",
+   "StarVoice parle italien, anglais, français, espagnol, allemand et espéranto. Change-la dans **Réglages › Langue**. Les titres et les paroles des chansons ne sont jamais traduits.",
   ]),
  ]),
  ("canzoni", "📚", "Les chansons et la bibliothèque", [
@@ -108,7 +108,7 @@ CAPITOLI = [
  ]),
  ("modi", "🎲", "Modes de jeu", [
   ("Depuis le menu principal", [
-   "- **Medley** : cinq refrains à la suite, avec le score total à la fin. Si le .txt n'indique pas le refrain, le programme le trouve.",
+   "- **Medley** : des refrains à la suite, avec le score total à la fin. Tu choisis combien de chansons et lesquelles (voir «Le menu principal»).",
    "- **Au hasard** : une chanson tirée au hasard de la bibliothèque, quand tu ne sais pas quoi chanter.",
    "- **Jukebox** : les chansons démarrent toutes seules, au hasard, avec vidéo et paroles mais sans points. Une musique de fond pour une fête : chante qui veut.",
    "- **Duos** : seulement les chansons à deux voix, chacun chante sa partie.",
@@ -224,7 +224,7 @@ CAPITOLI = [
   ]),
   ("Créer une chanson", [
    "- Glisse le fichier dans le cadre (ou clique pour le choisir) et écris l'artiste, le titre et l'année. Avec **🔍** à côté de l'année, je la cherche en ligne.",
-   "- Choisis la langue (ou laisse-le la reconnaître) et, si besoin, une deuxième langue.",
+   "- Choisis la langue (ou laisse-le la reconnaître) et, si besoin, une deuxième langue. Il y a 23 langues, dont le japonais, le coréen, le chinois, le russe et le grec : dans les langues asiatiques, chaque caractère devient une syllabe.",
    "- **Les paroles** sont la partie la plus importante : appuie sur **🔎 Chercher les paroles en ligne** ou colle-les toi-même. C'est le **choix conseillé** : les mots seront justes et les lignes iront à la ligne là où tu l'as fait. Les **👂 paroles entendues dans la voix** fonctionnent, mais sont moins précises. **🔍 Comparer les deux paroles** montre où elles diffèrent.",
    "- Les lignes entre crochets, comme [Refrain], sont ignorées.",
    "- Appuie sur **✨ Créer la chanson**. Cela prend quelques minutes : tu peux laisser le programme travailler.",
@@ -232,7 +232,7 @@ CAPITOLI = [
   ("Plusieurs chansons dans la file", [
    "Pendant qu'une chanson se crée, tu peux déjà préparer les suivantes : appuie sur **➕ Préparer une autre chanson**, choisis le fichier, écris l'artiste et le titre, cherche les paroles et choisis les options comme d'habitude, puis appuie sur **➕ Ajouter à la file**.",
    "Les chansons démarrent toutes seules, l'une après l'autre. Dans la **📋 File d'attente des chansons** tu vois celles en attente (avec ↑ pour les avancer et ✕ pour les retirer), celle en cours et celles qui sont prêtes, avec 🎤 pour les chanter, ✏️ pour les corriger et 📁 pour ouvrir le dossier. Si l'une échoue, il y a l'explication et ↻ pour la remettre dans la file.",
-   "Si tu quittes la page, la chanson en cours s'arrête mais les autres restent dans la file : à ton retour, appuie sur **▶ Reprendre la file**. **Annuler** n'arrête que celle en cours. Ça marche aussi si tu fermes StarVoice ou éteins le PC : la file reste enregistrée et la chanson interrompue reprend là où elle s'était arrêtée (les étapes déjà faites ne sont pas refaites).",
+   "Si tu quittes la page, la chanson en cours s'arrête mais les autres restent dans la file : à ton retour, appuie sur **▶ Reprendre la file**. **Annuler** n'arrête que celle en cours. Ça marche aussi si tu fermes StarVoice ou éteins le PC : la file reste enregistrée et la chanson interrompue reprend là où elle s'était arrêtée (les étapes déjà faites ne sont pas refaites). Les chansons terminées restent dans la liste **🕘 Chansons créées** (même après avoir fermé StarVoice), avec ✏️ pour les rouvrir dans l'éditeur quand tu as le temps : elles deviennent «✅ Vérifiée» quand tu les enregistres. Dans le menu, la tuile Créer une chanson indique combien il en reste à vérifier.",
   ]),
   ("Duos et options", [
    "Pour un duo, écris **[P1]** (ou **[P1: Nom]**) avant les lignes du premier chanteur, **[P2]** pour le second et **[Tutti]** pour les lignes chantées ensemble. Le texte **entre parenthèses** devient des notes libres (visibles mais sans points) seulement quand le moteur est sûr que ce sont les chœurs : Whisper ne l'a pas entendu, la justesse est confuse et le volume est bas. Dans le doute il reste normal ; tu peux le changer à la main dans l'éditeur.",

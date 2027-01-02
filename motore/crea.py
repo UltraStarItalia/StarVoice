@@ -222,7 +222,9 @@ def stima_bpm(x, sr=22050):
 
 
 NOMI_LINGUE = {'it': 'Italian', 'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'pt': 'Portuguese', 'nl': 'Dutch',
-               'pl': 'Polish', 'ro': 'Romanian', 'sv': 'Swedish', 'ru': 'Russian', 'ja': 'Japanese', 'ko': 'Korean', 'hu': 'Hungarian'}
+               'pl': 'Polish', 'ro': 'Romanian', 'sv': 'Swedish', 'ru': 'Russian', 'ja': 'Japanese', 'ko': 'Korean', 'hu': 'Hungarian',
+               'zh': 'Chinese', 'uk': 'Ukrainian', 'el': 'Greek', 'tr': 'Turkish', 'no': 'Norwegian', 'da': 'Danish', 'fi': 'Finnish',
+               'cs': 'Czech', 'hr': 'Croatian'}
 
 
 def normalizza(p):
@@ -273,9 +275,15 @@ def righe_da_parole(parole):
         if dopo is None or dopo['s'] - p['e'] > 0.7 or (lung > 4.2 and dopo['s'] - p['e'] > 0.25) or lung > 7 or len(att) >= 10:
             righe.append(att)
             att = []
+    import scritture
     out = []
     for r in righe:
-        t = ' '.join(p['w'] for p in r)
+        t = ''
+        for p in r:
+            # giapponese e cinese si scrivono senza spazi
+            if t and not (scritture.ha_cjk(t[-1]) and scritture.ha_cjk(p['w'][:1])):
+                t += ' '
+            t += p['w']
         out.append(t[:1].upper() + t[1:])
     return out
 
@@ -322,11 +330,14 @@ def tempi_da_whisper(parole_w, parole_t):
 
 def prepara_righe(righe_t, parole_w, lingua, lingua2):
     """Le righe del testo pronte per l'allineamento: parole, sillabe nella lingua della riga, tempi di riserva."""
-    tutte = [w for r in righe_t for w in r['testo'].split()]
-    tempi = tempi_da_whisper(parole_w, tutte)
+    import scritture
+    divise = [scritture.dividi_parole(r['testo']) for r in righe_t]
+    tutte = [w for d in divise for w, _ in d]
+    tempi = tempi_da_whisper(scritture.espandi_parole_whisper(parole_w), tutte)
     righe, k = [], 0
-    for r in righe_t:
-        ws = r['testo'].split()
+    for r, d in zip(righe_t, divise):
+        ws = [w for w, _ in d]
+        attaccate = [a for _, a in d]
         tt = tempi[k:k + len(ws)]
         k += len(ws)
         lr = lingua
@@ -335,8 +346,8 @@ def prepara_righe(righe_t, parole_w, lingua, lingua2):
             if voti:
                 lr = max(set(voti), key=voti.count)
         parole = []
-        for w, t in zip(ws, tt):
-            parole.append({'w': w, 'sillabe': sillabe(w, lr), 's': t[0], 'e': t[1]})
+        for w, t, att in zip(ws, tt, attaccate):
+            parole.append({'w': w, 'sillabe': sillabe(w, lr), 's': t[0], 'e': t[1], 'attaccata': att})
         if parole:
             righe.append({'chi': r['chi'], 'lingua': lr, 'parole': parole})
     return righe
@@ -443,7 +454,7 @@ def costruisci(righe_in, midi, vol, bpm, altezze_game=None, sicuro=None):
                                 g = (g0, g[1] - 12 * salto, g[2])
                     t = g0
                     voc = max(voc, 0.8)
-                testo = p['sillabe'][i] + (' ' if i == n - 1 else '')
+                testo = p['sillabe'][i] + (' ' if i == n - 1 and not p.get('attaccata') else '')
                 x = {'s': a, 'e': b, 't': t, 'dev': dev, 'voc': voc, 'testo': testo, 'fine_parola': i == n - 1, 'parola': n_parola}
                 riga.append(x)
                 # vocalizzo: la sillaba lunga cambia nota verso la fine -> nota in più con "~"

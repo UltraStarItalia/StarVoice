@@ -2,7 +2,7 @@
 
 Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windows, Mac e Linux**, fatto dalla community di [UltraStar Italia](https://ultrastar.altervista.org).
 
-**Versione attuale: 0.8.26** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+**Versione attuale: 0.8.28** — tutte le novità sono in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Cosa fa
 
@@ -32,8 +32,9 @@ Programma gratuito per cantare le canzoni UltraStar (file .txt + mp3) su **Windo
 - **La tua voce**: estensione su una tastiera, progressi settimana per settimana e canzoni della libreria adatte alla tua voce.
 
 **Le tue canzoni**
+- Programma in **italiano, inglese, francese, spagnolo, tedesco ed esperanto**.
 - Libreria con copertine, ricerca (anche senza accenti), lettere A–Z, lingue con bandierine, filtri per genere, edizione e decennio, preferiti, playlist; le canzoni nuove compaiono da sole e quelle spostate si ricollegano a record e playlist.
-- **Crea canzone**: da un mp3 (o un video) a un .txt già a tempo, con voce e base separate e note d'oro: ogni sillaba messa sulla voce, note trovate con l'intelligenza artificiale (intonazione controllata da due modelli, note pulite e portate nella tonalità), duetti e canzoni in due lingue. Il testo si cerca online (consigliato) o si ricava dalla voce; anche l'anno e la copertina si trovano online con un clic. Mentre lavora puoi mettere **in coda** altre canzoni, che partono da sole una dopo l'altra. Con una scheda video NVIDIA tutti i passi usano la scheda (a video vedi per ogni passo se lavora la scheda video o il processore). Poi si sistema nell'**editor** integrato.
+- **Crea canzone**: da un mp3 (o un video) a un .txt già a tempo, con voce e base separate e note d'oro: ogni sillaba messa sulla voce, note trovate con l'intelligenza artificiale (intonazione controllata da due modelli, note pulite e portate nella tonalità), duetti e canzoni in due lingue, **23 lingue** della voce (anche giapponese, coreano, cinese, russo e greco). Il testo si cerca online (consigliato) o si ricava dalla voce; anche l'anno e la copertina si trovano online con un clic. Mentre lavora puoi mettere **in coda** altre canzoni, che partono da sole una dopo l'altra; quelle finite restano nell'elenco **Canzoni create**, da riaprire nell'editor quando hai tempo. Con una scheda video NVIDIA tutti i passi usano la scheda (a video vedi per ogni passo se lavora la scheda video o il processore). Poi si sistema nell'**editor** integrato.
 - **Controlla le canzoni**: trova e corregge gli errori dei file .txt.
 
 **Per tutti**
@@ -66,7 +67,7 @@ Per pubblicare una versione: crea un tag che inizia con `v` (per esempio `v0.7.0
 
 ## Com'è fatto
 - `ui/` — interfaccia (HTML, CSS, JavaScript), con le traduzioni in `ui/js/lingue.js` (si genera da `strumenti/traduzioni*.tsv` con `python3 strumenti/costruisci_lingue.py`).
-- `strumenti/manuale/` — i testi della Guida completa nelle 5 lingue; `python3 strumenti/costruisci_manuale.py` li controlla e crea `ui/js/manuale-testi.js`.
+- `strumenti/manuale/` — i testi della Guida completa nelle 6 lingue; `python3 strumenti/costruisci_manuale.py` li controlla e crea `ui/js/manuale-testi.js`.
 - `src-tauri/src/` — il cuore in Rust: ricerca e lettura dei .txt (`canzoni.rs`), riconoscimento della nota (`intonazione.rs`), microfoni e registrazione (`microfoni.rs`), telefono come microfono (`telefono.rs`), gioco sulla TV (`tv.rs`), video (`video.rs`), registro (`registro.rs`).
 - `motore/` — il motore di Crea canzone (vedi sotto).
 - `docs/` — novità, formato dei file .txt (`FORMATO-TXT.md`), analisi di UltraStar Deluxe e cose da fare.

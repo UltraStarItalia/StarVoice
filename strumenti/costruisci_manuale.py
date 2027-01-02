@@ -3,7 +3,7 @@ Controlla che tutte le lingue abbiano gli stessi capitoli, le stesse sezioni e l
 import json, os, re, runpy, sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-LINGUE = ['it', 'en', 'fr', 'es', 'de']
+LINGUE = ['it', 'en', 'fr', 'es', 'de', 'eo']
 dati = {l: runpy.run_path(os.path.join(QUI, 'manuale', l + '.py'))['CAPITOLI'] for l in LINGUE}
 
 errori = []

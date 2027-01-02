@@ -8,14 +8,31 @@
 		it: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
 		fr: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>',
 		es: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/></svg>',
-		de: '<svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>',
+		de: '<svg viewBox="0 0 9 6"><rect width="9" height="2" fill="#000"/><rect y="2" width="9" height="2" fill="#dd0000"/><rect y="4" width="9" height="2" fill="#ffce00"/></svg>',
 		gb: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/></svg>',
 		pt: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#da291c"/><rect width="1.2" height="2" fill="#046a38"/></svg>',
-		nl: '<svg viewBox="0 0 3 3"><rect width="3" height="1" fill="#ae1c28"/><rect y="1" width="3" height="1" fill="#fff"/><rect y="2" width="3" height="1" fill="#21468b"/></svg>',
-		pl: '<svg viewBox="0 0 8 5"><rect width="8" height="5" fill="#dc143c"/><rect width="8" height="2.5" fill="#fff"/></svg>',
-		ro: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#002b7f"/><rect x="1" width="1" height="2" fill="#fcd116"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg>'
+		nl: '<svg viewBox="0 0 9 6"><rect width="9" height="2" fill="#ae1c28"/><rect y="2" width="9" height="2" fill="#fff"/><rect y="4" width="9" height="2" fill="#21468b"/></svg>',
+		pl: '<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#dc143c"/><rect width="9" height="3" fill="#fff"/></svg>',
+		ro: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#002b7f"/><rect x="1" width="1" height="2" fill="#fcd116"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg>',
+		jp: '<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#fff"/><circle cx="4.5" cy="3" r="1.8" fill="#bc002d"/></svg>',
+		kr: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#fff"/><path d="M12 12a6 6 0 0 1 12 0z" fill="#cd2e3a"/><path d="M12 12a6 6 0 0 0 12 0z" fill="#0047a0"/><circle cx="15" cy="12" r="3" fill="#cd2e3a"/><circle cx="21" cy="12" r="3" fill="#0047a0"/><g stroke="#000" stroke-width="1.2"><path d="M4 5.5l4-3M5 7l4-3M6 8.5l4-3"/><path d="M26 15.5l4 3M27 14l4 3M28 12.5l4 3"/><path d="M26 8.5l4-3M27 10l4-3M28 11.5l4-3" stroke-dasharray="1.6 .8"/><path d="M4 18.5l4 3M5 17l4 3M6 15.5l4 3" stroke-dasharray="1.6 .8"/></g></svg>',
+		cn: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#de2910"/><g fill="#ffde00"><path d="M5 2l1.18 3.6H10L6.9 7.8 8.1 11.4 5 9.2 1.9 11.4 3.1 7.8 0 5.6h3.82z"/><circle cx="10" cy="2" r=".9"/><circle cx="12" cy="4" r=".9"/><circle cx="12" cy="7" r=".9"/><circle cx="10" cy="9" r=".9"/></g></svg>',
+		ru: '<svg viewBox="0 0 9 6"><rect width="9" height="2" fill="#fff"/><rect y="2" width="9" height="2" fill="#0039a6"/><rect y="4" width="9" height="2" fill="#d52b1e"/></svg>',
+		ua: '<svg viewBox="0 0 3 2"><rect width="3" height="1" fill="#0057b7"/><rect y="1" width="3" height="1" fill="#ffd700"/></svg>',
+		gr: '<svg viewBox="0 0 27 18"><rect width="27" height="18" fill="#0d5eaf"/><g fill="#fff"><rect y="2" width="27" height="2"/><rect y="6" width="27" height="2"/><rect y="10" width="27" height="2"/><rect y="14" width="27" height="2"/></g><rect width="10" height="10" fill="#0d5eaf"/><rect x="4" width="2" height="10" fill="#fff"/><rect y="4" width="10" height="2" fill="#fff"/></svg>',
+		tr: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.3" cy="10" r="4" fill="#e30a17"/><path d="M15.5 10l4.2-1.37-2.6 3.58V7.79l2.6 3.58z" fill="#fff"/></svg>',
+		se: '<svg viewBox="0 0 16 10"><rect width="16" height="10" fill="#006aa7"/><rect x="5" width="2" height="10" fill="#fecc00"/><rect y="4" width="16" height="2" fill="#fecc00"/></svg>',
+		no: '<svg viewBox="0 0 22 16"><rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg>',
+		dk: '<svg viewBox="0 0 37 28"><rect width="37" height="28" fill="#c8102e"/><rect x="12" width="4" height="28" fill="#fff"/><rect y="12" width="37" height="4" fill="#fff"/></svg>',
+		fi: '<svg viewBox="0 0 18 11"><rect width="18" height="11" fill="#fff"/><rect x="5" width="3" height="11" fill="#002f6c"/><rect y="4" width="18" height="3" fill="#002f6c"/></svg>',
+		cz: '<svg viewBox="0 0 9 6"><rect width="9" height="3" fill="#fff"/><rect y="3" width="9" height="3" fill="#d7141a"/><path d="M0 0l4.5 3L0 6z" fill="#11457e"/></svg>',
+		hu: '<svg viewBox="0 0 9 6"><rect width="9" height="2" fill="#ce2939"/><rect y="2" width="9" height="2" fill="#fff"/><rect y="4" width="9" height="2" fill="#477050"/></svg>',
+		hr: '<svg viewBox="0 0 9 6"><rect width="9" height="2" fill="#ff0000"/><rect y="2" width="9" height="2" fill="#fff"/><rect y="4" width="9" height="2" fill="#171796"/><rect x="3.5" y="1.6" width="2" height="2.6" rx=".3" fill="#fff" stroke="#ff0000" stroke-width=".12"/><g fill="#ff0000"><rect x="3.5" y="1.6" width=".5" height=".52"/><rect x="4.5" y="1.6" width=".5" height=".52"/><rect x="4" y="2.12" width=".5" height=".52"/><rect x="5" y="2.12" width=".5" height=".52"/><rect x="3.5" y="2.64" width=".5" height=".52"/><rect x="4.5" y="2.64" width=".5" height=".52"/><rect x="4" y="3.16" width=".5" height=".52"/><rect x="5" y="3.16" width=".5" height=".52"/></g></svg>',
+		eo: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009900"/><rect width="10" height="10" fill="#fff"/><path d="M5 1.6l.9 2.75h2.9L6.45 6.05l.9 2.75L5 7.1 2.65 8.8l.9-2.75L1.2 4.35h2.9z" fill="#009900"/></svg>'
 	};
-	BAND.en = BAND.gb;
+	/* riempiono sempre il riquadro 3:2, anche le bandiere con proporzioni diverse (nordiche, tedesca…) */
+	Object.keys(BAND).forEach(function (k) { BAND[k] = BAND[k].replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" '); });
+	BAND.en = BAND.gb; BAND.ja = BAND.jp; BAND.ko = BAND.kr; BAND.zh = BAND.cn; BAND.uk = BAND.ua; BAND.el = BAND.gr; BAND.sv = BAND.se; BAND.da = BAND.dk; BAND.cs = BAND.cz;
 	var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 	/* "🇮🇹 Italiano" → bandiera disegnata + testo */
 	function contenuto(testo) {

@@ -101,6 +101,16 @@
 		<p class="aiuto" id="codaNota">Le canzoni partono da sole, una dopo l'altra. Puoi usare il computer mentre lavora.</p>
 	</section>
 
+	<section id="storia" class="passo cc-coda" hidden>
+		<div class="cc-testa">
+			<h2>🕘 Canzoni create</h2>
+			<label class="spunta" title="Mostra solo le canzoni che non hai ancora salvato nell'editor"><input type="checkbox" id="storiaSolo"> Solo da controllare</label>
+		</div>
+		<ol class="cc-lista" id="storiaLista"></ol>
+		<p class="aiuto" id="storiaNota">Le canzoni create restano qui: riaprile nell'editor quando hai tempo. Diventano «✓ Controllata» quando le salvi nell'editor.</p>
+		<button id="storiaTutte" hidden>Mostra tutte</button>
+	</section>
+
 	<!-- 3. scelta del file (anche per mettere in coda) -->
 	<section id="modulo" class="passo" hidden>
 		<div class="rifai-riga">
@@ -120,11 +130,11 @@
 			<label class="lungo" title="Facoltativo. Il video si guarda in diretta da YouTube dietro le note, senza scaricarlo: la canzone occupa meno spazio ma serve internet.">🌐 Video YouTube (facoltativo)<input id="videoUrl" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false"></label>
 			<label>Lingua
 				<select id="lingua" title="Se la scegli tu il riconoscimento delle parole è più preciso">
-					<option value="">🔎 Riconosci da solo</option><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 Inglese</option><option value="es">🇪🇸 Spagnolo</option><option value="fr">🇫🇷 Francese</option><option value="de">🇩🇪 Tedesco</option><option value="pt">🇵🇹 Portoghese</option><option value="nl">🇳🇱 Olandese</option><option value="pl">🇵🇱 Polacco</option><option value="ro">🇷🇴 Rumeno</option>
+					<option value="">🔎 Riconosci da solo</option><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 Inglese</option><option value="es">🇪🇸 Spagnolo</option><option value="fr">🇫🇷 Francese</option><option value="de">🇩🇪 Tedesco</option><option value="pt">🇵🇹 Portoghese</option><option value="nl">🇳🇱 Olandese</option><option value="pl">🇵🇱 Polacco</option><option value="ro">🇷🇴 Rumeno</option><option value="ja">🇯🇵 Giapponese</option><option value="ko">🇰🇷 Coreano</option><option value="zh">🇨🇳 Cinese</option><option value="ru">🇷🇺 Russo</option><option value="uk">🇺🇦 Ucraino</option><option value="el">🇬🇷 Greco</option><option value="tr">🇹🇷 Turco</option><option value="sv">🇸🇪 Svedese</option><option value="no">🇳🇴 Norvegese</option><option value="da">🇩🇰 Danese</option><option value="fi">🇫🇮 Finlandese</option><option value="cs">🇨🇿 Ceco</option><option value="hu">🇭🇺 Ungherese</option><option value="hr">🇭🇷 Croato</option>
 				</select></label>
 			<label>Seconda lingua
 				<select id="lingua2" title="Solo se la canzone è cantata in due lingue: ogni frase viene ascoltata e divisa in sillabe nella sua lingua">
-					<option value="">— Nessuna —</option><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 Inglese</option><option value="es">🇪🇸 Spagnolo</option><option value="fr">🇫🇷 Francese</option><option value="de">🇩🇪 Tedesco</option><option value="pt">🇵🇹 Portoghese</option><option value="nl">🇳🇱 Olandese</option><option value="pl">🇵🇱 Polacco</option><option value="ro">🇷🇴 Rumeno</option>
+					<option value="">— Nessuna —</option><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 Inglese</option><option value="es">🇪🇸 Spagnolo</option><option value="fr">🇫🇷 Francese</option><option value="de">🇩🇪 Tedesco</option><option value="pt">🇵🇹 Portoghese</option><option value="nl">🇳🇱 Olandese</option><option value="pl">🇵🇱 Polacco</option><option value="ro">🇷🇴 Rumeno</option><option value="ja">🇯🇵 Giapponese</option><option value="ko">🇰🇷 Coreano</option><option value="zh">🇨🇳 Cinese</option><option value="ru">🇷🇺 Russo</option><option value="uk">🇺🇦 Ucraino</option><option value="el">🇬🇷 Greco</option><option value="tr">🇹🇷 Turco</option><option value="sv">🇸🇪 Svedese</option><option value="no">🇳🇴 Norvegese</option><option value="da">🇩🇰 Danese</option><option value="fi">🇫🇮 Finlandese</option><option value="cs">🇨🇿 Ceco</option><option value="hu">🇭🇺 Ungherese</option><option value="hr">🇭🇷 Croato</option>
 				</select></label>
 			<label>Separazione della voce
 				<select id="separazione" title="La separazione migliore è molto più pulita quando le voci si sovrappongono o ci sono cori, ma ci mette 2-3 volte la durata della canzone. La prima volta scarica 464 MB.">

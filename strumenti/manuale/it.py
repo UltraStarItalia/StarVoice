@@ -43,7 +43,7 @@ CAPITOLI = [
    "In **Impostazioni › Modalità TV** il programma parte a schermo intero e tutto diventa più grande, per leggere bene da lontano.",
   ]),
   ("Lingua", [
-   "StarVoice parla italiano, inglese, francese, spagnolo e tedesco. La cambi in **Impostazioni › Lingua**. I titoli e i testi delle canzoni non vengono mai tradotti.",
+   "StarVoice parla italiano, inglese, francese, spagnolo, tedesco ed esperanto. La cambi in **Impostazioni › Lingua**. I titoli e i testi delle canzoni non vengono mai tradotti.",
   ]),
  ]),
  ("canzoni", "📚", "Le canzoni e la libreria", [
@@ -111,7 +111,7 @@ CAPITOLI = [
  ]),
  ("modi", "🎲", "Modi di gioco", [
   ("Dal menu principale", [
-   "- **Medley**: cinque ritornelli uno dopo l'altro, con il punteggio totale alla fine. Se il .txt non indica il ritornello, lo trova il programma.",
+   "- **Medley**: ritornelli uno dopo l'altro, con il punteggio totale alla fine. Scegli tu quante canzoni e quali (vedi «Il menu principale»).",
    "- **A caso**: una canzone pescata a caso dalla libreria, per quando non sai cosa cantare.",
    "- **Jukebox**: le canzoni partono da sole, a caso, con video e testo ma senza punti. Musica di sottofondo per una festa: chi vuole canta.",
    "- **Duetti**: solo le canzoni a due voci, ognuno canta la sua parte.",
@@ -227,7 +227,7 @@ CAPITOLI = [
   ]),
   ("Creare una canzone", [
    "- Trascina il file nel riquadro (o cliccaci per sceglierlo) e scrivi artista, titolo e anno. Con **🔍** accanto all'anno lo cerco io online.",
-   "- Scegli la lingua (o lascia che la riconosca da sola) e, se serve, una seconda lingua.",
+   "- Scegli la lingua (o lascia che la riconosca da sola) e, se serve, una seconda lingua. Ci sono 23 lingue, anche giapponese, coreano, cinese, russo e greco: nelle lingue asiatiche ogni carattere diventa una sillaba.",
    "- **Il testo** è la parte più importante: premi **🔎 Cerca il testo online** o incollalo tu. È la **scelta consigliata**: le parole saranno giuste e le righe andranno a capo dove vai a capo tu. Il **👂 testo sentito dalla voce** funziona, ma è meno preciso. **🔍 Confronta i due testi** mostra dove sono diversi.",
    "- Le righe tra parentesi quadre, tipo [Ritornello], vengono saltate.",
    "- Premi **✨ Crea la canzone**. Ci vogliono alcuni minuti: puoi lasciare il programma a lavorare.",
@@ -235,7 +235,7 @@ CAPITOLI = [
   ("Più canzoni in coda", [
    "Mentre una canzone viene creata puoi già preparare le prossime: premi **➕ Prepara un'altra canzone**, scegli il file, scrivi artista e titolo, cerca il testo e scegli le opzioni come sempre, poi premi **➕ Metti in coda**.",
    "Le canzoni partono da sole, una dopo l'altra. Nella **📋 Coda delle canzoni** vedi quelle in attesa (con ↑ per anticiparle e ✕ per toglierle), quella in corso e quelle pronte, con 🎤 per cantarle, ✏️ per correggerle e 📁 per aprire la cartella. Se una non riesce, c'è la spiegazione e ↻ per rimetterla in coda.",
-   "Se esci dalla pagina, la canzone in corso si ferma ma le altre restano in coda: quando torni premi **▶ Riprendi la coda**. **Annulla** ferma solo quella in corso. Vale anche se chiudi StarVoice o spegni il PC: la coda resta salvata e la canzone interrotta riparte da dove era arrivata (i passi già fatti non si rifanno).",
+   "Se esci dalla pagina, la canzone in corso si ferma ma le altre restano in coda: quando torni premi **▶ Riprendi la coda**. **Annulla** ferma solo quella in corso. Vale anche se chiudi StarVoice o spegni il PC: la coda resta salvata e la canzone interrotta riparte da dove era arrivata (i passi già fatti non si rifanno). Le canzoni finite restano nell'elenco **🕘 Canzoni create** (anche dopo aver chiuso StarVoice), con ✏️ per riaprirle nell'editor quando hai tempo: diventano «✅ Controllata» quando le salvi. Nel menu, sul riquadro di Crea canzone, vedi quante sono ancora da controllare.",
   ]),
   ("Duetti e opzioni", [
    "Per un duetto scrivi **[P1]** (o **[P1: Nome]**) prima delle righe del primo cantante, **[P2]** per il secondo e **[Tutti]** per le righe cantate insieme. Il testo **tra parentesi tonde** diventa note libere (si vedono ma non danno punti) solo quando il motore è sicuro che lo canta il coro: Whisper non l'ha sentito, l'intonazione è confusa e il volume è basso. Nel dubbio resta normale; nell'editor puoi cambiarlo a mano.",

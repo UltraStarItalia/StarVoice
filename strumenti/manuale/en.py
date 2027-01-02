@@ -40,7 +40,7 @@ CAPITOLI = [
    "In **Settings › TV mode** the program starts in full screen and everything gets bigger, so you can read it from a distance.",
   ]),
   ("Language", [
-   "StarVoice speaks Italian, English, French, Spanish and German. Change it in **Settings › Language**. Song titles and lyrics are never translated.",
+   "StarVoice speaks Italian, English, French, Spanish, German and Esperanto. Change it in **Settings › Language**. Song titles and lyrics are never translated.",
   ]),
  ]),
  ("canzoni", "📚", "Songs and the library", [
@@ -108,7 +108,7 @@ CAPITOLI = [
  ]),
  ("modi", "🎲", "Game modes", [
   ("From the main menu", [
-   "- **Medley**: five choruses in a row, with the total score at the end. If the .txt doesn't mark the chorus, the program finds it.",
+   "- **Medley**: choruses one after another, with the total score at the end. You choose how many songs and which ones (see «The main menu»).",
    "- **Random**: a song picked at random from the library, for when you don't know what to sing.",
    "- **Jukebox**: songs start on their own, at random, with video and lyrics but no points. Background music for a party: whoever wants to, sings.",
    "- **Duets**: only two-voice songs, each person sings their own part.",
@@ -224,7 +224,7 @@ CAPITOLI = [
   ]),
   ("Creating a song", [
    "- Drag the file into the box (or click it to choose) and enter artist, title and year. With **🔍** next to the year I look it up online.",
-   "- Choose the language (or let it detect it) and, if needed, a second language.",
+   "- Choose the language (or let it detect it) and, if needed, a second language. There are 23 languages, including Japanese, Korean, Chinese, Russian and Greek: in Asian languages each character becomes a syllable.",
    "- **The lyrics** are the most important part: press **🔎 Search lyrics online** or paste them yourself. It's the **recommended choice**: the words will be right and lines will break where you break them. The **👂 lyrics heard in the voice** work, but are less accurate. **🔍 Compare the two lyrics** shows where they differ.",
    "- Lines in square brackets, like [Chorus], are skipped.",
    "- Press **✨ Create the song**. It takes a few minutes: you can leave the program working.",
@@ -232,7 +232,7 @@ CAPITOLI = [
   ("Several songs in a queue", [
    "While a song is being created you can already prepare the next ones: press **➕ Prepare another song**, choose the file, enter artist and title, search the lyrics and pick the options as usual, then press **➕ Add to queue**.",
    "Songs start on their own, one after another. In the **📋 Song queue** you see the waiting ones (with ↑ to move them up and ✕ to remove them), the one in progress and the ready ones, with 🎤 to sing, ✏️ to fix and 📁 to open the folder. If one fails, there's an explanation and ↻ to put it back in the queue.",
-   "If you leave the page, the current song stops but the others stay in the queue: when you come back press **▶ Resume the queue**. **Cancel** stops only the current one. This also works if you close StarVoice or turn off the PC: the queue stays saved and the interrupted song starts again where it left off (finished steps aren't redone).",
+   "If you leave the page, the current song stops but the others stay in the queue: when you come back press **▶ Resume the queue**. **Cancel** stops only the current one. This also works if you close StarVoice or turn off the PC: the queue stays saved and the interrupted song starts again where it left off (finished steps aren't redone). Finished songs stay in the **🕘 Created songs** list (even after closing StarVoice), with ✏️ to reopen them in the editor when you have time: they become «✅ Checked» when you save them. In the menu, the Create song tile shows how many are still to check.",
   ]),
   ("Duets and options", [
    "For a duet write **[P1]** (or **[P1: Name]**) before the first singer's lines, **[P2]** for the second and **[Tutti]** for lines sung together. Text **in round brackets** becomes freestyle notes (visible but worth no points) only when the engine is sure the backing vocals sing it: Whisper didn't hear it, the pitch is muddled and the volume is low. When in doubt it stays normal; you can change it by hand in the editor.",

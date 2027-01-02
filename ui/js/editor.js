@@ -149,6 +149,11 @@
 			sporco = false; $('statoSalva').textContent = '✓ Salvato'; $('statoSalva').className = 'stato-salva salvato';
 			if (window.SV) window.SV.bip('scegli');
 			try { localStorage.setItem('svRiscan', '1'); } catch (e) {}
+			// nell'elenco «Canzoni create» di Crea canzone diventa «Controllata»
+			try {
+				var st = JSON.parse(localStorage.getItem('svCreaStoria') || '[]'), norm = function (p) { return String(p).replace(/\\/g, '/').toLowerCase(); };
+				if (st.some(function (x) { if (norm(x.txt) === norm(PERCORSO)) { x.controllata = true; return true; } return false; })) localStorage.setItem('svCreaStoria', JSON.stringify(st));
+			} catch (e) {}
 			if (window.SVtrofei) window.SVtrofei.assegna(null, 'correttore');
 		}, function (e) { errore('Non riesco a salvare: ' + e); throw e; });
 	}

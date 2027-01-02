@@ -260,4 +260,12 @@
 			c.invoke('aggiornamento_installa').catch(function (e) { b.disabled = false; b.textContent = '⚠️ ' + e; });
 		};
 	})();
+	/* Crea canzone: quante canzoni create aspettano un controllo nell'editor */
+	(function () {
+		try {
+			var n = JSON.parse(localStorage.getItem('svCreaStoria') || '[]').filter(function (x) { return !x.controllata; }).length;
+			var t = document.querySelector('a.riquadro[href="crea.html"] small');
+			if (n && t) { t.textContent = '⏳ ' + n + ' ' + (window.SV_T || function (x) { return x; })('da controllare'); t.classList.add('da-controllare'); }
+		} catch (e) {}
+	})();
 })();

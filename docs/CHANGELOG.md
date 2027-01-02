@@ -1,5 +1,21 @@
 # StarVoice — novità di ogni versione
 
+## 0.8.28 — 2 gennaio 2027
+
+### Lingue
+- 🟩 StarVoice ora parla anche **Esperanto**: tutto il programma e la Guida completa. Si sceglie dalla finestra della lingua, con la bandiera verde dell'esperanto.
+
+### Crea canzone
+- 🌍 Più lingue per la voce: ora sono 23. Nuove: **giapponese, coreano, cinese, russo, ucraino, greco, turco, svedese, norvegese, danese, finlandese, ceco, ungherese e croato**. Nelle lingue asiatiche ogni carattere diventa una sillaba e le parole si scrivono attaccate; russo, ucraino, greco, giapponese (kana) e coreano vengono letti anche in lettere latine per mettere le sillabe a tempo.
+
+### Correzioni
+- 🇳🇱 La bandiera **olandese** era disegnata male (lasciava dei bordi vuoti): ora è giusta. Sistemate anche tedesca e polacca, e aggiunte le bandiere delle nuove lingue.
+
+## 0.8.27 — 2 gennaio 2027
+
+### Crea canzone
+- 🕘 Nuovo elenco **Canzoni create**: le canzoni finite restano lì anche dopo aver chiuso StarVoice, con ✏️ per riaprirle nell'editor, 🎤 per cantarle, 📁 per la cartella e ✕ per toglierle dall'elenco (la canzone resta sul disco). Ognuna è «⏳ Da controllare» finché non la salvi nell'editor, poi diventa «✅ Controllata»; c'è anche il filtro «Solo da controllare». Nel menu, sul riquadro di Crea canzone, vedi quante sono ancora da controllare. (Idea di un tester, come in UltraStarCreatorTool.)
+
 ## 0.8.26 — 2 gennaio 2027
 
 ### Crea canzone

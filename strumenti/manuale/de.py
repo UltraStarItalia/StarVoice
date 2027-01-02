@@ -40,7 +40,7 @@ CAPITOLI = [
    "Unter **Einstellungen › TV-Modus** startet das Programm im Vollbild und alles wird größer, damit du es von Weitem gut lesen kannst.",
   ]),
   ("Sprache", [
-   "StarVoice spricht Italienisch, Englisch, Französisch, Spanisch und Deutsch. Du änderst sie unter **Einstellungen › Sprache**. Liedtitel und Liedtexte werden nie übersetzt.",
+   "StarVoice spricht Italienisch, Englisch, Französisch, Spanisch, Deutsch und Esperanto. Du änderst sie unter **Einstellungen › Sprache**. Liedtitel und Liedtexte werden nie übersetzt.",
   ]),
  ]),
  ("canzoni", "📚", "Lieder und Bibliothek", [
@@ -108,7 +108,7 @@ CAPITOLI = [
  ]),
  ("modi", "🎲", "Spielmodi", [
   ("Im Hauptmenü", [
-   "- **Medley**: fünf Refrains hintereinander, mit Gesamtpunktzahl am Ende. Steht der Refrain nicht in der .txt, findet ihn das Programm.",
+   "- **Medley**: Refrains nacheinander, mit Gesamtpunktzahl am Ende. Du wählst, wie viele Lieder und welche (siehe «Das Hauptmenü»).",
    "- **Zufall**: ein zufällig gewähltes Lied aus der Bibliothek, wenn du nicht weißt, was du singen sollst.",
    "- **Jukebox**: Die Lieder starten von selbst, zufällig, mit Video und Text, aber ohne Punkte. Hintergrundmusik für eine Party: Wer will, singt.",
    "- **Duette**: nur zweistimmige Lieder, jeder singt seinen Teil.",
@@ -224,7 +224,7 @@ CAPITOLI = [
   ]),
   ("Ein Lied erstellen", [
    "- Zieh die Datei in das Feld (oder klick, um sie auszuwählen) und gib Künstler, Titel und Jahr ein. Mit **🔍** neben dem Jahr suche ich es online.",
-   "- Wähle die Sprache (oder lass sie erkennen) und, falls nötig, eine zweite Sprache.",
+   "- Wähle die Sprache (oder lass sie erkennen) und, falls nötig, eine zweite Sprache. Es gibt 23 Sprachen, auch Japanisch, Koreanisch, Chinesisch, Russisch und Griechisch: In asiatischen Sprachen wird jedes Zeichen zu einer Silbe.",
    "- **Der Text** ist der wichtigste Teil: Drücke **🔎 Liedtext online suchen** oder füge ihn selbst ein. Das ist die **empfohlene Wahl**: Die Wörter stimmen und die Zeilen brechen dort um, wo du sie umbrichst. Der **👂 in der Stimme gehörte Text** funktioniert, ist aber weniger genau. **🔍 Beide Texte vergleichen** zeigt, wo sie sich unterscheiden.",
    "- Zeilen in eckigen Klammern, wie [Refrain], werden übersprungen.",
    "- Drücke **✨ Lied erstellen**. Das dauert ein paar Minuten: Du kannst das Programm arbeiten lassen.",
@@ -232,7 +232,7 @@ CAPITOLI = [
   ("Mehrere Lieder in der Warteschlange", [
    "Während ein Lied erstellt wird, kannst du schon die nächsten vorbereiten: Drücke **➕ Weiteres Lied vorbereiten**, wähle die Datei, gib Künstler und Titel ein, such den Text und wähle wie immer die Optionen, dann drücke **➕ In die Warteschlange**.",
    "Die Lieder starten von selbst, eins nach dem anderen. In der **📋 Lieder-Warteschlange** siehst du die wartenden (mit ↑ zum Vorziehen und ✕ zum Entfernen), das laufende und die fertigen, mit 🎤 zum Singen, ✏️ zum Korrigieren und 📁 zum Öffnen des Ordners. Schlägt eins fehl, steht dort die Erklärung und ↻, um es wieder einzureihen.",
-   "Verlässt du die Seite, stoppt das laufende Lied, aber die anderen bleiben in der Warteschlange: Wenn du zurückkommst, drücke **▶ Warteschlange fortsetzen**. **Abbrechen** stoppt nur das laufende. Das gilt auch, wenn du StarVoice schließt oder den PC ausschaltest: Die Warteschlange bleibt gespeichert und das unterbrochene Lied macht dort weiter, wo es aufgehört hat (fertige Schritte werden nicht wiederholt).",
+   "Verlässt du die Seite, stoppt das laufende Lied, aber die anderen bleiben in der Warteschlange: Wenn du zurückkommst, drücke **▶ Warteschlange fortsetzen**. **Abbrechen** stoppt nur das laufende. Das gilt auch, wenn du StarVoice schließt oder den PC ausschaltest: Die Warteschlange bleibt gespeichert und das unterbrochene Lied macht dort weiter, wo es aufgehört hat (fertige Schritte werden nicht wiederholt). Fertige Lieder bleiben in der Liste **🕘 Erstellte Lieder** (auch nach dem Schließen von StarVoice), mit ✏️ zum erneuten Öffnen im Editor, wenn du Zeit hast: Sie werden «✅ Geprüft», wenn du sie speicherst. Im Menü zeigt die Kachel Lied erstellen, wie viele noch zu prüfen sind.",
   ]),
   ("Duette und Optionen", [
    "Für ein Duett schreibst du **[P1]** (oder **[P1: Name]**) vor die Zeilen des ersten Sängers, **[P2]** für den zweiten und **[Tutti]** für Zeilen, die beide singen. Text **in runden Klammern** wird nur dann zu freien Noten (sichtbar, aber ohne Punkte), wenn das Programm sicher ist, dass der Chor ihn singt: Whisper hat ihn nicht gehört, die Tonhöhe ist unklar und die Lautstärke niedrig. Im Zweifel bleibt er normal; im Editor kannst du ihn von Hand ändern.",

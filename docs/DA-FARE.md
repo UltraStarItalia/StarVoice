@@ -1,6 +1,6 @@
 # StarVoice (programma per PC) — cose da fare
 
-Versione attuale: **0.8.26** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
+Versione attuale: **0.8.28** — novità in `docs/CHANGELOG.md`, formato dei file in `docs/FORMATO-TXT.md`
 
 ## Da fare subito (Gabriele)
 - [x] Aggiornamento automatico: chiave delle firme nei Secrets di GitHub e chiave pubblica nel programma (dalla 0.8.0).
@@ -28,6 +28,15 @@ Versione attuale: **0.8.26** — novità in `docs/CHANGELOG.md`, formato dei fil
   - **Modelli caricati una volta** per tutta la coda (motore sempre acceso durante la coda).
 - **Impara a cantare più preciso**: nel riconoscimento in diretta (intonazione.rs) un controllo degli errori d'ottava sulle ultime letture (come fa RMVPE nel motore, ma leggero); RMVPE/FCPE veri non vanno bene in diretta (troppo pesanti e servono il motore installato).
 - **Versione online** (decisa l'1/1/2027, da fare quando StarVoice è stabile): al posto del prototipo «Canta» del forum (`forum/ext/ultrastar/canta/`, visibile solo a ultrastar e albi.archimede), una pagina web che usa **il codice di StarVoice** per la schermata di canto (gira già nel browser con «Gioca sulla TV»). Dal forum arrivano solo l'elenco delle canzoni e i video YouTube; aperta prima ai tester, poi agli iscritti. Canta resta com'è fino ad allora.
+
+## Da provare nella 0.8.28 (Gabriele)
+- [ ] Nella finestra della lingua scegli **Esperanto** (bandiera verde con la stella): menu, pagine e Guida completa sono in esperanto. Se conosci qualcuno che parla esperanto, fagli dare un'occhiata ai testi.
+- [ ] In Crea canzone la tendina della lingua ha le nuove lingue con le bandiere; la bandiera olandese ora è giusta.
+- [ ] Crea una canzone giapponese o russa e guarda nell'editor come sono divise le sillabe.
+
+## Da provare nella 0.8.27 (Gabriele)
+- [ ] Crea una canzone, chiudi StarVoice e riaprilo: in Crea canzone c'è «🕘 Canzoni create» con la canzone «⏳ Da controllare»; nel menu il riquadro Crea canzone dice «⏳ 1 da controllare».
+- [ ] Aprila con ✏️, salva nell'editor, torna in Crea canzone: ora è «✅ Controllata» e il numero nel menu scende.
 
 ## Da provare nella 0.8.26 (Gabriele)
 - [ ] Crea (o rifai) una canzone con testo tra parentesi, es. quella dei The Cranberries con «(always be in)»: quel pezzo ha le note libere (si vedono ma non danno punti), mentre «(Woa h-oh)» e «(thing that gets to me)», cantati dalla cantante, restano normali. Nel log «note libere (testo tra parentesi) N». Se sbaglia, dimmi quali pezzi.

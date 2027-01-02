@@ -49,6 +49,7 @@
 	function mostraSolo(id) {
 		['installa', 'modulo', 'lavoro', 'fatto'].forEach(function (s) { $(s).hidden = s !== id; });
 		if (typeof disegnaCoda === 'function') disegnaCoda();
+		if (typeof disegnaStoria === 'function') disegnaStoria();
 	}
 	var AUDIO = ['mp3', 'm4a', 'ogg', 'opus', 'flac', 'wav', 'aac', 'wma', 'mp4', 'mkv', 'webm', 'mov', 'avi'];
 	var occupato = false, ascoltando = false, inCorsa = false;
@@ -202,7 +203,11 @@
 		chiudi();
 		return (duetto ? righe : righe.filter(function (r) { return !/^\[P[12]\]$/.test(r); })).join('\n');
 	}
-	var LINGUE = { italian: 'it', italiano: 'it', english: 'en', inglese: 'en', spanish: 'es', 'español': 'es', spagnolo: 'es', french: 'fr', 'français': 'fr', francese: 'fr', german: 'de', deutsch: 'de', tedesco: 'de', portuguese: 'pt', 'português': 'pt', portoghese: 'pt' };
+	var LINGUE = { italian: 'it', italiano: 'it', english: 'en', inglese: 'en', spanish: 'es', 'español': 'es', spagnolo: 'es', french: 'fr', 'français': 'fr', francese: 'fr', german: 'de', deutsch: 'de', tedesco: 'de', portuguese: 'pt', 'português': 'pt', portoghese: 'pt',
+		dutch: 'nl', olandese: 'nl', polish: 'pl', polacco: 'pl', romanian: 'ro', rumeno: 'ro', japanese: 'ja', giapponese: 'ja', korean: 'ko', coreano: 'ko',
+		chinese: 'zh', cinese: 'zh', russian: 'ru', russo: 'ru', ukrainian: 'uk', ucraino: 'uk', greek: 'el', greco: 'el', turkish: 'tr', turco: 'tr',
+		swedish: 'sv', svedese: 'sv', norwegian: 'no', norvegese: 'no', danish: 'da', danese: 'da', finnish: 'fi', finlandese: 'fi',
+		czech: 'cs', ceco: 'cs', hungarian: 'hu', ungherese: 'hu', croatian: 'hr', croato: 'hr' };
 	function elencoRifai() {
 		var norm = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
 		var q = norm($('rifaiCerca').value.trim()), l = $('rifaiLista');
@@ -621,6 +626,65 @@
 	$('annullaCrea').onclick = function () { invoke('motore_annulla'); };
 
 	function avviaCoda() { giro = []; prossima(); }
+	/* ---------------- canzoni create: restano qui per riaprirle nell'editor più tardi ----------------
+	   svCreaStoria: [{ txt, cartella, nome, quando, righe, controllata }]; «controllata» la mette l'editor quando salvi */
+	var storiaTutte = false;
+	function storia() { return json('svCreaStoria', []); }
+	function aggiungiStoria(v, r) {
+		var s = storia().filter(function (x) { return x.txt !== r.fatto; });
+		s.unshift({ txt: r.fatto, cartella: r.cartella, nome: v.nome, quando: Date.now(), righe: r.righe || 0, controllata: false });
+		scrivi('svCreaStoria', JSON.stringify(s.slice(0, 100)));
+		disegnaStoria();
+	}
+	function quandoFa(ms) {
+		var T = window.SV_T || function (x) { return x; }, d = new Date(ms), oggi = new Date();
+		var ieri = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() - 1);
+		var ora = d.toLocaleTimeString(window.SV_LOCALE || 'it-IT', { hour: '2-digit', minute: '2-digit' });
+		if (d.toDateString() === oggi.toDateString()) return T('oggi') + ' ' + ora;
+		if (d.toDateString() === ieri.toDateString()) return T('ieri') + ' ' + ora;
+		return d.toLocaleDateString(window.SV_LOCALE || 'it-IT', { day: 'numeric', month: 'short', year: d.getFullYear() === oggi.getFullYear() ? undefined : 'numeric' });
+	}
+	function disegnaStoria() {
+		var T = window.SV_T || function (x) { return x; };
+		var tutte = storia(), vis = tutte.length && $('installa').hidden;
+		$('storia').hidden = !vis;
+		if (!vis) return;
+		var solo = $('storiaSolo').checked, lista = tutte.filter(function (x) { return !solo || !x.controllata; });
+		var mostra = storiaTutte ? lista : lista.slice(0, 8);
+		$('storiaLista').innerHTML = mostra.map(function (c) {
+			var st = (c.controllata ? '✅ ' + T('Controllata') : '⏳ ' + T('Da controllare')) + ' · ' + escH(quandoFa(c.quando)) + (c.righe ? ' · ' + c.righe + ' ' + T('righe') : '');
+			return '<li class="cc-voce ' + (c.controllata ? 'st-fatta' : 'st-dacontrollare') + '" data-txt="' + escH(c.txt) + '"><div class="cc-info"><b data-no-traduci>' + escH(c.nome) + '</b><span class="cc-stato">' + st + '</span></div><div class="cc-azioni">' +
+				'<a class="pulsante piccolo" href="editor.html?p=' + encodeURIComponent(c.txt) + '" title="' + escH(T('Correggi nell\'editor')) + '">✏️</a>' +
+				'<a class="pulsante piccolo" href="canto.html?p=' + encodeURIComponent(c.txt) + '" title="' + escH(T('Prova a cantarla')) + '">🎤</a>' +
+				'<button class="piccolo" data-apri-storia="' + escH(c.cartella) + '" title="' + escH(T('Apri la cartella')) + '">📁</button>' +
+				'<button class="piccolo" data-togli-storia title="' + escH(T('Togli dall\'elenco (la canzone resta sul disco)')) + '">✕</button></div></li>';
+		}).join('') || '<li class="cc-vuota">' + escH(T('Nessuna canzone da controllare.')) + '</li>';
+		$('storiaTutte').hidden = storiaTutte || lista.length <= 8;
+		$('storiaTutte').textContent = T('Mostra tutte') + ' (' + lista.length + ')';
+	}
+	$('storiaLista').addEventListener('click', function (e) {
+		var b = e.target.closest('button'); if (!b) return;
+		if (b.hasAttribute('data-apri-storia')) { invoke('apri_cartella', { percorso: b.getAttribute('data-apri-storia') }); return; }
+		if (b.hasAttribute('data-togli-storia')) {
+			var txt = b.closest('li').getAttribute('data-txt');
+			scrivi('svCreaStoria', JSON.stringify(storia().filter(function (x) { return x.txt !== txt; })));
+			disegnaStoria();
+		}
+	});
+	$('storiaSolo').checked = leggi('svCreaStoriaSolo', '') === '1';
+	$('storiaSolo').addEventListener('change', function () { scrivi('svCreaStoriaSolo', this.checked ? '1' : ''); disegnaStoria(); });
+	$('storiaTutte').onclick = function () { storiaTutte = true; disegnaStoria(); };
+	/* le canzoni già pronte nella coda (create prima di questa versione) entrano anche qui */
+	(function () {
+		var s = storia(), c = false;
+		coda.forEach(function (v) {
+			if (v.stato === 'fatta' && v.esito && v.esito.fatto && !s.some(function (x) { return x.txt === v.esito.fatto; })) {
+				s.push({ txt: v.esito.fatto, cartella: v.esito.cartella, nome: v.nome, quando: Date.now(), righe: v.esito.righe || 0, controllata: false }); c = true;
+			}
+		});
+		if (c) scrivi('svCreaStoria', JSON.stringify(s.slice(0, 100)));
+	})();
+	disegnaStoria();
 	/* «3 / 4»: questa è la terza delle quattro di questo giro (fatte + questa + in attesa); si aggiorna se ne aggiungi altre */
 	function scriviConto() {
 		if (!inCorsa || !corrente) return;
@@ -640,6 +704,7 @@
 		invoke('crea_canzone', { richiesta: v.rich }).then(function (r) {
 			v.stato = 'fatta'; v.esito = { fatto: r.fatto, cartella: r.cartella, righe: r.righe };
 			giro.push({ v: v, r: r }); salvaCoda();
+			aggiungiStoria(v, r);
 			scrivi('svRiscan', '1'); bip('scegli');
 			if (window.SVtrofei) window.SVtrofei.assegna(null, 'creatore');
 			if (v.video) invoke('video_online_imposta', { txt: r.fatto, url: v.video }).catch(function (e) { avviso(String(e)); });

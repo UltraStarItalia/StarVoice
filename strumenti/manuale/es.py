@@ -40,7 +40,7 @@ CAPITOLI = [
    "En **Ajustes › Modo TV** el programa arranca en pantalla completa y todo se ve más grande, para leer bien de lejos.",
   ]),
   ("Idioma", [
-   "StarVoice habla italiano, inglés, francés, español y alemán. Cámbialo en **Ajustes › Idioma**. Los títulos y las letras de las canciones nunca se traducen.",
+   "StarVoice habla italiano, inglés, francés, español, alemán y esperanto. Cámbialo en **Ajustes › Idioma**. Los títulos y las letras de las canciones nunca se traducen.",
   ]),
  ]),
  ("canzoni", "📚", "Las canciones y la biblioteca", [
@@ -108,7 +108,7 @@ CAPITOLI = [
  ]),
  ("modi", "🎲", "Modos de juego", [
   ("Desde el menú principal", [
-   "- **Medley**: cinco estribillos seguidos, con la puntuación total al final. Si el .txt no indica el estribillo, lo encuentra el programa.",
+   "- **Medley**: estribillos seguidos, con la puntuación total al final. Tú eliges cuántas canciones y cuáles (ver «El menú principal»).",
    "- **Al azar**: una canción elegida al azar de la biblioteca, para cuando no sabes qué cantar.",
    "- **Jukebox**: las canciones empiezan solas, al azar, con vídeo y letra pero sin puntos. Música de fondo para una fiesta: canta quien quiera.",
    "- **Dúos**: solo las canciones a dos voces, cada uno canta su parte.",
@@ -224,7 +224,7 @@ CAPITOLI = [
   ]),
   ("Crear una canción", [
    "- Arrastra el archivo al recuadro (o haz clic para elegirlo) y escribe artista, título y año. Con **🔍** junto al año lo busco en internet.",
-   "- Elige el idioma (o deja que lo reconozca solo) y, si hace falta, un segundo idioma.",
+   "- Elige el idioma (o deja que lo reconozca solo) y, si hace falta, un segundo idioma. Hay 23 idiomas, también japonés, coreano, chino, ruso y griego: en los idiomas asiáticos cada carácter se convierte en una sílaba.",
    "- **La letra** es la parte más importante: pulsa **🔎 Buscar la letra en línea** o pégala tú. Es la **opción recomendada**: las palabras serán correctas y las líneas cortarán donde tú las cortes. La **👂 letra oída en la voz** funciona, pero es menos precisa. **🔍 Comparar las dos letras** muestra dónde son distintas.",
    "- Las líneas entre corchetes, como [Estribillo], se saltan.",
    "- Pulsa **✨ Crear la canción**. Tarda unos minutos: puedes dejar el programa trabajando.",
@@ -232,7 +232,7 @@ CAPITOLI = [
   ("Varias canciones en cola", [
    "Mientras se crea una canción ya puedes preparar las siguientes: pulsa **➕ Preparar otra canción**, elige el archivo, escribe artista y título, busca la letra y elige las opciones como siempre, y luego pulsa **➕ Añadir a la cola**.",
    "Las canciones empiezan solas, una tras otra. En la **📋 Cola de canciones** ves las que esperan (con ↑ para adelantarlas y ✕ para quitarlas), la que está en curso y las que están listas, con 🎤 para cantarlas, ✏️ para corregirlas y 📁 para abrir la carpeta. Si una falla, aparece la explicación y ↻ para volver a ponerla en la cola.",
-   "Si sales de la página, la canción en curso se detiene pero las demás siguen en la cola: al volver pulsa **▶ Reanudar la cola**. **Cancelar** detiene solo la que está en curso. También vale si cierras StarVoice o apagas el PC: la cola queda guardada y la canción interrumpida sigue desde donde se quedó (los pasos ya hechos no se repiten).",
+   "Si sales de la página, la canción en curso se detiene pero las demás siguen en la cola: al volver pulsa **▶ Reanudar la cola**. **Cancelar** detiene solo la que está en curso. También vale si cierras StarVoice o apagas el PC: la cola queda guardada y la canción interrumpida sigue desde donde se quedó (los pasos ya hechos no se repiten). Las canciones terminadas se quedan en la lista **🕘 Canciones creadas** (también después de cerrar StarVoice), con ✏️ para abrirlas en el editor cuando tengas tiempo: pasan a «✅ Revisada» cuando las guardas. En el menú, la casilla de Crear canción muestra cuántas quedan por revisar.",
   ]),
   ("Dúos y opciones", [
    "Para un dúo escribe **[P1]** (o **[P1: Nombre]**) antes de las líneas del primer cantante, **[P2]** para el segundo y **[Tutti]** para las líneas cantadas a la vez. El texto **entre paréntesis** se convierte en notas libres (se ven pero no dan puntos) solo cuando el motor está seguro de que lo cantan los coros: Whisper no lo ha oído, la afinación es confusa y el volumen es bajo. En la duda queda normal; en el editor puedes cambiarlo a mano.",

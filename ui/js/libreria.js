@@ -22,6 +22,7 @@
 			case 'de': return n + 'er';
 			case 'fr': return 'Années ' + corto;
 			case 'es': return 'Años ' + corto;
+			case 'eo': return 'Jaroj ' + corto;
 			default: return n < 2000 ? "Anni '" + corto : 'Anni ' + corto;
 		}
 	}

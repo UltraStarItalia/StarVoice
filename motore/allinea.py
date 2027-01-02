@@ -26,7 +26,8 @@ CODA_ZITTO_FRAME = 4          # ... per almeno 80 ms (l'eco e il riverbero non c
 QUASI_IMPOSSIBILE = -1e4
 
 _ECCEZIONI = {'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ø': 'o', 'đ': 'd', 'ł': 'l', 'þ': 'th', 'ð': 'd'}
-_E_CANTATA = {'it': 'e', 'en': 'and', 'es': 'y', 'fr': 'et', 'de': 'und', 'pt': 'e', 'nl': 'en', 'pl': 'i', 'ro': 'si'}
+_E_CANTATA = {'it': 'e', 'en': 'and', 'es': 'y', 'fr': 'et', 'de': 'und', 'pt': 'e', 'nl': 'en', 'pl': 'i', 'ro': 'si',
+              'sv': 'och', 'no': 'og', 'da': 'og', 'fi': 'ja', 'cs': 'a', 'hu': 'és', 'hr': 'i', 'tr': 've', 'ru': 'i', 'uk': 'i'}
 
 
 class NonAllineabile(Exception):
@@ -66,6 +67,8 @@ def numeri_in_parole(testo, lingua):
 def romanizza(testo, lingua, lettere):
     """Le lettere che il modello conosce (a-z e apostrofo), senza accenti. 'Perché' -> 'perche'."""
     testo = numeri_in_parole(testo, lingua).replace('&', ' ' + _E_CANTATA.get(lingua, 'and') + ' ')
+    import scritture
+    testo = scritture.translittera(testo)      # cirillico, greco, kana, hangul -> lettere latine
     out = []
     for c in unicodedata.normalize('NFKC', testo).lower():
         if c in '’‘ʼ`´':

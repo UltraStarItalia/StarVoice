@@ -1,8 +1,8 @@
-// Traduzione dell'interfaccia di StarVoice (it di base, poi en/fr/es/de).
+// Traduzione dell'interfaccia di StarVoice (it di base, poi en/fr/es/de/eo).
 // Le chiavi sono le frasi italiane (strumenti/traduzioni*.tsv → js/lingue.js).
 (function () {
 	'use strict';
-	var LINGUE = ['it', 'en', 'fr', 'es', 'de'];
+	var LINGUE = ['it', 'en', 'fr', 'es', 'de', 'eo'];
 	var lingua = null;
 	try { lingua = localStorage.getItem('svLingua'); } catch (e) {}
 	if (LINGUE.indexOf(lingua) < 0) {
@@ -10,7 +10,7 @@
 		if (LINGUE.indexOf(lingua) < 0) lingua = 'en';
 	}
 	var DIZ = (window.SV_DIZ && window.SV_DIZ[lingua]) || null;
-	var LOCALE = { it: 'it-IT', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', de: 'de-DE' }[lingua];
+	var LOCALE = { it: 'it-IT', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', de: 'de-DE', eo: 'eo' }[lingua];
 	document.documentElement.lang = lingua;
 
 	// Nomi delle note: Do Re Mi per it/fr/es, lettere per en/de.
@@ -19,7 +19,8 @@
 		fr: ['Do', 'Do#', 'Ré', 'Ré#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'],
 		es: ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'],
 		en: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
-		de: ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'B', 'H']
+		de: ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'B', 'H'],
+		eo: ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si']
 	}[lingua];
 	window.SV_NOTE = NOTE;
 	window.SV_LOCALE = LOCALE;
